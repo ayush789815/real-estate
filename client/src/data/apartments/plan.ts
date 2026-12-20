@@ -1,0 +1,53 @@
+/** The shape of a home's floor plan. Metres, in the building's own coordinates. No runtime imports. */
+
+/** x0, z0, x1, z1. X runs west to east, Z from the rear (north) to the harbour (south). */
+export type Rect = readonly [x0: number, z0: number, x1: number, z1: number];
+
+export interface Room {
+  id: string;
+  name: string;
+  /** An L-shaped room is several rectangles. */
+  area: readonly Rect[];
+  outside?: boolean;
+}
+
+/** A gap in a wall that people walk through. */
+export interface Doorway {
+  id: string;
+  rooms: readonly [string, string];
+  gap: Rect;
+  kind: 'hinged' | 'pocket' | 'sliding' | 'open';
+  /** Which end of the gap a pocket door slides into. */
+  pocket?: 'west' | 'east';
+}
+
+export interface Item {
+  /** `Item_` and this is the object's name in Blender. */
+  id: string;
+  room: string;
+  name: string;
+  area: Rect;
+  /** Can be walked over or under, like a shower floor. */
+  walkable?: boolean;
+}
+
+export interface ApartmentPlan {
+  id: string;
+  /** `proposal` until an architect or the client signs a drawing. */
+  status: 'proposal' | 'approved';
+  revision: string;
+  /** Homes whose windows, bay and entrance match this plan exactly. */
+  homes: readonly string[];
+  rooms: readonly Room[];
+  /** Inner walls, and the outer walls' solid parts. Doorways are cut out of them. */
+  walls: readonly Rect[];
+  glass: readonly Rect[];
+  railings: readonly Rect[];
+  doorways: readonly Doorway[];
+  items: readonly Item[];
+}
+
+export const sizeOf = ([x0, z0, x1, z1]: Rect): number => (x1 - x0) * (z1 - z0);
+export const roomSize = (room: Room): number => room.area.reduce((sum, r) => sum + sizeOf(r), 0);
+export const overlap = (a: Rect, b: Rect): number =>
+  Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));

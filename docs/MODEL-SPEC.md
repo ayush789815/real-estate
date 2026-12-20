@@ -140,7 +140,7 @@ Measured on an M2 Mac at 1440 × 860, high quality, scrolling the real hero:
 | Tower, reduced (phones, water reflection) | **120,000** triangles |
 | Site, unique geometry | 150,000 triangles |
 | Site, drawn after instancing | 900,000 triangles (today: 874,000 at 60 fps) |
-| Show apartment | 400,000 triangles |
+| Show home, all rooms | 600,000 triangles; about 300,000 seen at once |
 | Meshes in the tower, after instancing | 300 |
 
 Suggested split for the tower: structure 60k, window and door frames 150k,

@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "assets": "node pipeline/build.ts",
     "model": "node pipeline/import.ts",
+    "plan": "node pipeline/plan/draw.ts",
     "model:cameras": "node pipeline/cameras.ts",
     "model:proof": "node pipeline/roundtrip.ts && node pipeline/import.ts --source .cache/roundtrip"
   },

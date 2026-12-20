@@ -111,10 +111,9 @@ open, so links and the Back button work.
   with other dimensions needs that file and `data/explorerViews.ts` updated.
 - Availability and room counts are **sample data** in `data/homes.ts`.
 
-**Interior (phase 4).** One GLB per room, loaded nearest first, sharing the
-explorer's canvas so the way in is continuous. Eye-height camera with
-drag-to-look, WASD and click-to-walk. Full design in
-[INTERIOR-PLAN.md](INTERIOR-PLAN.md).
+**Interior (phase 4).** Room files loaded nearest first, sharing the explorer's
+canvas. Two ways to see it: walking freely at eye height, and a guided tour. Full
+design in [INTERIOR-PLAN.md](INTERIOR-PLAN.md).
 
 **Neighbourhood (phase 5).** Low-detail massing with the tower in place, and
 camera moves to named destinations.
@@ -138,8 +137,9 @@ mirror image take alternate frames.
    [MODEL-SPEC.md](MODEL-SPEC.md).
 3. **Building explorer and floor selection** (done): orbit and zoom, floors that
    lift off, separated view, availability, home details, time of day.
-4. **Interior experience** (planned): walk through a furnished show home. See
-   [INTERIOR-PLAN.md](INTERIOR-PLAN.md) and [INTERIOR-SPEC.md](INTERIOR-SPEC.md).
+4. **Interior experience** (milestone A: floor plan and brief proposed). See
+   [SHOW-HOME-PLAN.md](SHOW-HOME-PLAN.md), [INTERIOR-PLAN.md](INTERIOR-PLAN.md) and
+   [INTERIOR-SPEC.md](INTERIOR-SPEC.md).
 5. **Editorial sections**: featured homes, project showcase, neighbourhood,
    amenities, about, enquiry form, property pages.
 6. **Backend**: Express API, MySQL schema and seed, enquiries, admin of

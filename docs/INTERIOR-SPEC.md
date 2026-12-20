@@ -5,101 +5,118 @@ For the artist producing the show home. It adds to
 prefixes, texture rules, licences and export settings are the same and are not
 repeated here.
 
-**Status: draft.** The import and checks for apartments are not built yet. Don't
-start detailed modelling before the floor plan and interior design are approved.
+**Status: draft 2.** The floor plan is a proposal and the import isn't built yet.
+Start detailed modelling only after both the plan and the interior design are
+approved.
 
 ## 1. The space
 
-| | Value, from the current placeholder building |
+Follow [SHOW-HOME-PLAN.md](SHOW-HOME-PLAN.md) once approved. Exact coordinates of
+every wall, door, window and piece of furniture are in
+[cornerBay.ts](../client/src/data/apartments/cornerBay.ts), in metres.
+
+| | Value |
 |---|---|
-| Suggested home | 0603, sixth floor, corner |
-| Size | 11 m × 15 m, walls included |
+| Home to model | 0603, at its real place in the building. Finished floor at 22.2 m |
+| Plan to Blender | Plan X = Blender X. Plan Z = Blender **−Y**. Height = Blender Z |
 | Clear height | 3.06 m. Lowered ceilings no lower than 2.7 m |
-| Glass | Full height to the south, turning the corner; smaller windows to the north |
-| Bronze bay | 3.3 m wide, 2.8 m deep, in the south front |
-| Balcony | 1.7 m deep, with a frameless glass railing 1.05 m high |
+| Balcony | Frameless glass railing, 1.05 m high |
 | View | Harbour and hills, supplied live by the website. **Don't model or paint it** |
 
-Use the approved drawings when they exist; they replace this table.
+## 2. Style: modern European luxury
 
-## 2. Style
+Calm, warm and precise. Every room uses the same small set of materials.
 
-Calm, warm and precise. Pale veined marble, taupe and warm grey, oak, soft wool
-and linen, brushed bronze. Light from hidden strips and a few beautiful lamps.
+| Material | Where |
+|---|---|
+| Natural oak, wide boards, matt | Floors except bathrooms; kitchen cabinets; wall panels |
+| Walnut | Accents only: coffee table, desk, shelves, one bedroom |
+| White marble, grey and taupe veins | Kitchen island, worktop and splashback; coffee table |
+| Travertine, honed | All walls and floors of both bathrooms; entrance console |
+| Ivory plaster, very slightly uneven | Walls and ceilings |
+| Wool, linen and bouclé in ivory, beige, taupe | Upholstery, curtains, rugs, bedding |
+| **Brushed brass** | The only metal inside: taps, handles, lamps, table legs |
+| Dark bronze | Window frames and railings, as on the building |
 
-- One metal finish throughout, matched to the façade sample.
-- One marble. Veins continue across joints, and the island's sides fold down from
-  its top.
-- The reference pictures show mood. Don't copy a recognisable product or design.
-- Rooms should look cared for and lived in, but not cluttered.
+- Marble veins continue across joints; the island's sides fold down from its top.
+- Light comes from hidden strips, small recessed spots and a few beautiful lamps,
+  about 2700 K.
+- Appliances may be steel and black glass. No other metal, and little brass.
+
+| Room | Its own character |
+|---|---|
+| Master bedroom | Channelled upholstered headboard across the wall, oak panels, hidden light |
+| Bedroom 2 | Textured plaster, low oak headboard, a woven wall piece |
+| Bedroom 3 | Walnut and deeper taupe, fabric wall panel, a reading corner feel |
+
+The reference pictures show mood only. Don't copy a recognisable product, artwork
+or design. Their tall windows, gardens and classical mouldings don't apply here.
 
 ## 3. Files
 
-| File | Contents |
-|---|---|
-| `shell.glb` | Hall, inner doors and frames, `Collision` shape |
-| `living.glb`, `kitchen.glb`, `bedroom.glb`, `bathroom.glb`, `balcony.glb` | Everything seen inside that room, including the inner faces of its walls, floor and ceiling |
-| `light/<room>_sky.png`, `_lamps`, `_morning`, `_afternoon` | Light bakes, section 7 |
+| File | Rooms inside | Triangles |
+|---|---|---|
+| `foyer.glb` | `Foyer`, `Hall` | 25,000 |
+| `living.glb` | `Living`, `Dining` | 120,000 |
+| `kitchen.glb` | `Kitchen` | 85,000 |
+| `master.glb` | `Master`, `Dressing` | 110,000 |
+| `master_bath.glb` | `MasterBath` | 60,000 |
+| `bedroom2.glb` | `Bedroom2` | 50,000 |
+| `bedroom3.glb` | `Bedroom3` | 50,000 |
+| `common_bath.glb` | `CommonBath` | 30,000 |
+| `utility.glb` | `Utility` | 10,000 |
+| `balcony.glb` | `Balcony`, `MasterBalcony` | 40,000 |
+| `shell.glb` | Inner doors, frames, `Collision` | 20,000 |
+| **Total** | | **600,000** |
 
-All files share one origin, so they line up without moving anything. The origin
-is the building's, as in the main specification. No file repeats another's
-surfaces.
+The most that can be seen at once, from the open living space, is about 300,000.
+
+Each room file holds everything seen inside that room, including the inner faces
+of its walls, floor, ceiling and windows. All files share the building's origin,
+so they line up without moving anything, and no file repeats another's surfaces.
 
 ## 4. Names
 
 ```
-Bedroom
-├── Bedroom_Walls, Bedroom_Floor, Bedroom_Ceiling
-├── Item_Bedroom_Bed                 one Empty per clickable thing
+Master                            exactly as in the floor plan data
+├── Master_Walls, Master_Floor, Master_Ceiling
+├── Item_Master_Bed               one Empty per clickable thing
 │   ├── Bed_Frame, Bed_Mattress, Bed_Cover, Bed_Pillow_1 …
-├── Item_Bedroom_Wardrobe
-│   └── Wardrobe_Door_Left …         separate if it should open
-├── View_Bedroom_Main                camera position and direction, 1.6 m high
-├── Hotspot_Bedroom_Bed              where its button floats
-├── Lamp_Bedroom_Pendant_1           light positions
-└── Door_Bedroom_Hall                centre of the doorway, on the floor
+├── Item_Dressing_Wardrobe
+│   └── Wardrobe_Door_1 …         separate if it should open
+├── View_Master_Main              camera position and direction, 1.6 m high
+├── Hotspot_Master_Bed            where its button floats
+└── Lamp_Master_Pendant_1         light positions
 ```
 
-- Room names are exactly `Living`, `Kitchen`, `Bedroom`, `Bathroom`, `Balcony`.
-- Moving parts have their origin at the hinge or rail.
+- Furniture on the plan is named `Item_` plus its `id`, such as
+  `Item_Kitchen_Refrigerator`.
+- Inner doors are in `shell.glb`: `Door_Hall_Bedroom2`, named like the plan's
+  doorways, with the origin at the hinge. Pocket doors slide along X.
 - `Collision` is one simple closed shape per wall and large item: boxes, no
-  detail, under 2,000 triangles in all. Doorways at least 0.9 m wide.
+  detail, under 2,000 triangles in all.
 
 ## 5. Rooms
 
-Items in **bold** are clickable.
+**Bold** items are clickable.
 
-**Bedroom**
-- **King bed** with channelled headboard, separate mattress, cover, throw, pillows
-- **Bedside tables**, **pendant lamps**, bench, rug
-- **Wardrobe** with opening doors
-- Lowered ceiling with hidden light, marble and bronze wall behind the bed
-- Full-height window, sheer and heavy **curtains**, artwork, plant
+| Room | Contents |
+|---|---|
+| Foyer, hall | **Console** and mirror, **cupboards** with flush doors, wall lights, framed art, front door, hidden ceiling light |
+| Living | **Sofa**, **armchair**, **coffee table**, rug, **television** as a separate screen on a **feature wall** with storage, **bay window seat**, curtains, **artwork**, floor lamp, plant |
+| Dining | **Table**, six chairs, **pendants**, centrepiece |
+| Kitchen | **Island** with **sink and tap** and a **dishwasher** front, four stools, **cabinets**, **refrigerator**, **oven**, **microwave**, **hob** and extractor, marble splashback, light under the wall cabinets, two pendants |
+| Master bedroom | **King bed**: frame, mattress, cover, throw, pillows, channelled headboard; **bedside tables** with **pendants**; armchair, rug, sheer and heavy **curtains**, artwork |
+| Dressing | Full-height **wardrobe** with opening doors, **dressing table**, mirror, stool, hidden light |
+| Master bathroom | **Freestanding bath** with floor tap and a flat `Water` surface; **walk-in shower** in glass with hinges, seals and drain; **double vanity**; **mirror** as one flat plane named `Mirror`; **toilet**; towels |
+| Bedroom 2 | **Queen bed**, bedside tables and lamps, **wardrobe**, **desk** and chair, curtains, wall piece, rug |
+| Bedroom 3 | **Double bed**, bedside tables and lamps, **wardrobe**, desk and chair, curtains, artwork, rug |
+| Common bathroom | **Shower**, **vanity** and mirror, **toilet**, shelf |
+| Utility | **Washer and dryer**, sink, worktop, shelves |
+| Balconies | **Lounge chairs**, table, **lounger**, planters, glass railing, stone or timber deck with drainage gaps, wall lights |
 
-**Kitchen**
-- **Island** in marble with seating, worktops, matching splashback
-- **Cabinets** with even 3 mm gaps and real edges
-- **Oven and microwave**, **refrigerator**, **hob**, extractor, dishwasher front
-- **Sink and tap**, sockets, light under the wall cabinets
-- A few well-chosen objects: fruit, flowers, a board
-
-**Bathroom**
-- **Freestanding bath** with floor-mounted tap; separate flat `Water` surface
-- **Walk-in shower**: glass with hinges and seals, shower head, drain
-- **Basin and vanity**, **mirror** (one flat plane named `Mirror`), **toilet**
-- Stone walls with real joints, hidden lighting, towels, bottles without labels
-
-**Living room**
-- **Sofas**, armchair, pouf, **coffee table**, rug
-- **Television**, about 75 inches, screen as a separate plane
-- Dining table and chairs if the plan allows, **artwork**, shelves, books, plants
-- **The bronze bay** as a window seat, designer lighting, timber floor
-
-**Balcony**
-- **Outdoor seating**, low table, planters with plants
-- Glass railing, decking with drainage gaps, ceiling light, sliding door track
-
-Artwork, books and screens must be original or licensed.
+Artwork, books and screens must be original or licensed. No brand names or
+recognisable appliance designs without permission.
 
 ## 6. Detail
 
@@ -108,52 +125,45 @@ façade.
 
 - Bevel every edge that catches light, 1–3 mm on cabinets and stone.
 - Fabric: modelled seams, piping, folds and slight sag. No sharp cushion corners.
-- Nothing floats or sinks: furniture rests on the rug, and the rug on the floor.
-- Model handles, hinges, taps, sockets, skirting and shadow gaps.
-- Curtains with real thickness at the hem.
+- Cabinets: real 3 mm gaps, real door thickness, visible shadow gap at the floor.
+- Model handles, hinges, taps, sockets, switches, skirting and door frames.
+- Nothing floats or sinks. Curtains have real thickness at the hem.
+- Rooms look cared for and lived in, but not cluttered.
 
-| File | Triangles | Suggested share |
-|---|---|---|
-| Living | 110,000 | Sofas 40k, plants 15k |
-| Bedroom | 90,000 | Bed and fabric 45k, curtains 12k |
-| Kitchen | 80,000 | Cabinets 25k, appliances 20k, stools 15k |
-| Bathroom | 60,000 | Bath and fittings 35k |
-| Balcony | 40,000 | Plants 20k |
-| Shell | 20,000 | |
-| **Total** | **400,000** | |
-
-Use extra prefixes where needed: `MIR_` for mirrors, `WAT_` for water, `SCR_` for
-screens.
+**Extra prefixes.** `MIR_` mirrors, `WAT_` water, `SCR_` screens.
 
 **Textures.** About 1,000 px per metre on stone, timber and fabric seen up close;
-500 px elsewhere. Share materials between rooms. At most 20 different materials
-in the whole home. Marble needs a large source, at least 2.4 m across, so veins
-don't repeat.
+500 px elsewhere. At most 24 materials in the whole home, shared between rooms.
+Marble and travertine need a source at least 2.4 m across, so they don't visibly
+repeat.
 
 ## 7. Light bakes
 
-Four per room, on the second UV map (`Light`), from Cycles, without noise. Bake
-**light only, with no surface colour**.
+Three per file, on the second UV map (`Light`), from Cycles, without noise. Bake
+**light only, with no surface colour**. Name them `<file>_sky.png` and so on.
 
 | Bake | Scene lighting |
 |---|---|
 | `sky` | Even white sky through the windows. No sun, no lamps |
+| `sun` | The daytime sun, **bounced light only** |
 | `lamps` | All lamps and strips. No sky, no sun |
-| `morning` | Sun at 09:00, **bounced light only** |
-| `afternoon` | Sun at 15:30, **bounced light only** |
 
-- The sun's directions for both times will be supplied as a Blender file.
-- Direct sun and its shadows are live on the website, so leave them out.
-- 2048 px for the living room, 1024 px for the others, 16-bit.
+- The website combines them: sky and sun by day, lamps and a little sky in the
+  evening.
+- The sun's direction will be supplied as a Blender file. Direct sun and its
+  shadows are live on the website, so leave them out.
+- 2048 px for living, kitchen and master; 1024 px for the others; 16-bit.
 - Tell us the exposure used for each bake.
-- Curtains open, inner doors open, exactly as they stand in the model.
+- Curtains and inner doors open, exactly as they stand in the model. Sheer
+  curtains must let light through in the bake.
 
 ## 8. Order of work
 
 1. Plain shapes for the whole home, to check proportion and walking routes.
-2. **The bedroom, completely finished**, reviewed on the real website.
-3. Kitchen, bathroom, living room, balcony.
-4. Reference renders from every `View_` position, morning, afternoon and evening.
+2. **The master bedroom, completely finished**, reviewed on the real website.
+3. Kitchen and living room, which are always seen together.
+4. Bathrooms, bedrooms 2 and 3, foyer, utility, balconies.
+5. Reference renders from every `View_` position, day and evening.
 
 ## 9. Accepted when
 
@@ -161,7 +171,7 @@ Four per room, on the second UV map (`Light`), from Cycles, without noise. Bake
 - Dimensions match the approved plan; furniture is real size.
 - Triangles, materials and texture sizes are inside the limits.
 - Light maps show no seams, splotches or leaks at corners.
-- The website matches the reference renders at all three times of day.
+- The website matches the reference renders, day and evening.
 - Close views at 0.5 m hold up for the bed, island, bath and sofa.
 - Every third-party model, texture and artwork is listed in `LICENCES.md`.
 - The client has approved it.

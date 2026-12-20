@@ -1,228 +1,240 @@
-# Interior experience: architecture and integration plan
+# Interior experience: implementation plan
 
-**Status: plan only. Nothing here has been built.** This is **Phase 4**. It
-follows the interactive building explorer (Phase 3), which supplies the first
-four steps of the visitor's journey. The brief for the 3D artist is in
-[INTERIOR-SPEC.md](INTERIOR-SPEC.md).
+**Status: milestone A, waiting for approval. No walkthrough code has been
+written.** This is Phase 4. It continues the building explorer (Phase 3).
 
-## 1. What I checked first
-
-| Checked | Result |
+| Document | For |
 |---|---|
-| Room height | 3.06 m clear, on every residential floor |
-| Home size | 11 m × 15 m (floors 1–10), 12.1 m × 15 m (floors 11–12), walls included |
-| Different layouts | **8**, counting mirrored pairs once, because the bronze bay moves from floor to floor |
-| View from inside | Harbour, hills and sky, in real 3D. Works on floors 1, 6 and 12 |
-| Frame rate from inside a home | 60 fps on an M2 Mac at 1440 × 860, high quality, with today's simple rooms |
-| Today's rooms | Plain boxes meant to be glimpsed from outside. **Not usable** for a walkthrough |
-| Today's light, indoors | Too dark. Exposure is set for outdoors, and there is no bounced light |
+| [SHOW-HOME-PLAN.md](SHOW-HOME-PLAN.md) | The proposed floor plan, its assumptions and problems found |
+| [INTERIOR-SPEC.md](INTERIOR-SPEC.md) | The brief for the 3D artist |
+| This file | How it will be built |
 
-## 2. Your references against this building
+## 1. What I reviewed
 
-The four pictures set the style: pale marble, taupe and warm grey, brushed brass,
-hidden strip lighting, soft upholstery. They are used as **mood only**. Their
-designs are not copied, and the pictures won't appear on the site, because their
-rights are unknown.
+| Reviewed | What it means for the interior |
+|---|---|
+| Addresses (`/homes/0603`) | Extended, not changed. The address stays the only record of where the visitor is |
+| Explorer scene | Interior joins the same canvas, so nothing reloads on the way in or out |
+| `ExplorerCamera` (orbit) | Unchanged. It hands over to a separate interior camera and gets it back |
+| Sun, sky, water, site | Unchanged. They are the view from the windows |
+| Shadows | Cover the whole building today, too coarse for a room. Inside, the same shadow map is aimed at the home, giving about 4 mm per pixel |
+| Camera near limit | 0.5 m today, which would cut through furniture. 0.05 m inside |
+| Exposure and reflections | Set for outdoors. Inside needs its own exposure and reflections for each room |
+| Model import (`npm run model`) | Handles the building and site. Needs a third kind: apartments |
+| Download screen | Waits for all files at once. Rooms need their own quiet progress |
+| Home numbers | `Unit_0603` links model, data and address. Kept |
 
-| Reference | Fits? | What has to change |
-|---|---|---|
-| Bedroom | Yes | The lowered ceiling leaves about 2.85 m. The garden becomes the harbour. Needs a wardrobe |
-| Kitchen | Yes | Needs a refrigerator that can be recognised as one |
-| Bathroom | Yes | Needs a toilet. Its walls are travertine, while your list says marble: **please choose** |
-| Living room | **No** | It is two storeys high, with a curved gallery and a garden with a pool. These homes are 3.06 m high and above a harbour |
+## 2. Decisions your brief settles
 
-For the living room I recommend its furniture, colours and evening mood in a
-single-height room with the glazed corner and bronze bay this building already
-has. A two-storey room would mean redesigning floors 11 and 12 as duplexes, which
-changes the façade and the number of homes.
+| Earlier question | Now |
+|---|---|
+| Living room height | Single storey, as in your new pictures |
+| Bathroom walls | Travertine in both bathrooms; marble in the kitchen |
+| Metal | Brushed brass inside. Window frames stay dark bronze, like the façade |
+| Moving the view | Mouse look, with drag and touch as alternatives |
+| Times of day | Two indoors: **Daylight** and **Evening** |
 
-Two rules tie the rooms together and to the building: **one metal finish**,
-brushed bronze matching the façade, and **one marble**, used in different ways.
+Indoors, realism comes from light that has bounced around the room. A browser
+can't calculate that live, so it is prepared in Blender for set times. That is
+why the all-day slider stops at the front door.
 
 ## 3. The visitor's journey
 
-| Step | Where | What happens |
-|---|---|---|
-| 1–3 | Phase 3 | Opens the building, picks a floor, picks a home |
-| 4 | Phase 3 | The home's panel opens. The living room starts downloading quietly |
-| 5 | Phase 4 | "Explore apartment" |
-| 6 | Phase 4 | The camera flies to the home's own balcony and in through the open door |
-| 7 | Phase 4 | Walks around, or jumps between rooms |
-| 8 | Phase 4 | "Back to building" flies out the same way, to the same home |
-
-If the room isn't ready, the camera waits on the balcony, looking at the view,
-with progress shown. With reduced motion, flights become simple cuts.
-
-**Which homes can be entered.** Start with one show home. I suggest **0603**: a
-corner home, with a view from 24 m up. Other homes offer "See the show home" and
-say plainly that their layout differs. Showing one interior behind all 34 doors
-would mislead buyers.
-
-## 4. Architecture
-
-### Addresses and scene
+1. Building, floor, home and information panel: as today.
+2. **Explore apartment** appears in the panel of homes 0303, 0603 and 0903.
+3. The camera flies towards the home while the first rooms download, then
+   dissolves to the open front door. With reduced motion it simply cuts.
+4. The visitor chooses **Guided tour** or **Explore freely**, and can switch at
+   any time without losing their place.
+5. **Back to building** returns to the same home in the explorer.
 
 | Address | Shows |
 |---|---|
-| `/homes` | Building explorer |
-| `/homes/0603` | Explorer with that home's panel open |
-| `/homes/0603/inside/bedroom` | Inside, standing in the bedroom |
+| `/homes/0603` | Explorer, as today |
+| `/homes/0603/inside` | The foyer, with the two choices |
+| `/homes/0603/inside/kitchen` | Standing in the kitchen |
+| `/homes/0603/tour/kitchen` | The tour, paused at the kitchen stop |
 
-Each room can be linked to, and the browser's Back button works. These addresses
-share **one canvas**, so the flight inside is continuous. The hero keeps its own
-scene and is not touched.
+The other 31 homes have different shapes. Their panel says so and links to the
+show home. Showing this interior as theirs would mislead buyers.
 
-### Modules
+**Until real rooms exist**, the button stays hidden from visitors. The test rooms
+open with a private address, as draft buildings do now, under a permanent
+"Test rooms" notice.
+
+## 4. Modules
 
 ```
 client/src/
-├── data/apartments/            rooms, viewpoints, hotspot text, which homes use which layout
-├── store/interior.ts           current room, selected item, time of day, walking or flying
-├── sections/interior/          room list, item panel, time switch, controls help
+├── data/apartments/
+│   ├── plan.ts, cornerBay.ts     floor plan (written in milestone A)
+│   ├── tour.ts                   stops, viewpoints, wording
+│   └── details.ts                wording for every clickable item
+├── store/interior.ts             mode, room, selected item, time of day, paused
+├── sections/interior/            choice of modes, room list, tour bar,
+│                                 item panel, touch controls, help
 └── three/interior/
-    ├── ApartmentModel.tsx      loads rooms, nearest first, and frees them on exit
-    ├── WalkCamera.tsx          look, walk, touch, flights between rooms
-    ├── collision.ts            keeps visitors out of walls and furniture
-    ├── RoomLight.tsx           light maps, exposure and reflections for each room
-    ├── Hotspots.tsx            positions from the model, buttons in HTML
-    └── Entrance.tsx            the way in and out
+    ├── InteriorScene.tsx         puts the parts together
+    ├── rooms/RoomLoader.tsx      which rooms to load, show and free
+    ├── rooms/visibility.ts       which rooms can be seen from where
+    ├── light/InteriorLight.tsx   light maps, exposure, reflections, shadow focus
+    ├── walk/WalkControls.tsx     keys, mouse, touch → wanted movement
+    ├── walk/collision.ts         wanted movement → allowed movement
+    ├── tour/TourCamera.tsx       GSAP paths between stops
+    ├── hotspots/Hotspot.tsx      one reusable marker and target
+    ├── hotspots/HotspotLayer.tsx raycasting and selection
+    └── Transition.tsx            in and out of the building
 ```
 
-| Existing part | Use |
+One rule keeps models replaceable: **code never refers to a mesh**. It asks for
+rooms, items, viewpoints and doorways by name, and gets them from the model's
+named nodes, or from the floor plan when the model doesn't supply them.
+
+| Data | Source |
 |---|---|
-| `SceneCanvas`, context recovery, quality governor | Unchanged |
-| Sun, sky, water, surroundings | Unchanged. They *are* the view |
-| Model roles, checks, sets, placeholder notice | Extended to apartments |
-| `ShotCamera` | Unchanged, hero only |
-| `three-mesh-bvh` | Already installed for the pipeline; also used for collision |
+| Walls, furniture limits, doorways | The model's `Collision` shape; the floor plan until then |
+| Viewpoints, hotspots, lamps | Named empties in the model; the floor plan until then |
+| All wording | `data/`, so it can be edited without Blender |
 
-### Model files
-
-```
-client/public/models/production/apartments/corner-a/
-├── shell.glb          hall, inner doors, invisible collision shape
-├── living.glb         kitchen.glb   bedroom.glb   bathroom.glb   balcony.glb
-└── manifest.json      sizes, rooms, doorways, viewpoints, approval status
-```
-
-Each room owns the inner faces of its walls, so rooms can be replaced one at a
-time. Inside a file, furniture is named individually (`Item_Bedroom_Bed`), which
-is what makes it clickable. Positions for viewpoints, hotspots and lamps are
-Empties in the same file; their wording stays in `data/`, so text can be edited
-without Blender.
-
-## 5. Moving around
+## 5. Explore freely
 
 | Input | Action |
 |---|---|
-| Drag | Look around. The pointer stays free to click things |
-| W A S D or arrow keys | Walk, at about 1.4 m per second |
-| Click or tap the floor | Walk there |
-| Click an item or hotspot | Move closer and open its details |
-| Room list | Go to that room |
-| Escape | Close details, then return to the building |
+| W A S D or arrows | Walk at 1.4 m per second |
+| Shift | Walk faster, 2.2 m per second |
+| Mouse | Look around. The pointer is held, with a small dot in the centre |
+| Click | Open the item under the dot; the pointer is released to read it |
+| Escape | Close details, then pause. Pausing offers Resume, Guided tour and Back to building |
+| Drag instead of mouse look | For anyone who prefers it, or when the browser refuses to hold the pointer |
+| Touch | Left thumb walks, right thumb looks, tap an item to open it, tap the floor to walk there |
+| Room list | Go to any room, always available, works from the keyboard |
 
-- **Collision:** a simple hidden shape, not the detailed furniture. Visitors slide
-  along walls instead of sticking to them. Eye height is fixed at 1.6 m.
-- **Between rooms:** the camera follows doorways and never passes through walls.
-- **Clickable features:** item details; also curtains, lamps, the television and
-  the balcony door if they are modelled as separate parts.
-- **Accessibility:** rooms and hotspots are real buttons, every room has a written
-  description, and everything works from the keyboard.
+- **Collision.** The visitor is a 0.25 m circle tested against wall and furniture
+  outlines. They slide along surfaces instead of sticking. Movement is split into
+  small steps, so a slow frame can't carry anyone through a wall.
+- No physics library is needed: the home is on one level.
+- Inner doors stand open. The front door is closed and solid.
+- Eye height 1.6 m, no head bob. Speed eases in and out over 0.15 s.
 
-## 6. Light and materials
+## 6. Guided tour
 
-This decides whether it looks like a real apartment. Realistic indoor light is
-mostly light that has bounced, which a browser can't calculate live.
+| # | Stop | Looks at |
+|---|---|---|
+| 1 | Entrance foyer | Down the foyer to the water |
+| 2 | Living room | Sofa, television wall and bay |
+| 3 | Dining area | Table, with the balcony behind |
+| 4 | Kitchen | Island and marble splashback |
+| 5 | Master bedroom | Bed and glazed corner |
+| 6 | Master bathroom | Bath under the window |
+| 7 | Bedroom 2 | Bed, desk and windows |
+| 8 | Bedroom 3 | Bed and wardrobe |
+| 9 | Balcony | The harbour, from the living balcony |
+
+- Paths are smooth curves through doorways, checked by the same collision test as
+  walking, so the camera can't cut through a wall.
+- Limits for comfort: at most 1 m per second and 35° of turn per second, slow
+  start and stop, no roll.
+- The long way back from bedroom 3 to the balcony passes rooms already seen, so it
+  uses a short dissolve.
+- At each stop: a slow drift, the room's name and two sentences, then it moves on.
+- Controls: previous, next, pause, stop list, exit, **Explore from here**.
+- Touching the view pauses the tour. With reduced motion, stops cut instead of
+  travelling and wait for Next.
+
+## 7. Hotspots
+
+- Real three.js raycasting against one simple box per item, not its triangles.
+- A marker shows only when the item is within 4 m and nothing is in front of it.
+- Selecting moves the view slightly closer and opens the item's panel. Focus goes
+  to the panel and returns afterwards.
+- Every item is also in a plain list for keyboards and screen readers.
+- Text says only what is known. Until the interior design is approved, materials
+  and appliances are marked as sample text.
+
+## 8. Light and materials
 
 | Light | How |
 |---|---|
-| Sky light through the windows | Baked in Blender, coloured live by the hour |
-| Lamps, strips and spotlights | Baked separately, so they can be switched on |
-| Direct sun and its shadows | **Live**, using the existing sun |
-| Sunlight bounced off floors and walls | Baked for morning and for afternoon |
+| Sky light, bounced sun, lamps | Three light maps per room file, mixed for Daylight or Evening |
+| Direct sun and its shadows | Live, with the existing sun fixed at the chosen hour |
+| Reflections on marble, brass, glass | Captured once per room, corrected to its walls |
+| Master bathroom mirror | A true mirror image, only while in that room |
+| Marble floor or worktop mirror images | High quality only, and only if tests hold 60 fps |
 
-Because of that last row, visitors choose **Morning, Afternoon or Evening**
-indoors rather than dragging a continuous clock. Every in-between hour would need
-its own bake.
+Outside keeps its existing materials. Bloom stays as subtle as it is today, and
+no new post-processing is planned.
 
-| Surface | How |
-|---|---|
-| Polished marble, lacquer, brass | Each room has its own captured reflections, corrected to its walls |
-| Marble floors, high quality only | A true mirror image in the current room, if tests hold 60 fps |
-| Bathroom mirror | True mirror, only while in that room |
-| Shower glass, railings | The existing glass shader |
-| Bath water | Still surface with gentle ripples. No flowing water |
-
-Exposure changes smoothly between rooms and the balcony, as eyes do. No extra
-post-processing is planned.
-
-## 7. Performance
+## 9. Loading and speed
 
 | Measure | Target |
 |---|---|
-| Triangles, whole home | 400,000 |
-| Drawn at once | Current room and the ones visible through its doors |
-| First room download | 4 MB or less *(estimate)* |
-| Whole home | 15 MB or less on desktop, 8 MB on phones *(estimate)* |
-| Graphics memory for textures, including outside | 350 MB desktop, 150 MB phone *(target)* |
-| Frame rate | 60 fps desktop; phones to be measured |
+| Added to the site before someone enters | Nothing but a small piece of code |
+| Triangles, whole home / seen at once | 600,000 / 300,000 |
+| Draw calls indoors, including the view | Under 250 |
+| Download before entering: foyer, living, kitchen | 8 MB desktop, 4 MB phone *(estimate)* |
+| Whole home | 25 MB desktop, 12 MB phone *(estimate)* |
+| Graphics memory for textures, including outside | 400 MB desktop, 180 MB phone |
+| Frame rate | 60 fps on the reference Mac; at least 30 fps on supported phones |
 
-- The other homes are not drawn while inside.
-- Leaving frees everything except the building.
-- **Compressed textures (KTX2) are likely to be needed here**, unlike outside:
-  five rooms of marble, fabric and light maps exceed a phone's memory otherwise.
-  The encoder isn't installed, and I'd ask before adding it.
+- Nearest rooms load first. On phones, far rooms are freed again.
+- Rooms that can't be seen aren't drawn. Nor are the other homes.
+- Light maps and stone textures probably need **KTX2 compression** to fit phones.
+  That requires an encoder that isn't installed. I'll ask before adding it.
+- If a room fails to load, the visitor can retry it or carry on elsewhere. The
+  tour skips it and says so.
 
-## 8. What has to be supplied
+## 10. What I can't make
 
-I can build the navigation, loading, lighting system and checks. I can't produce
-the luxury rooms themselves, and I won't present generated boxes as furniture.
+I can build everything in sections 3–9. The finished rooms need people:
 
-| Needed | From |
-|---|---|
-| Approved floor plan of the show home | Architect |
-| Interior design: finishes, furniture, lighting | Interior designer, or the visualisation artist |
-| The room models and light bakes | Artist, using [INTERIOR-SPEC.md](INTERIOR-SPEC.md) |
-| Furniture and appliances | Licensed models that allow public web use, or custom made |
-
-Real branded furniture and appliances need the brand's permission.
-
-While building, I'd use **grey test rooms** with no finishes, only to test
-walking, doors and speed. Visitors won't be able to open them: "Explore apartment"
-appears only once a real room set exists.
-
-## 9. Steps
-
-| Step | Work | Needs the artist? |
+| Needed | From | Blocks |
 |---|---|---|
-| 4.1 | Addresses, shared scene, grey test rooms | No |
-| 4.2 | Walking, looking, touch, collision | No |
-| 4.3 | Way in and out, room-to-room flights | No |
-| 4.4 | Hotspots, item details, room list, accessibility | No |
-| 4.5 | Apartment import and checks | No |
-| 4.6 | Light maps, times of day, room reflections, mirrors | One finished room |
-| 4.7 | **Review: one finished room on the real site** | Yes |
-| 4.8 | Remaining rooms, balcony | Yes |
-| 4.9 | Phones, speed, accessibility, full regression | Yes |
+| Approval of the floor plan | Architect, or you for now | Detailed modelling |
+| Interior design: exact finishes, furniture, lamps | Interior designer, or the artist | Detailed modelling |
+| All fabric: sofas, beds, bedding, curtains, rugs | **Professional Blender artist** | Every room |
+| Kitchen, cabinets, appliances, taps | **Artist** | Kitchen, bathrooms |
+| Baths, basins, toilets, shower fittings | **Artist** | Bathrooms |
+| Lamps, plants, artwork, accessories | **Artist**, or licensed models | Every room |
+| Light maps for all rooms | **Artist**, in Cycles | Realism everywhere |
+| Scanned marble, travertine, oak, plaster, fabric | Licensed library | Every room |
 
-The bedroom is the best first room: it has marble, fabric, curtains, a big window
-and hidden lighting, so it tests nearly everything.
+Blender is not installed on this computer, and I won't present generated shapes
+as luxury furniture. Until real rooms arrive, I'll use **plain grey test rooms**
+built from the floor plan at true size. They prove walking, the tour, hotspots
+and speed. They can't show how the finished home will look.
 
-## 10. Risks
+## 11. Milestones
+
+Each ends with a production build, tests, checks on screen, a console check and a
+report. **I stop after each one for your approval.**
+
+| | Work | Finished when | Needs the artist |
+|---|---|---|---|
+| **A** | Floor plan, artist's brief, this plan | You approve them | No |
+| **B** | Import and checks for room files; loading, retry and freeing rooms; grey test rooms | A room file can be replaced without touching code; leaving frees its memory | No |
+| **C** | Interior scene, way in and out, addresses, room list; explorer shows the approved plan | In and out 10 times with no memory growth; explorer behaves as before | No |
+| **D** | Walking, mouse, touch, collision | Automated walks of 100,000 random steps never leave the rooms | No |
+| **E** | Guided tour | Every path clears walls and furniture; all controls work | No |
+| **F** | Hotspots, item panels, light for day and evening | Every listed item opens by mouse, touch and keyboard | Wording and light need one finished room |
+| **G** | Speed, phones, accessibility, full regression | Targets in section 9 measured on real devices | All rooms, for the final result |
+
+The artist can work in parallel from the moment A is approved. The first finished
+room, the master bedroom, should be reviewed on the site before the others are
+modelled.
+
+## 12. Risks
 
 | Risk | Response |
 |---|---|
-| No floor plan or interior design yet | Steps 4.1–4.5 can go ahead; room modelling can't |
-| Phone memory | Nearest rooms only, smaller textures, KTX2. Test real phones at 4.7 |
+| No artist or interior design yet | B–E go ahead; the luxury result waits |
+| Phones run out of memory | Fewer rooms at once, smaller textures, KTX2; real phones tested early |
+| Mouse look makes some people unwell | Drag alternative, guided tour, room list, no head bob |
+| The building's design changes | Plan and windows are data; room models would need rework, so fix the façade first |
 | Furniture licences forbid web use | Checked before modelling, recorded in `LICENCES.md` |
-| The show home mistaken for every home | Clear label on every other home |
-| Building design changes | Room models depend on its window positions, so fix those first |
 
-## 11. Decisions needed
+## 13. Decisions needed
 
-1. **Living room:** single height in your reference's style (recommended), or
-   redesign floors 11–12 as duplexes?
-2. **Show home:** 0603, or another?
-3. **Bathroom walls:** travertine as pictured, or marble as listed?
-4. **Who supplies** the floor plan, interior design and room models?
+1. **Approve floor plan P1**, or say what to change.
+2. **Show home for three identical homes only** (recommended), with a clearly
+   labelled link from the others?
+3. **Who will design and model the rooms?**

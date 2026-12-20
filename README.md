@@ -12,6 +12,7 @@ npm run build     # type-check and production build
 npm test          # adaptive quality and model pipeline rules
 npm run assets    # regenerate the placeholder (about a minute)
 npm run model     # import a real model from assets/source
+npm run plan      # redraw the show home floor plan from its measurements
 ```
 
 | Address | Shows |
