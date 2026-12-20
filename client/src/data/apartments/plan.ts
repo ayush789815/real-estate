@@ -31,11 +31,20 @@ export interface Item {
   walkable?: boolean;
 }
 
+/** Where someone stands to see a room, and the point they look at. */
+export interface Viewpoint {
+  room: string;
+  from: readonly [x: number, z: number];
+  to: readonly [x: number, z: number];
+}
+
 export interface ApartmentPlan {
   id: string;
-  /** `proposal` until an architect or the client signs a drawing. */
-  status: 'proposal' | 'approved';
   revision: string;
+  /** Who accepted this layout, or null while it is only proposed. */
+  acceptedBy: 'client' | 'architect' | null;
+  /** The home the room models are built in. Others reuse them at their own height. */
+  modelledIn: string;
   /** Homes whose windows, bay and entrance match this plan exactly. */
   homes: readonly string[];
   rooms: readonly Room[];
@@ -45,6 +54,7 @@ export interface ApartmentPlan {
   railings: readonly Rect[];
   doorways: readonly Doorway[];
   items: readonly Item[];
+  views: readonly Viewpoint[];
 }
 
 export const sizeOf = ([x0, z0, x1, z1]: Rect): number => (x1 - x0) * (z1 - z0);

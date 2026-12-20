@@ -1,11 +1,10 @@
 # Interior experience: implementation plan
 
-**Status: milestone A, waiting for approval. No walkthrough code has been
-written.** This is Phase 4. It continues the building explorer (Phase 3).
+**Status: milestone A approved, milestone B done and waiting for approval.** This is Phase 4. It continues the building explorer (Phase 3).
 
 | Document | For |
 |---|---|
-| [SHOW-HOME-PLAN.md](SHOW-HOME-PLAN.md) | The proposed floor plan, its assumptions and problems found |
+| [SHOW-HOME-PLAN.md](SHOW-HOME-PLAN.md) | The floor plan, its assumptions and problems found |
 | [INTERIOR-SPEC.md](INTERIOR-SPEC.md) | The brief for the 3D artist |
 | This file | How it will be built |
 
@@ -67,7 +66,8 @@ open with a private address, as draft buildings do now, under a permanent
 ```
 client/src/
 ├── data/apartments/
-│   ├── plan.ts, cornerBay.ts     floor plan (written in milestone A)
+│   ├── plan.ts, cornerBay.ts     floor plan (A)
+│   ├── roomFiles.ts, roomSets.ts which rooms are in which file, who sees what (B)
 │   ├── tour.ts                   stops, viewpoints, wording
 │   └── details.ts                wording for every clickable item
 ├── store/interior.ts             mode, room, selected item, time of day, paused
@@ -75,7 +75,9 @@ client/src/
 │                                 item panel, touch controls, help
 └── three/interior/
     ├── InteriorScene.tsx         puts the parts together
-    ├── rooms/RoomLoader.tsx      which rooms to load, show and free
+    ├── rooms/RoomLibrary.ts      which rooms to load, retry and free (B)
+    ├── rooms/Rooms.tsx           puts them in the scene (B)
+    ├── rooms/readRoom.ts         finds items, views and doors by name (B)
     ├── rooms/visibility.ts       which rooms can be seen from where
     ├── light/InteriorLight.tsx   light maps, exposure, reflections, shadow focus
     ├── walk/WalkControls.tsx     keys, mouse, touch → wanted movement
@@ -176,7 +178,8 @@ no new post-processing is planned.
 | Graphics memory for textures, including outside | 400 MB desktop, 180 MB phone |
 | Frame rate | 60 fps on the reference Mac; at least 30 fps on supported phones |
 
-- Nearest rooms load first. On phones, far rooms are freed again.
+- Nearest rooms load first. On phones, rooms behind more than a set number of
+  doors are freed again. How many is settled on real phones in milestone G.
 - Rooms that can't be seen aren't drawn. Nor are the other homes.
 - Light maps and stone textures probably need **KTX2 compression** to fit phones.
   That requires an encoder that isn't installed. I'll ask before adding it.
@@ -234,7 +237,7 @@ modelled.
 
 ## 13. Decisions needed
 
-1. **Approve floor plan P1**, or say what to change.
+1. ~~Approve floor plan P1.~~ Accepted on 20 December 2026.
 2. **Show home for three identical homes only** (recommended), with a clearly
    labelled link from the others?
 3. **Who will design and model the rooms?**

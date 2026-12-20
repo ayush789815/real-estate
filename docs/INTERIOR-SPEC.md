@@ -5,13 +5,13 @@ For the artist producing the show home. It adds to
 prefixes, texture rules, licences and export settings are the same and are not
 repeated here.
 
-**Status: draft 2.** The floor plan is a proposal and the import isn't built yet.
-Start detailed modelling only after both the plan and the interior design are
-approved.
+**Status: draft 3.** Floor plan P1 is accepted and the import is built: run
+`npm run rooms -- --check` on any file to see whether it fits this document.
+Start detailed modelling only after the interior design is approved.
 
 ## 1. The space
 
-Follow [SHOW-HOME-PLAN.md](SHOW-HOME-PLAN.md) once approved. Exact coordinates of
+Follow [SHOW-HOME-PLAN.md](SHOW-HOME-PLAN.md). Exact coordinates of
 every wall, door, window and piece of furniture are in
 [cornerBay.ts](../client/src/data/apartments/cornerBay.ts), in metres.
 
@@ -156,6 +156,9 @@ Three per file, on the second UV map (`Light`), from Cycles, without noise. Bake
 - Tell us the exposure used for each bake.
 - Curtains and inner doors open, exactly as they stand in the model. Sheer
   curtains must let light through in the bake.
+
+Until light maps are used on the website (milestone F), the import checks them
+and calculates simple light instead.
 
 ## 8. Order of work
 

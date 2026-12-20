@@ -5,7 +5,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { markLoaded, useLoading } from '@/store/loading';
 import { disposeTree } from './dispose';
 
-const draco = new DRACOLoader().setDecoderPath('/draco/');
+export const draco = new DRACOLoader().setDecoderPath('/draco/');
 const configure = (loader: GLTFLoader) => {
   loader.setDRACOLoader(draco);
 };

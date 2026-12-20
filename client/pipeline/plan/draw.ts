@@ -137,7 +137,7 @@ ${chain([5.62, 9.35, 12.65, 16.5, 17.77], 10.95, false)}
 ${text(11.4, 12.2, 'Harbour, south', 30, 'text-anchor="middle"')}
 <g transform="translate(${X(18.7)} ${Z(-9.9)})"><path d="M0 -42 L13 14 L0 4 L-13 14 Z"/><text y="44" font-size="24" text-anchor="middle">N</text></g>
 ${text(3.95, -10.85, `Homes ${plan.homes.join(', ')}: proposed floor plan ${plan.revision}`, 40)}
-${text(3.95, -10.47, `${inside.toFixed(0)} m² of rooms. For discussion only, not an architect’s drawing. All measurements in metres.`, 24, `fill="${GREY}"`)}
+${text(3.95, -10.47, `${inside.toFixed(0)} m² of rooms. Accepted by the client for the walkthrough; not an architect’s drawing. All measurements in metres.`, 24, `fill="${GREY}"`)}
 ${line(3.95, 12.65, 5.95, 12.65, 5)}${line(3.95, 12.55, 3.95, 12.75, 3)}${line(5.95, 12.55, 5.95, 12.75, 3)}${text(6.1, 12.72, '2 m', 24)}
 </svg>
 `;

@@ -124,7 +124,8 @@ export function collect(document: Document, { instancing = false } = {}): Source
   return model;
 }
 
-function flatten(node: Node, world: Matrix4, place: Place): Piece[] {
+/** A node's triangles in world metres. */
+export function flatten(node: Node, world: Matrix4, place: Place): Piece[] {
   const normalMatrix = new Matrix3().getNormalMatrix(world);
   const mirrored = world.determinant() < 0;
   const v = new Vector3();
@@ -140,7 +141,8 @@ function flatten(node: Node, world: Matrix4, place: Place): Piece[] {
       }
       return out;
     };
-    const position = read('POSITION', 3)!;
+    const position = read('POSITION', 3);
+    if (!position) throw new Error(`${node.getName()} has no shape`);
     const count = position.length / 3;
     const index = Array.from(primitive.getIndices()?.getArray() ?? Array.from({ length: count }, (_, i) => i));
     const normal = read('NORMAL', 3) ?? faceNormals(position, index);

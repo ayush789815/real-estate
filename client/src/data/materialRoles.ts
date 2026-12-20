@@ -14,6 +14,9 @@ export type MaterialRole =
   | 'grass'
   | 'lamp'
   | 'ground'
+  | 'mirror'
+  | 'water'
+  | 'screen'
   | 'unknown';
 
 /** Prefixes from docs/MODEL-SPEC.md. Anything after the prefix is the artist's own. */
@@ -28,6 +31,9 @@ export const ROLE_PREFIXES: Record<string, MaterialRole> = {
   VEG: 'leaf',
   LMP: 'lamp',
   GND: 'ground',
+  MIR: 'mirror',
+  WAT: 'water',
+  SCR: 'screen',
 };
 
 /** Names used by the generated placeholder. */

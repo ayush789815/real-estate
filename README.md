@@ -12,6 +12,8 @@ npm run build     # type-check and production build
 npm test          # adaptive quality and model pipeline rules
 npm run assets    # regenerate the placeholder (about a minute)
 npm run model     # import a real model from assets/source
+npm run rooms     # import interior rooms from assets/source/apartments
+npm run rooms:test # rebuild the grey test rooms from the floor plan
 npm run plan      # redraw the show home floor plan from its measurements
 ```
 
@@ -52,3 +54,24 @@ before deploying from here.
 `npm run model:proof` sends the placeholder through the importer as if it came
 from Blender. `npm run model:cameras` rewrites the camera file after a change to
 `client/src/data/heroShots.ts`.
+
+## Using real interior rooms
+
+The walkthrough isn't open to visitors yet. The artist's brief is
+[docs/INTERIOR-SPEC.md](docs/INTERIOR-SPEC.md). Put one room file or several in
+`assets/source/apartments/corner-bay`, for example `master.glb`:
+
+```
+npm run rooms -- --check                       # check only
+npm run rooms                                  # build a private draft
+npm run rooms -- --publish --approved "Rev B"  # make it the real room
+```
+
+Only the files delivered are replaced, and no code changes. See them with
+`npm run dev` at `/dev/rooms?rooms=draft`; missing rooms are filled with grey
+test rooms. That page is left out of the public build. Visitors can only be let
+in once all eleven files are real.
+
+To undo a draft, delete `client/public/models/apartments/corner-bay/draft` and
+`client/src/data/apartment-sets/corner-bay.draft.json`. Do this before deploying
+from this computer, as for building drafts.

@@ -210,7 +210,7 @@ export async function writeModel(path: string, source: Document, pieces: Piece[]
 }
 
 /** Records the role for the app and settles the few settings its shaders rely on. Colours and roughness are the artist's. */
-function tidyMaterial(doc: Document, material: Material, role: MaterialRole): void {
+export function tidyMaterial(doc: Document, material: Material, role: MaterialRole): void {
   material.setExtras({ ...material.getExtras(), role });
   for (const extension of material.listExtensions()) {
     if (extension.extensionName !== 'KHR_materials_ior') material.setExtension(extension.extensionName, null);
@@ -230,7 +230,7 @@ function tidyMaterial(doc: Document, material: Material, role: MaterialRole): vo
   material.setOcclusionTexture(null);
 }
 
-async function fitTextures(doc: Document, roles: ReadonlyMap<Material, MaterialRole>, sizeFor: Options['textureSize']): Promise<void> {
+export async function fitTextures(doc: Document, roles: ReadonlyMap<Material, MaterialRole>, sizeFor: Options['textureSize']): Promise<void> {
   doc.createExtension(EXTTextureWebP).setRequired(true);
   for (const texture of doc.getRoot().listTextures()) {
     const slots = listTextureSlots(texture);

@@ -9,3 +9,5 @@ dist
 .cache
 client/public/models/draft
 client/src/data/model-sets/draft.json
+client/public/models/apartments/*/draft
+client/src/data/apartment-sets/*.draft.json

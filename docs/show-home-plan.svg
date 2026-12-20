@@ -21,6 +21,6 @@
 <text x="790" y="2360" font-size="30" text-anchor="middle">Harbour, south</text>
 <g transform="translate(1520 150)"><path d="M0 -42 L13 14 L0 4 L-13 14 Z"/><text y="44" font-size="24" text-anchor="middle">N</text></g>
 <text x="45" y="55" font-size="40" >Homes 0303, 0603, 0903: proposed floor plan P1</text>
-<text x="45" y="93" font-size="24" fill="#4f5d61">161 m² of rooms. For discussion only, not an architect’s drawing. All measurements in metres.</text>
+<text x="45" y="93" font-size="24" fill="#4f5d61">161 m² of rooms. Accepted by the client for the walkthrough; not an architect’s drawing. All measurements in metres.</text>
 <line x1="45" y1="2405" x2="245" y2="2405" stroke="#17303a" stroke-width="5"/><line x1="45" y1="2395" x2="45" y2="2415" stroke="#17303a" stroke-width="3"/><line x1="245" y1="2395" x2="245" y2="2415" stroke="#17303a" stroke-width="3"/><text x="260" y="2412" font-size="24" >2 m</text>
 </svg>

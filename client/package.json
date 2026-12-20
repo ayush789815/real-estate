@@ -11,6 +11,8 @@
     "typecheck": "tsc --noEmit",
     "assets": "node pipeline/build.ts",
     "model": "node pipeline/import.ts",
+    "rooms": "node pipeline/importRooms.ts",
+    "rooms:test": "node pipeline/testRooms.ts && node pipeline/importRooms.ts --source .cache/test-rooms --test",
     "plan": "node pipeline/plan/draw.ts",
     "model:cameras": "node pipeline/cameras.ts",
     "model:proof": "node pipeline/roundtrip.ts && node pipeline/import.ts --source .cache/roundtrip"

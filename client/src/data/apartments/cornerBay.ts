@@ -1,7 +1,8 @@
 import type { ApartmentPlan, Item, Rect } from './plan.ts';
 
 /**
- * PROPOSAL, not an architect's drawing. The outer walls, windows and bay are
+ * Accepted by the client for building the walkthrough. NOT an architect's
+ * drawing, and not to be used for sales or construction. The outer walls, windows and bay are
  * those of the placeholder building; everything inside is a suggestion. See
  * docs/SHOW-HOME-PLAN.md for the assumptions behind it.
  */
@@ -11,8 +12,9 @@ const row = (count: number, first: Rect, dx: number, dz: number, make: (n: numbe
 
 export const CORNER_BAY: ApartmentPlan = {
   id: 'corner-bay',
-  status: 'proposal',
   revision: 'P1',
+  acceptedBy: 'client',
+  modelledIn: '0603',
   homes: ['0303', '0603', '0903'],
 
   rooms: [
@@ -144,5 +146,22 @@ export const CORNER_BAY: ApartmentPlan = {
     { id: 'Balcony_Planter', room: 'Balcony', name: 'Planter', area: [8.95, 8.75, 9.3, 9.08] },
     { id: 'MasterBalcony_Lounger', room: 'MasterBalcony', name: 'Lounger', area: [15.1, 8.3, 17, 8.95] },
     { id: 'MasterBalcony_Planter', room: 'MasterBalcony', name: 'Planter', area: [16.75, 3.35, 17.65, 3.8] },
+  ],
+
+  views: [
+    { room: 'Foyer', from: [6.7, -6.4], to: [6.9, 7.4] },
+    { room: 'Hall', from: [8.3, -2.8], to: [13, -2.8] },
+    { room: 'Kitchen', from: [8.15, 2.95], to: [10.8, 0.4] },
+    { room: 'Dining', from: [7.8, 3.6], to: [6.9, 5.8] },
+    { room: 'Living', from: [8.45, 3.5], to: [11.6, 8] },
+    { room: 'Master', from: [15.9, 2.4], to: [13.6, 5.6] },
+    { room: 'Dressing', from: [13.2, 0.4], to: [16, 1.1] },
+    { room: 'MasterBath', from: [14.5, -0.75], to: [15.6, -2.9] },
+    { room: 'Bedroom2', from: [13.1, -4], to: [15.4, -6.2] },
+    { room: 'Bedroom3', from: [9.2, -4], to: [11.2, -6.2] },
+    { room: 'CommonBath', from: [10.5, -1.75], to: [11.6, -0.4] },
+    { room: 'Utility', from: [8.45, -1.7], to: [9.1, -0.4] },
+    { room: 'Balcony', from: [8.5, 8.1], to: [8.7, 20] },
+    { room: 'MasterBalcony', from: [14.2, 8.2], to: [17, 14] },
   ],
 };

@@ -8,6 +8,8 @@
     "preview": "npm run preview -w client",
     "test": "npm run test -w client",
     "assets": "npm run assets -w client",
+    "rooms": "npm run rooms -w client --",
+    "rooms:test": "npm run rooms:test -w client",
     "plan": "npm run plan -w client --",
     "model": "npm run model -w client --",
     "model:cameras": "npm run model:cameras -w client",

@@ -1,0 +1,83 @@
+{
+  "id": "test",
+  "plan": "corner-bay",
+  "files": {
+    "shell": {
+      "url": "/models/apartments/corner-bay/test/shell.glb?v=77ccdb56",
+      "bytes": 28568,
+      "triangles": 1076,
+      "status": "placeholder",
+      "revision": null
+    },
+    "foyer": {
+      "url": "/models/apartments/corner-bay/test/foyer.glb?v=7e4019c3",
+      "bytes": 25672,
+      "triangles": 2680,
+      "status": "placeholder",
+      "revision": null
+    },
+    "living": {
+      "url": "/models/apartments/corner-bay/test/living.glb?v=3e840af5",
+      "bytes": 40408,
+      "triangles": 2688,
+      "status": "placeholder",
+      "revision": null
+    },
+    "kitchen": {
+      "url": "/models/apartments/corner-bay/test/kitchen.glb?v=04146fa3",
+      "bytes": 24156,
+      "triangles": 1858,
+      "status": "placeholder",
+      "revision": null
+    },
+    "balcony": {
+      "url": "/models/apartments/corner-bay/test/balcony.glb?v=482b97da",
+      "bytes": 16356,
+      "triangles": 508,
+      "status": "placeholder",
+      "revision": null
+    },
+    "master": {
+      "url": "/models/apartments/corner-bay/test/master.glb?v=637a66f4",
+      "bytes": 28272,
+      "triangles": 2414,
+      "status": "placeholder",
+      "revision": null
+    },
+    "master_bath": {
+      "url": "/models/apartments/corner-bay/test/master_bath.glb?v=8872f699",
+      "bytes": 16556,
+      "triangles": 978,
+      "status": "placeholder",
+      "revision": null
+    },
+    "bedroom2": {
+      "url": "/models/apartments/corner-bay/test/bedroom2.glb?v=73305b37",
+      "bytes": 21184,
+      "triangles": 1660,
+      "status": "placeholder",
+      "revision": null
+    },
+    "bedroom3": {
+      "url": "/models/apartments/corner-bay/test/bedroom3.glb?v=bd88cf6a",
+      "bytes": 19200,
+      "triangles": 1440,
+      "status": "placeholder",
+      "revision": null
+    },
+    "common_bath": {
+      "url": "/models/apartments/corner-bay/test/common_bath.glb?v=6964a924",
+      "bytes": 12472,
+      "triangles": 642,
+      "status": "placeholder",
+      "revision": null
+    },
+    "utility": {
+      "url": "/models/apartments/corner-bay/test/utility.glb?v=888eafc9",
+      "bytes": 10532,
+      "triangles": 572,
+      "status": "placeholder",
+      "revision": null
+    }
+  }
+}

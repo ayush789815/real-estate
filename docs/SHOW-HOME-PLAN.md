@@ -1,10 +1,10 @@
-# Show home: proposed floor plan
+# Show home: floor plan
 
-**Status: proposal P1, waiting for approval.** I drew this to fit the placeholder
-building. It is not an architect's drawing and must not be used for sales or
-construction.
+**Status: plan P1, accepted by the client on 20 December 2026 for building the
+walkthrough.** It was drawn to fit the placeholder building. It is not an
+architect's drawing and must not be used for sales or construction.
 
-![Proposed floor plan](show-home-plan.png)
+![Floor plan](show-home-plan.png)
 
 The measurements live in
 [cornerBay.ts](../client/src/data/apartments/cornerBay.ts). `npm run plan`

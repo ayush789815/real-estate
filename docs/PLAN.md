@@ -137,7 +137,7 @@ mirror image take alternate frames.
    [MODEL-SPEC.md](MODEL-SPEC.md).
 3. **Building explorer and floor selection** (done): orbit and zoom, floors that
    lift off, separated view, availability, home details, time of day.
-4. **Interior experience** (milestone A: floor plan and brief proposed). See
+4. **Interior experience** (milestones A, floor plan, and B, room files, done). See
    [SHOW-HOME-PLAN.md](SHOW-HOME-PLAN.md), [INTERIOR-PLAN.md](INTERIOR-PLAN.md) and
    [INTERIOR-SPEC.md](INTERIOR-SPEC.md).
 5. **Editorial sections**: featured homes, project showcase, neighbourhood,

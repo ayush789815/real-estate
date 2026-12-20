@@ -33,7 +33,6 @@ export function checkModel(document: Document, model: SourceModel, part: Part, m
   const error = (code: string, message: string) => issues.push({ level: 'error', code, message });
   const warn = (code: string, message: string) => issues.push({ level: 'warning', code, message });
   const { pieces } = model;
-  const root = document.getRoot();
 
   if (!pieces.length && !model.repeated.length) {
     error('empty', 'The file has no geometry. Check that the objects were visible when it was exported');
@@ -45,34 +44,10 @@ export function checkModel(document: Document, model: SourceModel, part: Part, m
     checkTree(document, pieces, error, warn);
   }
 
-  // Materials
-  const bare = pieces.filter((p) => !p.material).map((p) => p.name);
-  if (bare.length) warn('no-material', `No material on ${list(bare)}`);
-  const unknown = pieces.filter((p) => p.material && p.role === 'unknown').map((p) => p.material!.getName() || '(unnamed)');
-  if (unknown.length) {
-    warn('unknown-material', `Material prefix not recognised: ${list(unknown)}. Shown as a plain solid. Use ${Object.keys(ROLE_PREFIXES).map((k) => `${k}_`).join(', ')}`);
-  }
-  for (const material of root.listMaterials()) {
-    const name = material.getName();
-    const role = pieces.find((p) => p.material === material)?.role;
-    const metal = material.getMetallicFactor();
-    if (role === 'metal' && metal < 0.5) warn('metal-value', `${name} is a metal but its metallic value is ${metal}. It should be 1`);
-    if (role && !['metal', 'interior', 'lamp', 'unknown'].includes(role) && metal > 0.5 && !material.getMetallicRoughnessTexture()) {
-      warn('metal-value', `${name} is not a metal but its metallic value is ${metal}. It should be 0`);
-    }
-  }
-  for (const extension of root.listExtensionsUsed()) {
-    const message = UNSUPPORTED[extension.extensionName];
-    if (message) warn('unsupported', message);
-    if (extension.extensionName === 'KHR_draco_mesh_compression') {
-      warn('compressed', 'The file is already compressed. Export without compression, or quality is lost twice');
-    }
-  }
-  if (root.listAnimations().length) warn('unsupported', 'Animations are ignored');
+  checkMaterials(document, pieces, warn);
 
   // Geometry
-  const textured = pieces.filter((p) => !p.uv && p.material?.getBaseColorTexture()).map((p) => p.name);
-  if (textured.length) error('no-uv', `No UV map, but the material has textures: ${list(textured)}`);
+  checkUvs(pieces, error);
   const total = triangles(pieces) + model.repeated.reduce((sum, r) => sum + triangles(r.pieces) * r.matrices.length, 0);
   if (total > BUDGET[part]) {
     const heaviest = [
@@ -86,7 +61,40 @@ export function checkModel(document: Document, model: SourceModel, part: Part, m
   return issues;
 }
 
-type Report = (code: string, message: string) => void;
+export type Report = (code: string, message: string) => void;
+
+/** Rules that hold for every model, whatever it is of. */
+export function checkMaterials(document: Document, pieces: readonly Piece[], warn: Report): void {
+  const root = document.getRoot();
+  const bare = pieces.filter((p) => !p.material).map((p) => p.name);
+  if (bare.length) warn('no-material', `No material on ${list(bare)}`);
+  const unknown = pieces.filter((p) => p.material && p.role === 'unknown').map((p) => p.material!.getName() || '(unnamed)');
+  if (unknown.length) {
+    warn('unknown-material', `Material prefix not recognised: ${list(unknown)}. Shown as a plain solid. Use ${Object.keys(ROLE_PREFIXES).map((k) => `${k}_`).join(', ')}`);
+  }
+  for (const material of root.listMaterials()) {
+    const name = material.getName();
+    const role = pieces.find((p) => p.material === material)?.role;
+    const metal = material.getMetallicFactor();
+    if (role === 'metal' && metal < 0.5) warn('metal-value', `${name} is a metal but its metallic value is ${metal}. It should be 1`);
+    if (role && !['metal', 'interior', 'lamp', 'mirror', 'screen', 'unknown'].includes(role) && metal > 0.5 && !material.getMetallicRoughnessTexture()) {
+      warn('metal-value', `${name} is not a metal but its metallic value is ${metal}. It should be 0`);
+    }
+  }
+  for (const extension of root.listExtensionsUsed()) {
+    const message = UNSUPPORTED[extension.extensionName];
+    if (message) warn('unsupported', message);
+    if (extension.extensionName === 'KHR_draco_mesh_compression') {
+      warn('compressed', 'The file is already compressed. Export without compression, or quality is lost twice');
+    }
+  }
+  if (root.listAnimations().length) warn('unsupported', 'Animations are ignored');
+}
+
+export function checkUvs(pieces: readonly Piece[], error: Report): void {
+  const textured = pieces.filter((p) => !p.uv && p.material?.getBaseColorTexture()).map((p) => p.name);
+  if (textured.length) error('no-uv', `No UV map, but the material has textures: ${list(textured)}`);
+}
 
 function checkSize(pieces: Piece[], error: Report, warn: Report): void {
   const min = [Infinity, Infinity, Infinity];
@@ -168,7 +176,7 @@ function checkMasks(pieces: Piece[], masks: ReadonlySet<string>, error: Report):
 }
 
 /** Draws every triangle into a grid and reports pieces that land on cells already taken. */
-function overlapping(pieces: Piece[], size = 1024): string[] {
+export function overlapping(pieces: Piece[], size = 1024): string[] {
   const grid = new Int32Array(size * size).fill(-1);
   const clashes = new Map<string, number>();
   let triangle = 0;

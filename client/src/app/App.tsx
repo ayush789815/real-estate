@@ -1,8 +1,12 @@
 import { MotionConfig } from 'framer-motion';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { Home } from '@/pages/Home';
 import { Homes } from '@/pages/Homes';
 import { NotFound } from '@/pages/NotFound';
+
+/** Tools for us, not visitors: the condition removes them from the public build. */
+const RoomBench = import.meta.env.MODE === 'production' ? null : lazy(() => import('@/dev/RoomBench'));
 
 export function App() {
   return (
@@ -12,6 +16,16 @@ export function App() {
           <Route path="/" element={<Home />} />
           {/* One route for all of them, so the 3D view stays alive from floor to floor. */}
           <Route path="/homes/:place?" element={<Homes />} />
+          {RoomBench && (
+            <Route
+              path="/dev/rooms"
+              element={
+                <Suspense fallback={null}>
+                  <RoomBench />
+                </Suspense>
+              }
+            />
+          )}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
