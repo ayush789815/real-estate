@@ -1,0 +1,45 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { insidePath, type Stay } from '@/data/apartments/inside';
+import type { Rect } from '@/data/apartments/plan';
+import { withRooms } from '@/data/rooms';
+
+const MARGIN = 0.25;
+
+/** An L-shaped room is several rectangles that touch; drawn with a line in the same colour, they join up. */
+const path = (areas: readonly Rect[]) => areas.map(([x0, z0, x1, z1]) => `M${x0} ${z0}H${x1}V${z1}H${x0}Z`).join('');
+
+/**
+ * The approved floor plan as a map: where you are, and every other room one
+ * click away. The room list says the same in words, so assistive technology
+ * and the Tab key skip this.
+ */
+export function FloorPlan({ stay }: { stay: Stay }) {
+  const navigate = useNavigate();
+  const [pointed, setPointed] = useState<string | null>(null);
+  const { plan, room: here, home } = stay;
+  const all = plan.rooms.flatMap((r) => r.area);
+  const [x0, z0, x1, z1] = [0, 1, 2, 3].map((k) => (k < 2 ? Math.min(...all.map((a) => a[k])) - MARGIN : Math.max(...all.map((a) => a[k])) + MARGIN));
+  const name = plan.rooms.find((r) => r.id === (pointed ?? here))!.name;
+
+  return (
+    <div aria-hidden className="w-52 bg-water p-4">
+      {/* The same way up as the explorer and the drawing: the water is at the bottom. */}
+      <svg viewBox={`${x0} ${z0} ${x1 - x0} ${z1 - z0}`} className="block w-full">
+        {plan.rooms.map((room) => (
+          <path
+            key={room.id}
+            d={path(room.area)}
+            onClick={() => void navigate(withRooms(insidePath(home.id, room.id)))}
+            onPointerEnter={(event) => event.pointerType !== 'touch' && setPointed(room.id)}
+            onPointerLeave={() => setPointed(null)}
+            className={`cursor-pointer transition-[fill] duration-200 ${
+              room.id === here ? 'fill-lamp' : room.outside ? 'fill-white/15 hover:fill-white/60' : 'fill-white/40 hover:fill-white/80'
+            }`}
+          />
+        ))}
+      </svg>
+      <p className="mt-3 text-small leading-none">{name}</p>
+    </div>
+  );
+}

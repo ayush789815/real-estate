@@ -1,6 +1,6 @@
 # Interior experience: implementation plan
 
-**Status: milestone A approved, milestone B done and waiting for approval.** This is Phase 4. It continues the building explorer (Phase 3).
+**Status: milestones A and B approved, milestone C done and waiting for approval.** This is Phase 4. It continues the building explorer (Phase 3).
 
 | Document | For |
 |---|---|
@@ -16,8 +16,8 @@
 | Explorer scene | Interior joins the same canvas, so nothing reloads on the way in or out |
 | `ExplorerCamera` (orbit) | Unchanged. It hands over to a separate interior camera and gets it back |
 | Sun, sky, water, site | Unchanged. They are the view from the windows |
-| Shadows | Cover the whole building today, too coarse for a room. Inside, the same shadow map is aimed at the home, giving about 4 mm per pixel |
-| Camera near limit | 0.5 m today, which would cut through furniture. 0.05 m inside |
+| Shadows | Cover the whole building today, too coarse for a room. Inside, the same shadow map is aimed at the home, giving about 13 mm per pixel |
+| Camera near limit | 0.5 m today, which would cut through furniture. 0.1 m inside |
 | Exposure and reflections | Set for outdoors. Inside needs its own exposure and reflections for each room |
 | Model import (`npm run model`) | Handles the building and site. Needs a third kind: apartments |
 | Download screen | Waits for all files at once. Rooms need their own quiet progress |
@@ -44,18 +44,19 @@ why the all-day slider stops at the front door.
 3. The camera flies towards the home while the first rooms download, then
    dissolves to the open front door. With reduced motion it simply cuts.
 4. The visitor chooses **Guided tour** or **Explore freely**, and can switch at
-   any time without losing their place.
+   any time without losing their place. *(D and E. Until then they look around
+   from one spot in each room and change room from the list or the small plan.)*
 5. **Back to building** returns to the same home in the explorer.
 
 | Address | Shows |
 |---|---|
 | `/homes/0603` | Explorer, as today |
-| `/homes/0603/inside` | The foyer, with the two choices |
+| `/homes/0603/inside` | The foyer |
 | `/homes/0603/inside/kitchen` | Standing in the kitchen |
 | `/homes/0603/tour/kitchen` | The tour, paused at the kitchen stop |
 
 The other 31 homes have different shapes. Their panel says so and links to the
-show home. Showing this interior as theirs would mislead buyers.
+show home, once visitors can enter it. Showing this interior as theirs would mislead buyers.
 
 **Until real rooms exist**, the button stays hidden from visitors. The test rooms
 open with a private address, as draft buildings do now, under a permanent
@@ -68,13 +69,21 @@ client/src/
 ├── data/apartments/
 │   ├── plan.ts, cornerBay.ts     floor plan (A)
 │   ├── roomFiles.ts, roomSets.ts which rooms are in which file, who sees what (B)
+│   ├── inside.ts                 which homes have a plan, room addresses (C)
 │   ├── tour.ts                   stops, viewpoints, wording
 │   └── details.ts                wording for every clickable item
-├── store/interior.ts             mode, room, selected item, time of day, paused
-├── sections/interior/            choice of modes, room list, tour bar,
-│                                 item panel, touch controls, help
+├── store/interior.ts             what the view shows, covered or not, time of day (C)
+├── sections/interior/
+│   ├── useJourney.ts             in, out and from room to room (C)
+│   ├── Cover.tsx                 hides the change; progress and failures (C)
+│   ├── InsideControls.tsx        room name, room list, time of day, way out (C)
+│   ├── FloorPlan.tsx             the small plan (C)
+│   └── …                         tour bar, item panel, touch controls (D–F)
+├── three/cameras/InteriorCamera.tsx  stands at a viewpoint and looks around (C)
 └── three/interior/
-    ├── InteriorScene.tsx         puts the parts together
+    ├── HomeRooms.tsx             rooms and camera in their place in the building (C)
+    ├── OpenedHome.tsx            hides the building's own version of the home (C)
+    ├── roomMaterials.ts          indoor light until there are light maps (C)
     ├── rooms/RoomLibrary.ts      which rooms to load, retry and free (B)
     ├── rooms/Rooms.tsx           puts them in the scene (B)
     ├── rooms/readRoom.ts         finds items, views and doors by name (B)
@@ -84,9 +93,13 @@ client/src/
     ├── walk/collision.ts         wanted movement → allowed movement
     ├── tour/TourCamera.tsx       GSAP paths between stops
     ├── hotspots/Hotspot.tsx      one reusable marker and target
-    ├── hotspots/HotspotLayer.tsx raycasting and selection
-    └── Transition.tsx            in and out of the building
+    └── hotspots/HotspotLayer.tsx raycasting and selection
 ```
+
+Two things depart from the first plan. The rooms join the explorer's own scene
+instead of getting one of their own, so the building, harbour and light are never
+loaded twice. And the address changes first, with the view following once it is
+covered, so the browser's Back button works at any moment, even halfway in.
 
 One rule keeps models replaceable: **code never refers to a mesh**. It asks for
 rooms, items, viewpoints and doorways by name, and gets them from the model's
@@ -224,6 +237,10 @@ report. **I stop after each one for your approval.**
 The artist can work in parallel from the moment A is approved. The first finished
 room, the master bedroom, should be reviewed on the site before the others are
 modelled.
+
+**For D.** The bronze screens on the bedroom balcony are part of the façade, not
+of the floor plan. Their position differs per home, so walking needs to read it
+from the building.
 
 ## 12. Risks
 

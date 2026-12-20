@@ -23,6 +23,11 @@ npm run plan      # redraw the show home floor plan from its measurements
 | `/homes` | The building explorer |
 | `/homes/floor-6` | Floor 6, opened |
 | `/homes/0603` | Home 0603 |
+| `/homes/0603/inside` | Inside it, in the foyer. Also 0303 and 0903 |
+| `/homes/0603/inside/kitchen` | In the kitchen. Every room on the plan has an address |
+
+The last two lead to "no page" until the rooms are real, except with
+`?rooms=test` (grey test rooms) or `?rooms=draft` added.
 
 The web host must serve `index.html` for addresses that aren't files. Availability
 and room counts are sample data in `client/src/data/homes.ts`.
@@ -57,7 +62,7 @@ from Blender. `npm run model:cameras` rewrites the camera file after a change to
 
 ## Using real interior rooms
 
-The walkthrough isn't open to visitors yet. The artist's brief is
+The home isn't open to visitors yet: no button leads inside. The artist's brief is
 [docs/INTERIOR-SPEC.md](docs/INTERIOR-SPEC.md). Put one room file or several in
 `assets/source/apartments/corner-bay`, for example `master.glb`:
 
@@ -67,10 +72,10 @@ npm run rooms                                  # build a private draft
 npm run rooms -- --publish --approved "Rev B"  # make it the real room
 ```
 
-Only the files delivered are replaced, and no code changes. See them with
-`npm run dev` at `/dev/rooms?rooms=draft`; missing rooms are filled with grey
-test rooms. That page is left out of the public build. Visitors can only be let
-in once all eleven files are real.
+Only the files delivered are replaced, and no code changes. See them at
+`/homes/0603?rooms=draft`, then **Explore apartment**; missing rooms are filled
+with grey test rooms. `/dev/rooms?rooms=draft`, with `npm run dev` only, shows how
+each file loads. The button appears for everyone once all eleven files are real.
 
 To undo a draft, delete `client/public/models/apartments/corner-bay/draft` and
 `client/src/data/apartment-sets/corner-bay.draft.json`. Do this before deploying

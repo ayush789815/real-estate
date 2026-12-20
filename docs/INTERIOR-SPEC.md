@@ -75,6 +75,10 @@ Each room file holds everything seen inside that room, including the inner faces
 of its walls, floor, ceiling and windows. All files share the building's origin,
 so they line up without moving anything, and no file repeats another's surfaces.
 
+Inside, the website hides the building's own version of the home and keeps only
+its **window frames and screens** (`MTL_` materials). The room files supply
+everything else, including the glass, so leave those frames out of them.
+
 ## 4. Names
 
 ```
@@ -127,6 +131,9 @@ façade.
 - Fabric: modelled seams, piping, folds and slight sag. No sharp cushion corners.
 - Cabinets: real 3 mm gaps, real door thickness, visible shadow gap at the floor.
 - Model handles, hinges, taps, sockets, switches, skirting and door frames.
+- Skirting at least 15 mm deep, and a shadow gap or cornice at the ceiling. Where
+  paper-thin walls meet a floor directly, sunlight draws a fine bright line.
+- Sliding doors stand open behind the fixed glass on their wider side.
 - Nothing floats or sinks. Curtains have real thickness at the hem.
 - Rooms look cared for and lived in, but not cluttered.
 

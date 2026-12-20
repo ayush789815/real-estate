@@ -35,7 +35,7 @@ export interface RoomSpec {
 }
 
 /** Direct light from a room's lamps plus an even bounce term. */
-function lampLight(lamps: Lamp[], fill: number) {
+export function lampLight(lamps: Lamp[], fill: number) {
   return (p: Vec3, n: Vec3) => {
     let sum = fill;
     for (const lamp of lamps) {

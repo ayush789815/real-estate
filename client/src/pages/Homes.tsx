@@ -1,24 +1,40 @@
 import { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router';
+import { parseStay, roomName, type Stay } from '@/data/apartments/inside';
 import { MODELS } from '@/data/models';
 import { parsePlace, type Place } from '@/data/places';
+import { ROOMS, ROOMS_STATUS, canEnter } from '@/data/rooms';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { NotFound } from '@/pages/NotFound';
 import { Explorer } from '@/sections/explorer/Explorer';
+import { useInterior } from '@/store/interior';
 import { Header } from '@/ui/Header';
 import { LoadingScreen } from '@/ui/LoadingScreen';
 
 const ASSETS = [MODELS.explorer.url, MODELS.site.url];
 
-export function Homes() {
-  const { place: segment } = useParams();
-  const place = useMemo(() => parsePlace(segment), [segment]);
-  return place ? <ExplorerPage place={place} /> : <NotFound />;
+/** Reads /homes, /homes/floor-6, /homes/0603 and /homes/0603/inside/kitchen. */
+function usePlace(): { place: Place; stay: Stay | null } | null {
+  const { place: segment, mode, room } = useParams();
+  return useMemo(() => {
+    const place = parsePlace(segment);
+    if (!place) return null;
+    if (!mode) return { place, stay: null };
+    if (mode !== 'inside' || !place.home || !canEnter(place.home)) return null;
+    const stay = parseStay(place.home, room);
+    return stay && { place, stay };
+  }, [segment, mode, room]);
 }
 
-function ExplorerPage({ place }: { place: Place }) {
+export function Homes() {
+  const found = usePlace();
+  return found ? <ExplorerPage {...found} /> : <NotFound />;
+}
+
+function ExplorerPage({ place, stay }: { place: Place; stay: Stay | null }) {
+  const indoors = useInterior((s) => s.shown !== null);
   const name = place.home ? `Home ${place.home.id}` : place.floor ? `Floor ${place.floor}` : 'Choose a home';
-  usePageTitle(`${name}, Oriel`);
+  usePageTitle(`${stay ? `${roomName(stay)}, ${name.toLowerCase()}` : name}, Oriel`);
 
   // Arriving from far down the homepage would otherwise leave the page part-scrolled.
   useEffect(() => {
@@ -27,10 +43,11 @@ function ExplorerPage({ place }: { place: Place }) {
 
   return (
     <>
+      {stay && !ROOMS.open && <meta name="robots" content="noindex" />}
       <LoadingScreen urls={ASSETS} />
-      <Header />
+      <Header rooms={indoors ? ROOMS_STATUS : undefined} />
       <main>
-        <Explorer place={place} />
+        <Explorer place={place} stay={stay} />
       </main>
     </>
   );

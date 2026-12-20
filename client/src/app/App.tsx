@@ -14,8 +14,8 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
-          {/* One route for all of them, so the 3D view stays alive from floor to floor. */}
-          <Route path="/homes/:place?" element={<Homes />} />
+          {/* One route for all of them, so the 3D view stays alive from floor to floor and into a home. */}
+          <Route path="/homes/:place?/:mode?/:room?" element={<Homes />} />
           {RoomBench && (
             <Route
               path="/dev/rooms"

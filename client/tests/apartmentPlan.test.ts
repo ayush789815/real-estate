@@ -55,8 +55,12 @@ test('doors open onto the rooms they join, and sliding doors have a wall to slid
       assert.ok(plan.rooms.find((r) => r.id === name)!.area.some((r) => overlap(r, around) > 0), `${id} touches ${name}`);
     }
     assert.ok(Math.max(x1 - x0, z1 - z0) > 0.89, `${id} is at least 0.9 m wide`);
-    if (kind !== 'pocket') continue;
     const w = x1 - x0;
+    if (kind === 'sliding') {
+      const pane = plan.glass.find((g) => g[0] < x0 && g[2] > x1 && g[1] >= z0 && g[3] <= z1);
+      assert.ok(pane && Math.max(x0 - pane[0], pane[2] - x1) >= w, `${id} has glass as wide as itself to slide behind`);
+    }
+    if (kind !== 'pocket') continue;
     const housing: Rect = pocket === 'west' ? [x0 - w, z0, x0, z1] : [x1, z0, x1 + w, z1];
     near(plan.walls.reduce((sum, wall) => sum + overlap(wall, housing), 0), sizeOf(housing), `wall beside ${id}`);
     for (const other of plan.doorways) assert.ok(overlap(other.gap, housing) < CLASH, `${id} slides across ${other.id}`);

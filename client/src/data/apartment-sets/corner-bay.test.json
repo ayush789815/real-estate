@@ -3,8 +3,8 @@
   "plan": "corner-bay",
   "files": {
     "shell": {
-      "url": "/models/apartments/corner-bay/test/shell.glb?v=77ccdb56",
-      "bytes": 28568,
+      "url": "/models/apartments/corner-bay/test/shell.glb?v=dcc5e1ef",
+      "bytes": 28552,
       "triangles": 1076,
       "status": "placeholder",
       "revision": null
@@ -17,7 +17,7 @@
       "revision": null
     },
     "living": {
-      "url": "/models/apartments/corner-bay/test/living.glb?v=3e840af5",
+      "url": "/models/apartments/corner-bay/test/living.glb?v=534b5dd9",
       "bytes": 40408,
       "triangles": 2688,
       "status": "placeholder",
@@ -31,14 +31,14 @@
       "revision": null
     },
     "balcony": {
-      "url": "/models/apartments/corner-bay/test/balcony.glb?v=482b97da",
+      "url": "/models/apartments/corner-bay/test/balcony.glb?v=cdab846f",
       "bytes": 16356,
       "triangles": 508,
       "status": "placeholder",
       "revision": null
     },
     "master": {
-      "url": "/models/apartments/corner-bay/test/master.glb?v=637a66f4",
+      "url": "/models/apartments/corner-bay/test/master.glb?v=ef4aeacd",
       "bytes": 28272,
       "triangles": 2414,
       "status": "placeholder",

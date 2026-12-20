@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import { gsap } from 'gsap';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { MathUtils, type Object3D } from 'three';
 import { LIFT, spreadOffset } from '@/data/explorerViews';
 import { HOMES } from '@/data/homes';
@@ -33,9 +33,20 @@ export function TowerMotion({ root, place, spread, still }: Props) {
   const open = place.floor;
   const chosen = place.home?.id ?? null;
 
+  const arrived = useRef(false);
+  useEffect(
+    () => () => {
+      arrived.current = false;
+    },
+    [],
+  );
+
   // Storeys above the open floor lift away from the top down, and settle back from the bottom up.
   useEffect(() => {
     const top = Math.max(...storeys.keys());
+    // Nobody has seen the building whole yet, so there is nothing to lift off.
+    const cut = still || !arrived.current;
+    arrived.current = true;
     const timeline = gsap.timeline({ onUpdate: () => void (shadowRequest.wanted = true) });
     for (const [floor, object] of storeys) {
       const lifted = open !== null && floor > open;
@@ -46,14 +57,14 @@ export function TowerMotion({ root, place, spread, still }: Props) {
         object.position,
         {
           y,
-          duration: still ? 0 : 1.5,
+          duration: cut ? 0 : 1.5,
           ease: lifted ? 'power3.in' : 'power3.inOut',
           onComplete: () => {
             object.visible = !lifted;
             shadowRequest.wanted = true;
           },
         },
-        still ? 0 : (lifted ? top - floor : floor) * 0.045,
+        cut ? 0 : (lifted ? top - floor : floor) * 0.045,
       );
     }
     return () => void timeline.kill();

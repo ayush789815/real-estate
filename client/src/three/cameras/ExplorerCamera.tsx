@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { gsap } from 'gsap';
 import { useCallback, useEffect, useRef, type ComponentRef } from 'react';
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three';
-import { EXPLORER_FOV, viewOf, type View } from '@/data/explorerViews';
+import { EXPLORER_FOV, approachTo, viewOf, type View } from '@/data/explorerViews';
 import type { Place } from '@/data/places';
 import { useExplorer } from '@/store/explorer';
 
@@ -11,6 +11,8 @@ interface Props {
   place: Place;
   spread: boolean;
   still: boolean;
+  /** On the way into the open home. */
+  entering?: boolean;
 }
 
 /** Lowest angle from the harbour, and from behind, where trees stand in the way. */
@@ -21,7 +23,7 @@ const lowestAt = (azimuth: number) =>
 const flat = ({ target: [x, y, z], azimuth, polar, radius }: View) => ({ x, y, z, azimuth, polar, radius });
 
 /** Orbit around the building by hand, and travel along an arc whenever another floor or home is opened. */
-export function ExplorerCamera({ place, spread, still }: Props) {
+export function ExplorerCamera({ place, spread, still, entering = false }: Props) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
@@ -72,15 +74,16 @@ export function ExplorerCamera({ place, spread, still }: Props) {
   }, [camera]);
 
   useEffect(() => {
-    const key = `${place.floor}/${place.home?.id}/${spread}`;
+    const key = `${place.floor}/${place.home?.id}/${spread}/${entering}`;
     const resized = shown.current === key;
     shown.current = key;
     if (resized && touched.current) return;
     touched.current = false;
     const cut = still || resized || !arrived.current;
     arrived.current = true;
-    go(flat(viewOf(place, spread, aspect)), cut ? 0 : 1.7);
-  }, [place, spread, aspect, still, go]);
+    const goal = entering && place.home ? approachTo(place.home, aspect) : viewOf(place, spread, aspect);
+    go(flat(goal), cut ? 0 : 1.7);
+  }, [place, spread, aspect, still, entering, go]);
 
   useEffect(
     () =>
@@ -109,7 +112,8 @@ export function ExplorerCamera({ place, spread, still }: Props) {
       dampingFactor={0.08}
       rotateSpeed={0.55}
       zoomSpeed={0.7}
-      minDistance={16}
+      enabled={!entering}
+      minDistance={entering ? 4 : 16}
       maxDistance={260}
       minPolarAngle={0.12}
       onStart={() => {

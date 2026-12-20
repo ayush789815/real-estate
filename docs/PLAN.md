@@ -38,7 +38,7 @@ can be quiet at text size and architectural at display size.
 | `tower.hero.glb`          | 1     | **Placeholder**: generated geometry, real GLB, Draco       | Modelled tower, merged by material, < 3 MB                |
 | `tower.explorer.glb`      | 1 → 3 | **Placeholder**: same source, one node per floor and home  | Same node names (contract below), < 5 MB                  |
 | `trees.glb`               | 1     | **Placeholder**: generated branching trees, leaf cards     | Scanned or SpeedTree species with LODs                    |
-| Apartment, one GLB per room | 4   | Not started                                                | Furnished interior with baked lightmaps                   |
+| Apartment, one GLB per room | 4   | **Grey test rooms** built from the floor plan              | Furnished interior with baked lightmaps                   |
 | `neighbourhood.glb`       | 5     | Not started                                                | Massing from survey or OpenStreetMap data                 |
 | Surface textures          | 1     | Generated normal/roughness/colour maps, WebP               | Scanned concrete, stone, timber sets                      |
 | Environment light         | 1     | Generated sky captured to a PMREM environment map          | HDRI set (dawn, noon, dusk) if photographic skies wanted  |
@@ -112,8 +112,8 @@ open, so links and the Back button work.
 - Availability and room counts are **sample data** in `data/homes.ts`.
 
 **Interior (phase 4).** Room files loaded nearest first, sharing the explorer's
-canvas. Two ways to see it: walking freely at eye height, and a guided tour. Full
-design in [INTERIOR-PLAN.md](INTERIOR-PLAN.md).
+canvas. Visitors look around from one spot in each room; walking freely and a
+guided tour come next. Full design in [INTERIOR-PLAN.md](INTERIOR-PLAN.md).
 
 **Neighbourhood (phase 5).** Low-detail massing with the tower in place, and
 camera moves to named destinations.
@@ -137,7 +137,7 @@ mirror image take alternate frames.
    [MODEL-SPEC.md](MODEL-SPEC.md).
 3. **Building explorer and floor selection** (done): orbit and zoom, floors that
    lift off, separated view, availability, home details, time of day.
-4. **Interior experience** (milestones A, floor plan, and B, room files, done). See
+4. **Interior experience** (milestones A, floor plan, B, room files, and C, the way in and out, done). See
    [SHOW-HOME-PLAN.md](SHOW-HOME-PLAN.md), [INTERIOR-PLAN.md](INTERIOR-PLAN.md) and
    [INTERIOR-SPEC.md](INTERIOR-SPEC.md).
 5. **Editorial sections**: featured homes, project showcase, neighbourhood,

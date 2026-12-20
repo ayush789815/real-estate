@@ -160,6 +160,12 @@ function buildRoom(writer: RoomWriter, id: string): void {
   });
 }
 
+/** The side of a balcony door with more fixed glass to stand behind: -1 west, 1 east. */
+function glazedSide([x0, z0, x1, z1]: Rect): -1 | 1 {
+  const pane = plan.glass.find((g) => g[0] < x0 && g[2] > x1 && g[1] >= z0 && g[3] <= z1)!;
+  return x0 - pane[0] > pane[2] - x1 ? -1 : 1;
+}
+
 function door(writer: RoomWriter, { id, gap: [x0, z0, x1, z1], kind, pocket, rooms }: Doorway): void {
   if (kind === 'open') return;
   const width = x1 - x0;
@@ -178,7 +184,7 @@ function door(writer: RoomWriter, { id, gap: [x0, z0, x1, z1], kind, pocket, roo
     return;
   }
   // Pocket doors slide out of sight; balcony doors stand behind the fixed glass beside them.
-  const slide = width * (pocket === 'west' ? -1 : 1) * (kind === 'sliding' ? -0.5 : 0.94);
+  const slide = kind === 'sliding' ? width * glazedSide([x0, z0, x1, z1]) : width * (pocket === 'west' ? -0.94 : 0.94);
   const node = writer.empty(`Door_${id}`, null, [x0 + slide, FLOOR, mid]);
   const high = kind === 'sliding' ? CLEAR : DOOR;
   const z = kind === 'sliding' ? mid - 0.04 : mid;

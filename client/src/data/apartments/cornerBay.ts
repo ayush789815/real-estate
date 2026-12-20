@@ -2,9 +2,9 @@ import type { ApartmentPlan, Item, Rect } from './plan.ts';
 
 /**
  * Accepted by the client for building the walkthrough. NOT an architect's
- * drawing, and not to be used for sales or construction. The outer walls, windows and bay are
- * those of the placeholder building; everything inside is a suggestion. See
- * docs/SHOW-HOME-PLAN.md for the assumptions behind it.
+ * drawing, and not to be used for sales or construction. The outer walls,
+ * windows and bay are those of the placeholder building; everything inside is a
+ * suggestion. See docs/SHOW-HOME-PLAN.md for the assumptions behind it.
  */
 
 const row = (count: number, first: Rect, dx: number, dz: number, make: (n: number, area: Rect) => Item): Item[] =>
@@ -12,7 +12,7 @@ const row = (count: number, first: Rect, dx: number, dz: number, make: (n: numbe
 
 export const CORNER_BAY: ApartmentPlan = {
   id: 'corner-bay',
-  revision: 'P1',
+  revision: 'P1.1',
   acceptedBy: 'client',
   modelledIn: '0603',
   homes: ['0303', '0603', '0903'],
@@ -83,7 +83,7 @@ export const CORNER_BAY: ApartmentPlan = {
     { id: 'Dressing_MasterBath', rooms: ['Dressing', 'MasterBath'], gap: [14.1, -0.4, 15, -0.28], kind: 'pocket', pocket: 'west' },
     { id: 'Dressing_Master', rooms: ['Dressing', 'Master'], gap: [12.86, 1.75, 13.9, 1.87], kind: 'open' },
     { id: 'Dining_Balcony', rooms: ['Dining', 'Balcony'], gap: [7.95, 7.43, 9.25, 7.57], kind: 'sliding' },
-    { id: 'Master_MasterBalcony', rooms: ['Master', 'MasterBalcony'], gap: [13.4, 7.43, 14.9, 7.57], kind: 'sliding' },
+    { id: 'Master_MasterBalcony', rooms: ['Master', 'MasterBalcony'], gap: [12.95, 7.43, 14.45, 7.57], kind: 'sliding' },
   ],
 
   items: [
@@ -162,6 +162,6 @@ export const CORNER_BAY: ApartmentPlan = {
     { room: 'CommonBath', from: [10.5, -1.75], to: [11.6, -0.4] },
     { room: 'Utility', from: [8.45, -1.7], to: [9.1, -0.4] },
     { room: 'Balcony', from: [8.5, 8.1], to: [8.7, 20] },
-    { room: 'MasterBalcony', from: [14.2, 8.2], to: [17, 14] },
+    { room: 'MasterBalcony', from: [17.2, 5.6], to: [18.4, 14] },
   ],
 };

@@ -19,6 +19,8 @@ interface Props {
   /** Centre and radius of the area that needs sharp shadows, in metres. */
   focus?: [number, number, number];
   radius?: number;
+  /** Multiplies the camera's exposure: eyes adjust to the dimmer light indoors. */
+  exposure?: number;
   /** Name of the object around the building, to be seen in its reflections. */
   surroundings?: string;
   /** Holds water, leaves and clouds still. */
@@ -51,7 +53,7 @@ function lightSky(hour: number, state: DaylightState, direction: Vector3): void 
  * Sun, sky, haze, reflections and evening lamps from a single value: the hour.
  * Reflections come from the same sky the visitor sees, prepared in advance.
  */
-export function Daylight({ hour, range, focus = [0, 18, 0], radius = 62, surroundings, still = false }: Props) {
+export function Daylight({ hour, range, focus = [0, 18, 0], radius = 62, exposure = 1, surroundings, still = false }: Props) {
   const { gl, scene } = useThree();
   const shadowMap = useExperience((s) => QUALITY[s.quality].shadowMap);
   const setLightReady = useExperience((s) => s.setLightReady);
@@ -79,6 +81,12 @@ export function Daylight({ hour, range, focus = [0, 18, 0], radius = 62, surroun
       setLightReady(false);
     };
   }, [gl, scene, start, end, state, direction, surroundings, setLightReady]);
+
+  // Looking somewhere else needs the shadows drawn there.
+  const [x, y, z] = focus;
+  useEffect(() => {
+    shadowRequest.wanted = true;
+  }, [x, y, z, radius]);
 
   // A new shadow map size needs a new texture.
   useEffect(() => {
@@ -113,7 +121,7 @@ export function Daylight({ hour, range, focus = [0, 18, 0], radius = 62, surroun
       fog.color.copy(u.uHorizon.value);
       fog.density = u.uFogDensity.value = 0.00042 * state.haze;
     }
-    gl.toneMappingExposure = state.exposure;
+    gl.toneMappingExposure = state.exposure * exposure;
 
     // Shadows and the water's mirror take alternate frames, so no single frame
     // pays for both. The sun and its shadow map move together: a light that has
@@ -139,8 +147,10 @@ export function Daylight({ hour, range, focus = [0, 18, 0], radius = 62, surroun
         ref={light}
         castShadow
         shadow-mapSize={[shadowMap, shadowMap]}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.05}
+        // In proportion to the shadow map's texels. Set for a building, they would let
+        // sunlight slip in along every ceiling of a room.
+        shadow-bias={-0.0004 * Math.min(1, (radius / 62) ** 2)}
+        shadow-normalBias={0.05 * Math.min(1, radius / 62)}
         shadow-radius={2.4}
       >
         <orthographicCamera attach="shadow-camera" args={[-radius, radius, radius, -radius, 1, 360]} />

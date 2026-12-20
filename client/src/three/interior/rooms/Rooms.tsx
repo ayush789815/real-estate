@@ -8,6 +8,8 @@ import type { RoomChoice } from '@/data/apartments/roomSets';
 import { useRooms } from '@/store/rooms';
 import { disposeTree } from '@/three/core/dispose';
 import { shadowRequest } from '@/three/core/frameClock';
+import { UNREFLECTED_LAYER } from '@/three/core/layers';
+import { ROOM } from '@/three/interior/roomMaterials';
 import { prepareModel } from '@/three/materials/prepareModel';
 import { loadGlb } from './loadGlb';
 import { readRoom, type RoomParts } from './readRoom';
@@ -37,11 +39,12 @@ export function Rooms({ plan, files, room, reach = Infinity, onRoom }: Props) {
 
   useEffect(() => {
     const parent = group.current!;
+    camera.layers.enable(UNREFLECTED_LAYER);
     const rooms = new RoomLibrary<GLTF>({
       urls: Object.fromEntries(Object.entries(files).map(([id, f]) => [id, f.url])),
       load: async (url, signal, onBytes) => {
         const gltf = await loadGlb(url, signal, onBytes);
-        prepareModel(gltf.scene);
+        prepareModel(gltf.scene, ROOM);
         // Preparing materials before the room appears keeps the picture from stopping when it does.
         if (!signal.aborted) await gl.compileAsync(gltf.scene, camera, scene);
         return gltf;

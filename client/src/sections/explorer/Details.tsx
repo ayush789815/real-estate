@@ -1,8 +1,11 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { insidePath, planOf } from '@/data/apartments/inside';
 import { BUILDING } from '@/data/building';
 import { HOMES, countAvailable, eyeLevel, homesOn, type Home } from '@/data/homes';
 import { BUILDING_PATH, floorPath, homePath, type Place } from '@/data/places';
+import { ROOMS, SHOW_HOME, canEnter, withRooms } from '@/data/rooms';
+import { ENTER_LINK } from '@/sections/interior/useJourney';
 import { useExplorer } from '@/store/explorer';
 
 /** The words for whatever is open: the building, a floor, or a home. */
@@ -115,7 +118,29 @@ function HomeDetails({ home }: { home: Home }) {
         <Fact name="Faces">{rest.length ? `${capital(main)} and ${rest.join(' and ')}, glazed corner` : `${capital(main)} over the harbour`}</Fact>
         <Fact name="Eye level">{eyeLevel(home.floor)} m above the water</Fact>
       </dl>
+      <WayIn home={home} />
     </>
+  );
+}
+
+/** The door into the home, or directions to one that can be entered. Nothing while there are no rooms to show. */
+function WayIn({ home }: { home: Home }) {
+  if (canEnter(home)) {
+    return (
+      <div className="mt-6">
+        <Link id={ENTER_LINK} to={withRooms(insidePath(home.id))} className="block bg-water px-5 py-4 text-center leading-none text-white hover:bg-bronze">
+          Explore apartment
+        </Link>
+        {ROOMS.hasTestRooms && <p className="mt-2 text-small text-shuttering">Opens grey test rooms, not the finished interior.</p>}
+      </div>
+    );
+  }
+  if (!SHOW_HOME || planOf(home)) return null;
+  return (
+    <p className="mt-5 text-small text-pretty">
+      This home is laid out differently. To look around a home in this building, go to the show home,{' '}
+      <Link to={withRooms(homePath(SHOW_HOME))} className="tabular-nums underline underline-offset-4">{SHOW_HOME}</Link>.
+    </p>
   );
 }
 

@@ -5,17 +5,17 @@
   "files": {
     "towerHero": {
       "url": "/models/placeholder/tower.hero.glb",
-      "bytes": 1138076,
-      "triangles": 194110
+      "bytes": 1182072,
+      "triangles": 201836
     },
     "towerExplorer": {
       "url": "/models/placeholder/tower.explorer.glb",
-      "bytes": 1549708,
-      "triangles": 194110
+      "bytes": 1596552,
+      "triangles": 201836
     },
     "site": {
       "url": "/models/placeholder/site.glb",
-      "bytes": 1026188,
+      "bytes": 1026212,
       "triangles": 109186
     }
   }

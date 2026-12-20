@@ -2,7 +2,8 @@ import { chooseModels, type ModelSet } from './modelSets';
 
 const sets = Object.values(import.meta.glob<ModelSet>('./model-sets/*.json', { eager: true, import: 'default' }));
 
-const compact = window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) < 600;
+/** Phones, and anything as small. */
+export const compact = window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) < 600;
 
 /** Chosen once per visit. ?model=placeholder, draft or production shows that set. */
 export const MODELS = chooseModels(sets, {

@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
 import { useExplorer } from '@/store/explorer';
+import { Tool } from '@/ui/Tool';
 
 /** Buttons for everything dragging and scrolling can do, and for taking the building apart. */
 export function ViewControls({ whole }: { whole: boolean }) {
@@ -33,15 +33,5 @@ export function ViewControls({ whole }: { whole: boolean }) {
         </button>
       )}
     </div>
-  );
-}
-
-function Tool({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
-  return (
-    <button type="button" aria-label={label} title={label} onClick={onClick} className="grid size-10 cursor-pointer sm:size-11 place-items-center bg-water text-white hover:bg-bronze">
-      <svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-        {children}
-      </svg>
-    </button>
   );
 }

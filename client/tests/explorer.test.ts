@@ -3,6 +3,9 @@ import { test } from 'node:test';
 import { orielSpan } from '../src/data/building.ts';
 import { EXPLORER_FOV, viewOf } from '../src/data/explorerViews.ts';
 import { HOMES, countAvailable, findHome, homesOn } from '../src/data/homes.ts';
+import { CORNER_BAY } from '../src/data/apartments/cornerBay.ts';
+import { FIRST_ROOM, insidePath, parseStay, planOf } from '../src/data/apartments/inside.ts';
+import { roomSize } from '../src/data/apartments/plan.ts';
 import { floorPath, homePath, parsePlace } from '../src/data/places.ts';
 
 test('every home and floor has an address that leads back to it', () => {
@@ -45,4 +48,29 @@ test('views keep the whole building in the picture on wide and narrow screens', 
       assert.ok(radius * half * 2 >= (spread ? 80 : 46), `tall enough at ${aspect}`);
     }
   }
+});
+
+test('balcony sizes agree with the approved plan', () => {
+  const planned = CORNER_BAY.rooms.filter((r) => r.outside).reduce((sum, r) => sum + roomSize(r), 0);
+  for (const id of CORNER_BAY.homes) assert.ok(Math.abs(findHome(id)!.balcony - planned) < 1, `${id}: ${findHome(id)!.balcony} and ${planned}`);
+  assert.equal(findHome('0602')?.balcony, 12, 'a middle home has no corner');
+  assert.ok(HOMES.every((h) => h.balcony > 10 && h.balcony < 22));
+});
+
+test('every room has an address that leads back to it', () => {
+  const home = findHome('0603')!;
+  for (const { id } of CORNER_BAY.rooms) {
+    const [, , , mode, room] = insidePath('0603', id).split('/');
+    assert.equal(mode, 'inside');
+    assert.equal(parseStay(home, room)?.room, id);
+  }
+  assert.equal(insidePath('0603'), '/homes/0603/inside');
+  assert.equal(insidePath('0603', 'MasterBath'), '/homes/0603/inside/master-bath');
+  assert.equal(parseStay(home)?.room, FIRST_ROOM);
+});
+
+test('homes with another layout and rooms that do not exist cannot be entered', () => {
+  assert.equal(parseStay(findHome('0601')!), null);
+  assert.equal(planOf(findHome('0103')!), undefined);
+  for (const wrong of ['cellar', 'MasterBath', '', 'constructor']) assert.equal(parseStay(findHome('0603')!, wrong), null, wrong);
 });

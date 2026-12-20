@@ -1,7 +1,8 @@
 # Show home: floor plan
 
 **Status: plan P1, accepted by the client on 20 December 2026 for building the
-walkthrough.** It was drawn to fit the placeholder building. It is not an
+walkthrough.** Since then one door moved, in revision P1.1 (see below). The plan
+was drawn to fit the placeholder building. It is not an
 architect's drawing and must not be used for sales or construction.
 
 ![Floor plan](show-home-plan.png)
@@ -85,9 +86,15 @@ drainage and ventilation routes. Those need an architect.
 2. **One north window is half blocked** by the core in these three homes. The plan
    uses the clear half and treats the rest as wall, so the façade should change
    to match.
-3. **The website lists a 13 m² balcony** for these homes. It leaves out the strip
-   around the corner; the plan measures 18.5 m².
-4. **The explorer shows other rooms.** Its simple rooms don't follow this plan.
-   They should be redrawn to match once the plan is approved (milestone C).
+3. ~~The website lists a 13 m² balcony for these homes.~~ Corrected in milestone C.
+   Corner homes now include the strip around the corner.
+4. ~~The explorer shows other rooms.~~ Since milestone C it draws this plan in the
+   three homes.
 
 None of these stops the interior work.
+
+## Changes since P1
+
+| Revision | Change | Reason |
+|---|---|---|
+| P1.1 | The bedroom's balcony door moved 0.45 m west, away from the corner. Same width | A fixed window frame of the building stood in the old opening |

@@ -1,3 +1,4 @@
+import { CORNER_BAY } from '../../src/data/apartments/cornerBay.ts';
 import {
   BUILDING as B,
   ROOF_LEVEL,
@@ -8,10 +9,11 @@ import {
   orielSpan,
   type HomeSlot,
 } from '../../src/data/building.ts';
-import { linear, type Mesher, type Tag, type Vec3 } from '../lib/mesher.ts';
+import { linear, Mesher, type Tag, type Vec3 } from '../lib/mesher.ts';
 import { between, createRng, type Rng } from '../lib/random.ts';
 import { shrub } from './foliage.ts';
 import { curtain, room } from './interior.ts';
+import { showHome } from './showHome.ts';
 
 const EDGE = B.front + B.balconyDepth;
 const SIDE_WALL_END = 3.5;
@@ -206,14 +208,19 @@ function buildFloor(mesher: Mesher, rng: Rng, floor: number): void {
     const split = bedroomLeft ? home.x0 + 3.8 : home.x1 - 3.8 + (floor >= B.crownFrom ? 0.6 : 0);
     const base = { floor, home: home.id, y: y + 0.012, height: clear - 0.03, z0: 0.8, z1: B.front - 0.08 };
     const inset = 0.16;
+    // Homes with an approved plan show it. Their old rooms are still worked out, off
+    // to the side, so every other home keeps the same furniture, lamps and curtains.
+    const planned = CORNER_BAY.homes.includes(home.id);
+    const rooms = planned ? new Mesher() : mesher;
     const leftTo = first ? SIDE_WALL_END : undefined;
     const rightTo = last ? SIDE_WALL_END : undefined;
-    room(mesher, rng, { ...base, x0: home.x0 + inset, x1: split - 0.06, leftTo, kind: bedroomLeft ? 'bedroom' : 'living' });
-    room(mesher, rng, { ...base, x0: split + 0.06, x1: home.x1 - inset, rightTo, kind: bedroomLeft ? 'living' : 'bedroom' });
+    room(rooms, rng, { ...base, x0: home.x0 + inset, x1: split - 0.06, leftTo, kind: bedroomLeft ? 'bedroom' : 'living' });
+    room(rooms, rng, { ...base, x0: split + 0.06, x1: home.x1 - inset, rightTo, kind: bedroomLeft ? 'living' : 'bedroom' });
     const mid = (home.x0 + home.x1) / 2;
     const rear = { ...base, z0: B.rear + 0.2, z1: 0.65, rearWindows: true, kind: 'rear' as const };
-    room(mesher, rng, { ...rear, x0: home.x0 + inset, x1: mid - 0.06, leftTo: first ? SLOT.from : undefined });
-    room(mesher, rng, { ...rear, x0: mid + 0.06, x1: home.x1 - inset, rightTo: last ? SLOT.from : undefined });
+    room(rooms, rng, { ...rear, x0: home.x0 + inset, x1: mid - 0.06, leftTo: first ? SLOT.from : undefined });
+    room(rooms, rng, { ...rear, x0: mid + 0.06, x1: home.x1 - inset, rightTo: last ? SLOT.from : undefined });
+    if (planned) showHome(mesher, CORNER_BAY, home, rooms.lamps);
   }
 
   rearWall(mesher, floor, a, b, y, clear);
