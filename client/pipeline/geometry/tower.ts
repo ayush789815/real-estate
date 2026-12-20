@@ -136,6 +136,7 @@ function oriel(mesher: Mesher, rng: Rng, home: HomeSlot, threshold: number): voi
     const r2 = (q[0] - (x0 + x1) / 2) ** 2 + (q[1] - (y1 - 0.7)) ** 2 + (q[2] - (z0 + 1.1)) ** 2;
     return 0.05 + power / (r2 * 1.7 + 0.4);
   };
+  mesher.lamps.push({ floor, home: id, room: 'bay', at: [(x0 + x1) / 2, y1 - 0.7, z0 + 1.1], power: power / 1.7, threshold });
   const s = { color: lining, light, threshold, cell: 0.9 };
   const depth = face - z0;
   const h = y1 - p - y - 0.02;
@@ -147,7 +148,7 @@ function oriel(mesher: Mesher, rng: Rng, home: HomeSlot, threshold: number): voi
   mesher.box(inside, [x0 + p + 0.1, y + 0.42, face - 0.78], [x1 - p - 0.1, y + 0.52, face - 0.12], { ...s, color: linear('#b9b0a0') });
   if (rng() > 0.45) {
     const cx = x0 + between(rng, 0.8, 2.2);
-    mesher.box(inside, [cx, y1 - 1.1, z0 + 1.0], [cx + 0.26, y1 - 0.84, z0 + 1.26], { color: lining, light: () => 9, threshold });
+    mesher.box(inside, [cx, y1 - 1.1, z0 + 1.0], [cx + 0.26, y1 - 0.84, z0 + 1.26], { color: lining, light: () => 9, threshold, glow: true });
   }
 }
 

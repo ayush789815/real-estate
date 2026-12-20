@@ -1,0 +1,22 @@
+{
+  "id": "placeholder",
+  "status": "placeholder",
+  "revision": null,
+  "files": {
+    "towerHero": {
+      "url": "/models/placeholder/tower.hero.glb",
+      "bytes": 1138076,
+      "triangles": 194110
+    },
+    "towerExplorer": {
+      "url": "/models/placeholder/tower.explorer.glb",
+      "bytes": 1549708,
+      "triangles": 194110
+    },
+    "site": {
+      "url": "/models/placeholder/site.glb",
+      "bytes": 1026188,
+      "triangles": 109186
+    }
+  }
+}

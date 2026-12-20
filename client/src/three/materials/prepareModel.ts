@@ -1,11 +1,16 @@
 import {
+  BufferAttribute,
   DoubleSide,
   Mesh,
   MeshStandardMaterial,
+  Texture,
+  type BufferGeometry,
   type Object3D,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
+import { MASK_LAMP_RANGE, roleOf, type MaterialRole } from '@/data/materialRoles';
 import { UNREFLECTED_LAYER } from '@/three/core/layers';
+import { shareTexture } from '@/three/core/sharedTextures';
 import { daylightUniforms as u } from '@/three/daylight/uniforms';
 
 type Shader = WebGLProgramParametersWithUniforms;
@@ -15,6 +20,9 @@ type Shader = WebGLProgramParametersWithUniforms;
  *   x  sky visibility, 0 (sealed) to 1 (open)
  *   y  light received from nearby lamps
  *   z  the point in the evening when those lamps switch on
+ *
+ * A model with light masks from Blender overrides x and y with the red and
+ * green of its occlusion texture, which can hold far finer shading.
  */
 function addBakedLight(shader: Shader): void {
   shader.uniforms.uLamps = u.uLamps;
@@ -27,13 +35,17 @@ function addBakedLight(shader: Shader): void {
     .replace(
       '#include <emissivemap_fragment>',
       /* glsl */ `#include <emissivemap_fragment>
-      totalEmissiveRadiance += diffuseColor.rgb * uLampColor * vBake.y * smoothstep(vBake.z, vBake.z + 0.05, uLamps) * 0.8;`,
+      vec2 baked = vBake.xy;
+      #ifdef USE_AOMAP
+        baked = texture2D(aoMap, vAoMapUv).rg * vec2(1.0, ${MASK_LAMP_RANGE.toFixed(1)});
+      #endif
+      totalEmissiveRadiance += diffuseColor.rgb * uLampColor * baked.y * smoothstep(vBake.z, vBake.z + 0.05, uLamps) * 0.8;`,
     )
     .replace(
       '#include <aomap_fragment>',
-      /* glsl */ `#include <aomap_fragment>
-      reflectedLight.indirectDiffuse *= vBake.x;
-      reflectedLight.indirectSpecular *= mix(0.12, 1.0, smoothstep(0.05, 0.75, vBake.x));`,
+      /* glsl */ `
+      reflectedLight.indirectDiffuse *= baked.x;
+      reflectedLight.indirectSpecular *= mix(0.12, 1.0, smoothstep(0.05, 0.75, baked.x));`,
     );
 }
 
@@ -103,26 +115,39 @@ function addGlass(shader: Shader): void {
     .replace('#include <premultiplied_alpha_fragment>', '');
 }
 
-/** Binds a pipeline GLB to the daylight rig and sets shadow flags by material. */
+const isRole = (value: unknown): value is MaterialRole => typeof value === 'string';
+
+/** Without baked light a surface would read as sealed and unlit, which is black. Open and unlit is the safe guess. */
+function ensureBake(geometry: BufferGeometry): void {
+  if (geometry.hasAttribute('_bake')) return;
+  const { count } = geometry.getAttribute('position');
+  const bake = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) bake.set([1, 0, 2], i * 3);
+  geometry.setAttribute('_bake', new BufferAttribute(bake, 3));
+}
+
+/** Binds a GLB to the daylight rig and sets shadow flags by what each material is. */
 export function prepareModel(root: Object3D): void {
-  const seen = new Set<string>();
+  const unknown = new Set<string>();
   root.traverse((object) => {
     if (!(object instanceof Mesh) || !(object.material instanceof MeshStandardMaterial)) return;
     const material = object.material;
-    const name = material.name;
-    object.castShadow = name !== 'Glass' && name !== 'Terrain' && name !== 'Grass';
-    object.receiveShadow = name !== 'Glass';
+    const role = isRole(material.userData.role) ? material.userData.role : roleOf(material.name);
+    if (role === 'unknown') unknown.add(material.name || object.name);
+    object.castShadow = role !== 'glass' && role !== 'ground' && role !== 'grass';
+    object.receiveShadow = role !== 'glass';
     // Woodland stands outside the shadow area, and these are too fine to notice in the water.
     if (object.name.startsWith('TreeFar')) object.castShadow = false;
-    if (name === 'Grass' || object.name === 'TreeFar_Bark') object.layers.set(UNREFLECTED_LAYER);
+    if (role === 'grass' || object.name === 'TreeFar_Bark') object.layers.set(UNREFLECTED_LAYER);
+    ensureBake(object.geometry);
 
-    if (seen.has(material.uuid) || material.userData.prepared) return;
-    seen.add(material.uuid);
+    if (material.userData.prepared) return;
     material.userData.prepared = true;
 
-    const leafy = name === 'Foliage' || name === 'Grass';
-    if (name === 'Glass') {
+    const leafy = role === 'leaf' || role === 'grass';
+    if (role === 'glass') {
       material.side = DoubleSide;
+      material.transparent = true;
       material.depthWrite = false;
       material.premultipliedAlpha = true;
       material.vertexColors = false;
@@ -133,8 +158,13 @@ export function prepareModel(root: Object3D): void {
         if (leafy) addFoliage(shader);
       };
     }
-    for (const map of [material.map, material.normalMap, material.roughnessMap]) if (map) map.anisotropy = 8;
-    material.customProgramCacheKey = () => (name === 'Glass' ? 'oriel-glass' : leafy ? 'oriel-foliage' : 'oriel-baked');
+    for (const map of new Set(Object.values(material))) {
+      if (!(map instanceof Texture)) continue;
+      map.anisotropy = 8;
+      shareTexture(map);
+    }
+    material.customProgramCacheKey = () => (role === 'glass' ? 'oriel-glass' : leafy ? 'oriel-foliage' : 'oriel-baked');
     material.needsUpdate = true;
   });
+  if (unknown.size) console.warn(`Materials without a known prefix, shown as plain solids: ${[...unknown].join(', ')}`);
 }

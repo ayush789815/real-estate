@@ -10,7 +10,8 @@ export type MaterialName =
   | 'Bark'
   | 'Grass'
   | 'Paving'
-  | 'Terrain';
+  | 'Terrain'
+  | 'Lamp';
 
 export interface Tag {
   material: MaterialName;
@@ -26,6 +27,18 @@ export interface SurfaceOptions {
   light?: (p: Vec3, n: Vec3) => number;
   /** 0..1: how far into the evening this surface's lamp switches on. Above 1 stays off. */
   threshold?: number;
+  /** A lampshade or light strip, as opposed to something a lamp shines on. */
+  glow?: boolean;
+}
+
+/** A light the generator used, kept so a model can be exported the way an artist would deliver it. */
+export interface LampMark {
+  floor: number;
+  home?: string;
+  room: string;
+  at: Vec3;
+  power: number;
+  threshold: number;
 }
 
 /** Growable vertex data for everything that shares a floor, home and material. */
@@ -62,7 +75,17 @@ const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export type BoxFace = '+x' | '-x' | '+y' | '-y' | '+z' | '-z';
 
 export class Mesher {
+  readonly lamps: LampMark[] = [];
   private readonly map = new Map<string, Part>();
+  private readonly plain: boolean;
+
+  /**
+   * `plain` writes the geometry as an artist would hand it over: no extra
+   * vertices for baked light, and lampshades in a material of their own.
+   */
+  constructor(plain = false) {
+    this.plain = plain;
+  }
 
   part(tag: Tag): Part {
     const key = `${tag.floor ?? '-'}|${tag.home ?? '-'}|${tag.material}`;
@@ -77,8 +100,9 @@ export class Mesher {
 
   /** Flat rectangle spanned by `u` and `v`; its front faces along u × v. UVs are world metres. */
   quad(tag: Tag, origin: Vec3, u: Vec3, v: Vec3, options: SurfaceOptions = {}): void {
-    const { cell = 1.1, color = [1, 1, 1], light, threshold = 2 } = options;
-    const part = this.part(tag);
+    const { color = [1, 1, 1], light, threshold = 2 } = options;
+    const cell = this.plain ? Infinity : (options.cell ?? 1.1);
+    const part = this.part(this.plain && options.glow ? { ...tag, material: 'Lamp' } : tag);
     const lu = length(u);
     const lv = length(v);
     if (lu < 1e-5 || lv < 1e-5) return;

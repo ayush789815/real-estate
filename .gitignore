@@ -6,3 +6,6 @@ dist
 .DS_Store
 *.log
 .claude/settings.local.json
+.cache
+client/public/models/draft
+client/src/data/model-sets/draft.json

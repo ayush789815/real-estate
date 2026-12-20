@@ -7,6 +7,7 @@ import {
 } from '@gltf-transform/extensions';
 import { prune, weld } from '@gltf-transform/functions';
 import draco3d from 'draco3dgltf';
+import { createHash } from 'node:crypto';
 import { stat } from 'node:fs/promises';
 import type { PbrSet } from '../textures/index.ts';
 import type { MaterialName, Part } from './mesher.ts';
@@ -19,6 +20,13 @@ export interface TextureLibrary {
   leaf: Buffer;
 }
 
+/**
+ * Names a texture after its contents. The app keeps one copy of any texture
+ * that appears in several models, and this is how it recognises them.
+ */
+export const sharedName = (name: string, image: Uint8Array): string =>
+  `${name}#${createHash('sha1').update(image).digest('hex').slice(0, 10)}`;
+
 /** Wraps a glTF document with this project's materials and node conventions. */
 export class ModelWriter {
   readonly doc = new Document();
@@ -30,7 +38,7 @@ export class ModelWriter {
     this.textures = textures;
     this.doc.createBuffer();
     this.doc.createExtension(EXTTextureWebP).setRequired(true);
-    this.root = this.doc.createNode(name).setExtras({ placeholder: true, generator: 'oriel-pipeline' });
+    this.root = this.doc.createNode(name).setExtras({ placeholder: true, status: 'placeholder', generator: 'oriel-pipeline' });
     this.doc.createScene(name).addChild(this.root);
   }
 
@@ -107,7 +115,7 @@ export class ModelWriter {
   }
 
   private texture(name: string, image: Buffer) {
-    return this.doc.createTexture(name).setImage(new Uint8Array(image)).setMimeType('image/webp');
+    return this.doc.createTexture(sharedName(name, image)).setImage(new Uint8Array(image)).setMimeType('image/webp');
   }
 
   private pbr(m: Material, name: string, set: PbrSet, normalScale: number): void {
@@ -118,7 +126,7 @@ export class ModelWriter {
       .setMetallicRoughnessTexture(this.texture(`${name}_surface`, set.surface));
   }
 
-  async write(path: string): Promise<void> {
+  async write(path: string): Promise<{ bytes: number; triangles: number }> {
     const io = new NodeIO()
       .registerExtensions([KHRDracoMeshCompression, EXTMeshGPUInstancing, EXTTextureWebP, KHRMaterialsIOR])
       .registerDependencies({ 'draco3d.encoder': await draco3d.createEncoderModule() });
@@ -141,5 +149,6 @@ export class ModelWriter {
     const { size } = await stat(path);
     const meshes = this.doc.getRoot().listMeshes().length;
     console.log(`  ${path.split('/').pop()}  ${(size / 1e6).toFixed(2)} MB, ${Math.round(triangles / 1000)}k triangles, ${meshes} meshes`);
+    return { bytes: size, triangles };
   }
 }

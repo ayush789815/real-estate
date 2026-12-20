@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "test": "node --test 'tests/*.test.ts'",
     "typecheck": "tsc --noEmit",
-    "assets": "node pipeline/build.ts"
+    "assets": "node pipeline/build.ts",
+    "model": "node pipeline/import.ts",
+    "model:proof": "node pipeline/roundtrip.ts && node pipeline/import.ts --source .cache/roundtrip"
   },
   "dependencies": {
     "@fontsource-variable/ysabeau": "^5.3.1",

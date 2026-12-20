@@ -3,8 +3,40 @@ import { MeshBVH } from 'three-mesh-bvh';
 import type { Part } from './mesher.ts';
 import { createRng } from './random.ts';
 
-const OCCLUDERS = new Set(['Concrete', 'Bronze', 'Timber', 'Interior', 'Paving']);
-const RECEIVERS = new Set(['Concrete', 'Bronze', 'Timber', 'Interior', 'Paving']);
+const SOLID = new Set(['Concrete', 'Bronze', 'Timber', 'Interior', 'Paving']);
+
+/** The vertex data baking reads and writes. `bake` holds three values per vertex; sky visibility is the first. */
+export interface BakeSurface {
+  position: number[];
+  normal: number[];
+  index: number[];
+  bake: number[];
+}
+
+interface Options<T> {
+  rays?: number;
+  reach?: number;
+  floor?: number;
+  blocks?: (surface: T) => boolean;
+  receives?: (surface: T) => boolean;
+}
+
+const isSolid = (surface: BakeSurface) => SOLID.has((surface as Part).tag.material);
+
+/** A ray-casting structure over a set of surfaces. */
+export function buildBvh(surfaces: readonly BakeSurface[]): MeshBVH {
+  const position: number[] = [];
+  const index: number[] = [];
+  for (const surface of surfaces) {
+    const base = position.length / 3;
+    for (const p of surface.position) position.push(p);
+    for (const i of surface.index) index.push(base + i);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
+  geometry.setIndex(new BufferAttribute(new Uint32Array(index), 1));
+  return new MeshBVH(geometry);
+}
 
 /**
  * Bakes sky visibility into every vertex by casting cosine-weighted rays
@@ -12,19 +44,11 @@ const RECEIVERS = new Set(['Concrete', 'Bronze', 'Timber', 'Interior', 'Paving']
  * makes balconies, soffits and rooms sit in believable shade: an environment
  * map on its own lights a recess as brightly as a roof.
  */
-export function bakeOcclusion(parts: Part[], { rays = 72, reach = 45, floor = 0.06 } = {}): void {
-  const position: number[] = [];
-  const index: number[] = [];
-  for (const part of parts) {
-    if (!OCCLUDERS.has(part.tag.material)) continue;
-    const base = position.length / 3;
-    for (const p of part.position) position.push(p);
-    for (const i of part.index) index.push(base + i);
-  }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
-  geometry.setIndex(new BufferAttribute(new Uint32Array(index), 1));
-  const bvh = new MeshBVH(geometry);
+export function bakeOcclusion<T extends BakeSurface>(
+  parts: T[],
+  { rays = 72, reach = 45, floor = 0.06, blocks = isSolid, receives = isSolid }: Options<T> = {},
+): void {
+  const bvh = buildBvh(parts.filter(blocks));
 
   const rng = createRng(99);
   const samples = Array.from({ length: rays }, (_, i) => {
@@ -39,8 +63,8 @@ export function bakeOcclusion(parts: Part[], { rays = 72, reach = 45, floor = 0.
   const b = new Vector3();
 
   for (const part of parts) {
-    if (!RECEIVERS.has(part.tag.material)) continue;
-    const count = part.vertexCount;
+    if (!receives(part)) continue;
+    const count = part.position.length / 3;
     const value = new Float32Array(count);
     const valid = new Uint8Array(count);
     for (let v = 0; v < count; v++) {
@@ -71,11 +95,10 @@ export function bakeOcclusion(parts: Part[], { rays = 72, reach = 45, floor = 0.
     fillInvalid(part, value, valid);
     for (let v = 0; v < count; v++) part.bake[v * 3] = Math.max(floor, Math.min(1, value[v]));
   }
-  geometry.dispose();
 }
 
 /** Vertices buried inside another solid read as black; borrow from neighbours instead. */
-function fillInvalid(part: Part, value: Float32Array, valid: Uint8Array): void {
+function fillInvalid(part: BakeSurface, value: Float32Array, valid: Uint8Array): void {
   for (let pass = 0; pass < 4; pass++) {
     const sum = new Float32Array(value.length);
     const hits = new Uint16Array(value.length);

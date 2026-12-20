@@ -73,6 +73,7 @@ export function room(mesher: Mesher, rng: Rng, spec: RoomSpec): void {
     }
     lamps.push({ at: [x0 + 0.8, y + 1.5, z0 + 0.8], power: 1.3 });
   }
+  for (const lamp of lamps) mesher.lamps.push({ floor, home, room: `${spec.kind}${Math.round(x0)}${z0 < 0 ? 'r' : ''}`, at: lamp.at, power: lamp.power, threshold });
   const light = lampLight(lamps, 0.16);
   const surface = (color: Vec3): SurfaceOptions => ({ color, light, threshold, cell: 1 });
   const solid = (min: Vec3, max: Vec3, color: Vec3, cell = 0.9) =>
@@ -92,7 +93,7 @@ export function room(mesher: Mesher, rng: Rng, spec: RoomSpec): void {
   if (rightEnd > z0) mesher.quad(tag, [x1, y, z0], [0, 0, rightEnd - z0], [0, height, 0], surface(WARM_WHITE));
 
   const glow = (min: Vec3, max: Vec3, strength: number) =>
-    mesher.box(tag, min, max, { color: LINEN, light: () => strength, threshold });
+    mesher.box(tag, min, max, { color: LINEN, light: () => strength, threshold, glow: true });
 
   if (spec.kind === 'living') {
     const fabric = pick(rng, FABRICS);
