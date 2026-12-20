@@ -25,8 +25,10 @@ npm run plan      # redraw the show home floor plan from its measurements
 | `/homes/0603` | Home 0603 |
 | `/homes/0603/inside` | Inside it, in the foyer. Also 0303 and 0903 |
 | `/homes/0603/inside/kitchen` | In the kitchen. Every room on the plan has an address |
+| `/homes/0603/tour` | The guided tour |
+| `/homes/0603/tour/kitchen` | The tour, paused at the kitchen stop |
 
-The last two lead to "no page" until the rooms are real, except with
+The last four lead to "no page" until the rooms are real, except with
 `?rooms=test` (grey test rooms) or `?rooms=draft` added.
 
 The web host must serve `index.html` for addresses that aren't files. Availability

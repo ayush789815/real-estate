@@ -50,13 +50,23 @@ function reachable<L extends { rooms: readonly [string, string] }>(links: readon
   return far;
 }
 
+const linksIn = (plan: ApartmentPlan) => [...plan.doorways, ...ONE_SPACE.map((rooms) => ({ rooms, kind: 'open' as const }))];
+
+/** How far other rooms are from this one: doors count most, open archways a little. */
+export function roomsApart(plan: ApartmentPlan, room: string): (other: string) => number {
+  const links = linksIn(plan);
+  const steps = reachable(links, room, () => true);
+  const doors = reachable(links, room, (l) => l.kind !== 'open');
+  return (other) => (doors.get(other) ?? Infinity) * 100 + (steps.get(other) ?? Infinity);
+}
+
 /**
  * Every file, nearest first for someone standing in `room`, with the number of
  * doors between. Open archways don't count as doors, because you see through
  * them. The shell holds the doors and the walls' limits, so it leads.
  */
 export function filesByDistance(plan: ApartmentPlan, room: string): { file: RoomFileId; doors: number }[] {
-  const links = [...plan.doorways, ...ONE_SPACE.map((rooms) => ({ rooms, kind: 'open' as const }))];
+  const links = linksIn(plan);
   const steps = reachable(links, room, () => true);
   const doors = reachable(links, room, (l) => l.kind !== 'open');
   const nearest = (file: RoomFileId, from: Map<string, number>) =>
@@ -67,5 +77,12 @@ export function filesByDistance(plan: ApartmentPlan, room: string): { file: Room
 }
 
 /** The files that have to be there before a room can be shown: everything seen without passing a door. */
-export const filesInView = (plan: ApartmentPlan, room: string): RoomFileId[] =>
-  filesByDistance(plan, room).filter((f) => f.doors === 0).map((f) => f.file);
+export function filesInView(plan: ApartmentPlan, room: string): RoomFileId[] {
+  // Asked for every frame, so worked out once.
+  const known = inView.get(plan) ?? new Map<string, RoomFileId[]>();
+  inView.set(plan, known);
+  const files = known.get(room) ?? filesByDistance(plan, room).filter((f) => f.doors === 0).map((f) => f.file);
+  known.set(room, files);
+  return files;
+}
+const inView = new WeakMap<ApartmentPlan, Map<string, RoomFileId[]>>();

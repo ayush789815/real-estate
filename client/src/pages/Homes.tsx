@@ -13,15 +13,15 @@ import { LoadingScreen } from '@/ui/LoadingScreen';
 
 const ASSETS = [MODELS.explorer.url, MODELS.site.url];
 
-/** Reads /homes, /homes/floor-6, /homes/0603 and /homes/0603/inside/kitchen. */
+/** Reads /homes, /homes/floor-6, /homes/0603, /homes/0603/inside/kitchen and /homes/0603/tour/kitchen. */
 function usePlace(): { place: Place; stay: Stay | null } | null {
   const { place: segment, mode, room } = useParams();
   return useMemo(() => {
     const place = parsePlace(segment);
     if (!place) return null;
     if (!mode) return { place, stay: null };
-    if (mode !== 'inside' || !place.home || !canEnter(place.home)) return null;
-    const stay = parseStay(place.home, room);
+    if ((mode !== 'inside' && mode !== 'tour') || !place.home || !canEnter(place.home)) return null;
+    const stay = parseStay(place.home, room, mode === 'tour');
     return stay && { place, stay };
   }, [segment, mode, room]);
 }
@@ -34,7 +34,7 @@ export function Homes() {
 function ExplorerPage({ place, stay }: { place: Place; stay: Stay | null }) {
   const indoors = useInterior((s) => s.shown !== null);
   const name = place.home ? `Home ${place.home.id}` : place.floor ? `Floor ${place.floor}` : 'Choose a home';
-  usePageTitle(`${stay ? `${roomName(stay)}, ${name.toLowerCase()}` : name}, Oriel`);
+  usePageTitle(`${stay ? `${roomName(stay)}, ${stay.tour ? 'guided tour, ' : ''}${name.toLowerCase()}` : name}, Oriel`);
 
   // Arriving from far down the homepage would otherwise leave the page part-scrolled.
   useEffect(() => {

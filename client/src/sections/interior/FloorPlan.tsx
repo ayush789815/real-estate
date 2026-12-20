@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
-import { insidePath, type Stay } from '@/data/apartments/inside';
+import type { Stay } from '@/data/apartments/inside';
 import type { Rect } from '@/data/apartments/plan';
-import { withRooms } from '@/data/rooms';
 import { visitor } from '@/store/visitor';
 
 const MARGIN = 0.25;
@@ -11,14 +9,13 @@ const MARGIN = 0.25;
 const path = (areas: readonly Rect[]) => areas.map(([x0, z0, x1, z1]) => `M${x0} ${z0}H${x1}V${z1}H${x0}Z`).join('');
 
 /**
- * The approved floor plan as a map: where you are, and every other room one
- * click away. The room list says the same in words, so assistive technology
+ * The approved floor plan as a map: where you are, and every room that is
+ * `open` one click away. The room list says the same in words, so assistive technology
  * and the Tab key skip this.
  */
-export function FloorPlan({ stay }: { stay: Stay }) {
-  const navigate = useNavigate();
+export function FloorPlan({ stay, open = () => true, onPick }: { stay: Stay; open?: (room: string) => boolean; onPick: (room: string) => void }) {
   const [pointed, setPointed] = useState<string | null>(null);
-  const { plan, room: here, home } = stay;
+  const { plan, room: here } = stay;
   const all = plan.rooms.flatMap((r) => r.area);
   const [x0, z0, x1, z1] = [0, 1, 2, 3].map((k) => (k < 2 ? Math.min(...all.map((a) => a[k])) - MARGIN : Math.max(...all.map((a) => a[k])) + MARGIN));
   const name = plan.rooms.find((r) => r.id === (pointed ?? here))!.name;
@@ -31,10 +28,10 @@ export function FloorPlan({ stay }: { stay: Stay }) {
           <path
             key={room.id}
             d={path(room.area)}
-            onClick={() => void navigate(withRooms(insidePath(home.id, room.id)))}
-            onPointerEnter={(event) => event.pointerType !== 'touch' && setPointed(room.id)}
+            onClick={() => open(room.id) && onPick(room.id)}
+            onPointerEnter={(event) => event.pointerType !== 'touch' && open(room.id) && setPointed(room.id)}
             onPointerLeave={() => setPointed(null)}
-            className={`cursor-pointer transition-[fill] duration-200 ${
+            className={`transition-[fill] duration-200 ${open(room.id) ? 'cursor-pointer' : 'pointer-events-none'} ${
               room.id === here ? 'fill-lamp' : room.outside ? 'fill-white/15 hover:fill-white/60' : 'fill-white/40 hover:fill-white/80'
             }`}
           />

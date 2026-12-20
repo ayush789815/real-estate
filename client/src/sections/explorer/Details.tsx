@@ -1,12 +1,14 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { insidePath, planOf } from '@/data/apartments/inside';
+import { FIRST_ROOM, insidePath, planOf, tourPath } from '@/data/apartments/inside';
+import { stopIn } from '@/data/apartments/tour';
 import { BUILDING } from '@/data/building';
 import { HOMES, countAvailable, eyeLevel, homesOn, type Home } from '@/data/homes';
 import { BUILDING_PATH, floorPath, homePath, type Place } from '@/data/places';
 import { ROOMS, SHOW_HOME, canEnter, withRooms } from '@/data/rooms';
 import { ENTER_LINK } from '@/sections/interior/useJourney';
 import { useExplorer } from '@/store/explorer';
+import { playTour } from '@/store/tour';
 
 /** The words for whatever is open: the building, a floor, or a home. */
 export function Details({ place }: { place: Place }) {
@@ -131,6 +133,11 @@ function WayIn({ home }: { home: Home }) {
         <Link id={ENTER_LINK} to={withRooms(insidePath(home.id))} className="block bg-water px-5 py-4 text-center leading-none text-white hover:bg-bronze">
           Explore apartment
         </Link>
+        {stopIn(planOf(home)!, FIRST_ROOM) && (
+          <Link to={withRooms(tourPath(home.id))} onClick={playTour} className="mt-2 block border border-water px-5 py-4 text-center leading-none hover:bg-water hover:text-white">
+            Guided tour
+          </Link>
+        )}
         {ROOMS.hasTestRooms && <p className="mt-2 text-small text-shuttering">Opens grey test rooms, not the finished interior.</p>}
       </div>
     );

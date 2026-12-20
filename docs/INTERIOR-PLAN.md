@@ -1,6 +1,6 @@
 # Interior experience: implementation plan
 
-**Status: milestones A, B and C approved, milestone D done and waiting for approval.** This is Phase 4. It continues the building explorer (Phase 3).
+**Status: milestones A to D approved, milestone E done and waiting for approval.** This is Phase 4. It continues the building explorer (Phase 3).
 
 | Document | For |
 |---|---|
@@ -40,12 +40,13 @@ why the all-day slider stops at the front door.
 ## 3. The visitor's journey
 
 1. Building, floor, home and information panel: as today.
-2. **Explore apartment** appears in the panel of homes 0303, 0603 and 0903.
+2. **Explore apartment** and **Guided tour** appear in the panel of homes 0303,
+   0603 and 0903.
 3. The camera flies towards the home while the first rooms download, then
    dissolves to the open front door. With reduced motion it simply cuts.
-4. The visitor chooses **Guided tour** or **Explore freely**, and can switch at
-   any time without losing their place. *(D and E. Until then they look around
-   from one spot in each room and change room from the list or the small plan.)*
+4. Inside, the visitor can switch between the tour and walking at any time
+   without losing their place: **Explore from here**, or **Guided tour**, which
+   goes on from the nearest stop.
 5. **Back to building** returns to the same home in the explorer.
 
 | Address | Shows |
@@ -53,6 +54,7 @@ why the all-day slider stops at the front door.
 | `/homes/0603` | Explorer, as today |
 | `/homes/0603/inside` | The foyer |
 | `/homes/0603/inside/kitchen` | Standing in the kitchen |
+| `/homes/0603/tour` | The tour, at the first stop |
 | `/homes/0603/tour/kitchen` | The tour, paused at the kitchen stop |
 
 The other 31 homes have different shapes. Their panel says so and links to the
@@ -71,18 +73,24 @@ client/src/
 │   ├── roomFiles.ts, roomSets.ts which rooms are in which file, who sees what (B)
 │   ├── solids.ts                 walls, glass and furniture nobody walks through (D)
 │   ├── inside.ts                 which homes have a plan, room addresses (C)
-│   ├── tour.ts                   stops, viewpoints, wording
+│   ├── tour.ts                   stops, viewpoints, wording (E)
 │   └── details.ts                wording for every clickable item
 ├── store/interior.ts             what the view shows, covered or not, time of day (C)
 ├── store/visitor.ts              where the visitor stands, and the touch stick (D)
+├── store/tour.ts                 playing, on the way, waiting or finished (E)
 ├── sections/interior/
 │   ├── useJourney.ts             in, out and from room to room (C)
 │   ├── Cover.tsx                 hides the change; progress and failures (C)
 │   ├── InsideControls.tsx        room name, room list, time of day, way out (C)
 │   ├── FloorPlan.tsx             the small plan (C), with the visitor on it (D)
 │   ├── MoveStick.tsx, HeldHint.tsx  touch stick; dot and help for mouse look (D)
-│   └── …                         tour bar, item panel (E–F)
-├── three/cameras/InteriorCamera.tsx  stands, looks around (C) and walks (D)
+│   ├── TourControls.tsx          the tour's words and buttons (E)
+│   ├── controls.tsx              what the two sets of controls share (E)
+│   └── …                         item panel (F)
+├── three/cameras/
+│   ├── InteriorCamera.tsx        stands, looks around (C) and walks (D)
+│   ├── TourCamera.tsx            rides from stop to stop, pauses, rejoins (E)
+│   └── lens.ts, useDrag.ts, stand.ts  what the two cameras share (E)
 └── three/interior/
     ├── HomeRooms.tsx             rooms and camera in their place in the building (C)
     ├── OpenedHome.tsx            hides the building's own version of the home (C)
@@ -98,15 +106,17 @@ client/src/
     ├── walk/outline.ts           cuts a model at body height into an outline (D)
     ├── walk/groundOf.ts          outline of a whole home: rooms and façade (D)
     ├── walk/pointAt.ts           what someone clicked or tapped (D)
-    ├── tour/TourCamera.tsx       GSAP paths between stops
+    ├── tour/leg.ts               one smooth way between two stops (E)
     ├── hotspots/Hotspot.tsx      one reusable marker and target
     └── hotspots/HotspotLayer.tsx raycasting and selection
 ```
 
-Two things depart from the first plan. The rooms join the explorer's own scene
+Three things depart from the first plan. The rooms join the explorer's own scene
 instead of getting one of their own, so the building, harbour and light are never
 loaded twice. And the address changes first, with the view following once it is
-covered, so the browser's Back button works at any moment, even halfway in.
+covered, so the browser's Back button works at any moment, even halfway in. The tour's
+paths are worked out from the walking route instead of being drawn by hand in
+GSAP, so they fit any furniture and can be joined from any spot.
 
 One rule keeps models replaceable: **code never refers to a mesh**. It asks for
 rooms, items, viewpoints and doorways by name, and gets them from the model's
@@ -168,10 +178,17 @@ named nodes, or from the floor plan when the model doesn't supply them.
   walking, so the camera can't cut through a wall.
 - Limits for comfort: at most 1 m per second and 35° of turn per second, slow
   start and stop, no roll.
+- Paths are worked out when they are needed, from where the camera is. New
+  furniture needs no new paths.
 - The long way back from bedroom 3 to the balcony passes rooms already seen, so it
   uses a short dissolve.
 - At each stop: a slow drift, the room's name and two sentences, then it moves on.
 - Controls: previous, next, pause, stop list, exit, **Explore from here**.
+- Next while travelling arrives at once. Previous while travelling returns to the
+  stop just left. Previous at a stop, and the stop list, cut.
+- If the next room is still loading, the camera slows down and waits outside it.
+- The viewpoints are ours and provisional. A `View_<Room>_Tour` in a room file
+  replaces them.
 - Touching the view pauses the tour. With reduced motion, stops cut instead of
   travelling and wait for Next.
 
@@ -216,7 +233,7 @@ no new post-processing is planned.
 - Light maps and stone textures probably need **KTX2 compression** to fit phones.
   That requires an encoder that isn't installed. I'll ask before adding it.
 - If a room fails to load, the visitor can retry it or carry on elsewhere. The
-  tour skips it and says so.
+  tour says what is missing and offers to try again or skip to the next stop.
 
 ## 10. What I can't make
 
@@ -262,6 +279,13 @@ nobody left the rooms or came closer than 0.25 m to anything, and there is a way
 from every room to every other. `client/tests/walk.test.ts` repeats this in four
 seconds. On screen, a walk through all twelve rooms and both balconies held 60
 frames per second on a desktop.
+
+**E, measured.** The tour lasts 2.8 minutes. Every path is clear of walls and
+furniture in the plan and in each of the three homes, at no more than 1 m and 35°
+per second, and can be joined from any room. `client/tests/tour.test.ts` repeats
+this. On screen it played from the third stop to the last at 60 frames per second
+on a desktop. Ten visits left graphics memory unchanged. Not yet tried on a real
+phone; that is part of G.
 
 ## 12. Risks
 

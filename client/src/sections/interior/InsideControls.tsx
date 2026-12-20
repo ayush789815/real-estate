@@ -1,23 +1,23 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { Link } from 'react-router';
-import { insidePath, roomName, type Stay } from '@/data/apartments/inside';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { insidePath, roomName, tourPath, type Stay } from '@/data/apartments/inside';
+import { stopNear, tourOf } from '@/data/apartments/tour';
 import { homePath } from '@/data/places';
 import { withRooms } from '@/data/rooms';
-import { useMediaQuery, useReducedMotion } from '@/hooks/useMediaQuery';
-import { setTimeOfDay, useInterior, type TimeOfDay } from '@/store/interior';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useInterior } from '@/store/interior';
+import { playTour } from '@/store/tour';
 import { Tool } from '@/ui/Tool';
+import { BUTTON, PANEL, PANEL_LINK, PLACE_NAME, PlaceList, TimeButtons } from './controls';
 import { FloorPlan } from './FloorPlan';
 import { HeldHint } from './HeldHint';
 import { MoveStick } from './MoveStick';
 import { ROOM_HEADING } from './useJourney';
 
-const TIMES: Record<TimeOfDay, string> = { day: 'Daylight', evening: 'Evening' };
-const BUTTON = 'h-10 cursor-pointer bg-water px-3 text-small sm:h-11 sm:px-4 leading-none text-white hover:bg-bronze aria-pressed:bg-lamp aria-pressed:text-water aria-expanded:bg-lamp aria-expanded:text-water';
-
 /** Everything around the view indoors: where you are, where else you can go, the light, and the way out. */
 export function InsideControls({ stay }: { stay: Stay }) {
-  const still = useReducedMotion();
-  const time = useInterior((s) => s.time);
+  const navigate = useNavigate();
+  const { plan, home } = stay;
   const looked = useInterior((s) => s.looked);
   const walked = useInterior((s) => s.walked);
   const held = useInterior((s) => s.held);
@@ -59,15 +59,22 @@ export function InsideControls({ stay }: { stay: Stay }) {
               <MoveStick />
             </div>
           )}
-          <div className="max-w-full bg-water px-4 py-3 md:px-5 md:py-4 short:px-4 short:py-3">
-            <Link to={withRooms(homePath(stay.home.id))} className="inline-block py-1 text-small underline underline-offset-4">
-              Back to the building
-            </Link>
-            <h1 id={ROOM_HEADING} tabIndex={-1} className="mt-1 text-[1.625rem] leading-none font-light tracking-[-0.02em] outline-none md:mt-2 md:text-[2.25rem] short:mt-1 short:text-[1.625rem]">
+          <div className={PANEL}>
+            <p className="flex flex-wrap gap-x-6">
+              <Link to={withRooms(homePath(home.id))} className={PANEL_LINK}>
+                Back to the building
+              </Link>
+              {tourOf(plan).length > 0 && (
+                <Link to={withRooms(tourPath(home.id, stopNear(plan, stay.room).room))} replace onClick={playTour} className={PANEL_LINK}>
+                  Guided tour
+                </Link>
+              )}
+            </p>
+            <h1 id={ROOM_HEADING} tabIndex={-1} className={PLACE_NAME}>
               {roomName(stay)}
             </h1>
             <p className="mt-2 text-small short:hidden">
-              Home <span className="tabular-nums">{stay.home.id}</span>
+              Home <span className="tabular-nums">{home.id}</span>
               {!touch && hint && `. ${hint}`}
             </p>
           </div>
@@ -81,19 +88,13 @@ export function InsideControls({ stay }: { stay: Stay }) {
                 <path d="m8.5 5 6 6-6 6" />
               </Tool>
             </div>
-            <div role="group" aria-label="Time of day" className="flex">
-              {(Object.keys(TIMES) as TimeOfDay[]).map((t) => (
-                <button key={t} type="button" aria-pressed={time === t} onClick={() => setTimeOfDay(t, still)} className={BUTTON}>
-                  {TIMES[t]}
-                </button>
-              ))}
-            </div>
+            <TimeButtons />
             {!touch && (
               <button ref={mouseLook} type="button" onClick={hold} className={BUTTON}>
                 Mouse look
               </button>
             )}
-            <RoomList stay={stay} />
+            <PlaceList label="Rooms" here={stay.room} places={plan.rooms.map(({ id, name }) => ({ id, name, to: withRooms(insidePath(home.id, id)) }))} />
           </div>
         </div>
         {touch && (
@@ -102,66 +103,11 @@ export function InsideControls({ stay }: { stay: Stay }) {
           </div>
         )}
         <div className="pointer-events-auto hidden md:block short:hidden">
-          <FloorPlan stay={stay} />
+          <FloorPlan stay={stay} onPick={(room) => void navigate(withRooms(insidePath(home.id, room)))} />
         </div>
       </div>
       {/* Walking into a room changes its name without moving the keyboard's place. */}
       <p role="status" className="sr-only">{walked ? roomName(stay) : ''}</p>
     </>
-  );
-}
-
-function RoomList({ stay }: { stay: Stay }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const id = useId();
-
-  useEffect(() => {
-    if (!open) return;
-    const key = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setOpen(false);
-      button.current?.focus();
-    };
-    const press = (event: PointerEvent) => {
-      if (event.target instanceof Node && !box.current?.contains(event.target)) setOpen(false);
-    };
-    window.addEventListener('keydown', key);
-    window.addEventListener('pointerdown', press);
-    return () => {
-      window.removeEventListener('keydown', key);
-      window.removeEventListener('pointerdown', press);
-    };
-  }, [open]);
-
-  return (
-    <div ref={box}>
-      <button ref={button} type="button" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)} className={BUTTON}>
-        Rooms
-      </button>
-      {open && (
-        <nav
-          id={id}
-          aria-label="Rooms"
-          className="absolute bottom-full left-0 mb-2 max-h-[calc(100svh-13rem)] w-[min(26rem,calc(100vw-2.5rem))] overflow-y-auto bg-water p-3 short:max-h-[calc(100svh-9.5rem)] short:w-[min(40rem,calc(100vw-6rem))] short:p-2"
-        >
-          <ul className="grid grid-cols-2 gap-x-2 short:grid-cols-3">
-            {stay.plan.rooms.map((room) => (
-              <li key={room.id}>
-                <Link
-                  to={withRooms(insidePath(stay.home.id, room.id))}
-                  aria-current={room.id === stay.room ? 'page' : undefined}
-                  onClick={() => setOpen(false)}
-                  className="block px-3 py-3 text-small leading-tight short:py-2.5 hover:bg-white/15 aria-[current=page]:bg-lamp aria-[current=page]:text-water"
-                >
-                  {room.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-    </div>
   );
 }

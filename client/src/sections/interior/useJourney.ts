@@ -6,6 +6,8 @@ import { useExplorer } from '@/store/explorer';
 import { hourAt } from '@/store/heroTimeline';
 import { arriveAt, useInterior } from '@/store/interior';
 import { useRooms } from '@/store/rooms';
+import { resetTour } from '@/store/tour';
+import { visitor } from '@/store/visitor';
 
 /** How long the view takes to cover or clear. The cover's own transition uses it too. */
 export const FADE_MS = 350;
@@ -47,13 +49,19 @@ export const ENTER_LINK = 'enter-home';
  * from whatever is on screen, so Back always works.
  */
 export function useJourney(stay: Stay | null, still: boolean): void {
+  const recalls = useInterior((s) => s.recalls);
   useEffect(() => {
     let current = true;
     const { getState, setState } = useInterior;
     const travel = async () => {
       const from = getState().shown;
       if (from?.home === stay?.home && from?.room === stay?.room) {
-        setState({ covered: false });
+        // Already there. Walking and the tour take over from each other on the spot.
+        setState({ shown: stay, covered: false });
+        if (stay && !stay.tour) resetTour();
+        if (from?.tour === stay?.tour) return;
+        await frames(1);
+        if (current && stay) settleFocus(ROOM_HEADING);
         return;
       }
       const flying = stay && !from && !still && useExperience.getState().sceneReady;
@@ -66,6 +74,8 @@ export function useJourney(stay: Stay | null, still: boolean): void {
       if (!current) return;
       if (stay && !from) arriveAt(hourAt(useExplorer.getState().progress));
       setState({ shown: stay });
+      if (!stay?.tour) resetTour();
+      if (!stay) visitor.home = '';
       window.scrollTo({ top: 0, behavior: 'instant' });
       // The first frame after a change sets up shadows and the new canvas size.
       await frames(4);
@@ -77,8 +87,15 @@ export function useJourney(stay: Stay | null, still: boolean): void {
     return () => {
       current = false;
     };
-  }, [stay, still]);
+  }, [stay, still, recalls]);
 
   // Leaving for another page altogether.
-  useEffect(() => () => useInterior.setState({ shown: null, covered: false, held: false, looked: false, walked: false }), []);
+  useEffect(
+    () => () => {
+      useInterior.setState({ shown: null, covered: false, held: false, looked: false, walked: false });
+      resetTour();
+      visitor.home = '';
+    },
+    [],
+  );
 }

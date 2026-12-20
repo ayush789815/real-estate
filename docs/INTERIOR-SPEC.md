@@ -89,6 +89,7 @@ Master                            exactly as in the floor plan data
 ├── Item_Dressing_Wardrobe
 │   └── Wardrobe_Door_1 …         separate if it should open
 ├── View_Master_Main              camera position and direction, 1.6 m high
+├── View_Master_Tour              optional: where the guided tour stops in this room
 ├── Hotspot_Master_Bed            where its button floats
 └── Lamp_Master_Pendant_1         light positions
 ```

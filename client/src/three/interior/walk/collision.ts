@@ -18,7 +18,7 @@ export const BODY = 0.25;
 const STRIDE = 0.08;
 const TOLERANCE = 1e-4;
 /** No question about a point looks further than this. */
-const REACH = 0.3;
+export const REACH = 0.65;
 const SQUARE = 0.5;
 
 export const rectEdges = ([x0, z0, x1, z1]: Rect): Edge[] => [[x0, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1], [x0, z1, x0, z0]];
@@ -90,7 +90,7 @@ export function makeGround(edges: readonly Edge[], floor: readonly Rect[]): Grou
   return { floor, around: (x, z) => squares.get(key(Math.floor(x / SQUARE), Math.floor(z / SQUARE))) ?? [] };
 }
 
-const onFloor = (floor: readonly Rect[], x: number, z: number) =>
+export const onFloor = (floor: readonly Rect[], x: number, z: number) =>
   floor.some((r) => x >= r[0] - TOLERANCE && x <= r[2] + TOLERANCE && z >= r[1] - TOLERANCE && z <= r[3] + TOLERANCE);
 
 /** Whether someone can stand here with `margin` metres free all around. */
@@ -99,6 +99,19 @@ export function isClear(ground: Ground, x: number, z: number, margin = BODY - TO
   const limit = margin * margin;
   for (const edge of ground.around(x, z)) if (toEdge(x, z, edge) < limit) return false;
   return true;
+}
+
+/** Metres to the nearest thing and the point where it is nearest, or null with nothing within `REACH`. */
+export function nearest(ground: Ground, x: number, z: number): { distance: number; x: number; z: number } | null {
+  let least = REACH * REACH;
+  let found: { distance: number; x: number; z: number } | null = null;
+  for (const edge of ground.around(x, z)) {
+    const d = toEdge(x, z, edge);
+    if (d >= least) continue;
+    least = d;
+    found = { distance: Math.sqrt(d), x: near.x, z: near.z };
+  }
+  return found;
 }
 
 /** Pushes a person out of whatever they touch. Null if there is no room for them here. */

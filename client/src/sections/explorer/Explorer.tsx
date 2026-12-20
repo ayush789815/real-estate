@@ -1,11 +1,12 @@
 import { Suspense, lazy, useCallback } from 'react';
 import { useNavigate } from 'react-router';
-import { insidePath, type Stay } from '@/data/apartments/inside';
+import { insidePath, tourPath, type Stay } from '@/data/apartments/inside';
 import { floorPath, homePath, type Place } from '@/data/places';
 import { withRooms } from '@/data/rooms';
 import { useReducedMotion } from '@/hooks/useMediaQuery';
 import { Cover } from '@/sections/interior/Cover';
 import { InsideControls } from '@/sections/interior/InsideControls';
+import { TourControls } from '@/sections/interior/TourControls';
 import { useJourney } from '@/sections/interior/useJourney';
 import { useExperience } from '@/store/experience';
 import { useExplorer } from '@/store/explorer';
@@ -42,12 +43,20 @@ export function Explorer({ place, stay }: { place: Place; stay: Stay | null }) {
   const openFloor = useCallback((floor: number) => void navigate(floorPath(floor)), [navigate]);
   const openHome = useCallback((id: string) => void navigate(homePath(id)), [navigate]);
   // The view is already there, so the address follows it. Back still leads out of the home, not through every room.
-  const walkInto = useCallback(
+  // On the tour the address names stops, not the rooms in between.
+  const enterRoom = useCallback(
     (room: string) => {
       const { shown: here } = useInterior.getState();
       if (!here) return;
       useInterior.setState({ shown: { ...here, room } });
-      void navigate(withRooms(insidePath(here.home.id, room)), { replace: true });
+      if (!here.tour) void navigate(withRooms(insidePath(here.home.id, room)), { replace: true });
+    },
+    [navigate],
+  );
+  const goToStop = useCallback(
+    (room: string) => {
+      const { shown: here } = useInterior.getState();
+      if (here) void navigate(withRooms(tourPath(here.home.id, room)), { replace: true });
     },
     [navigate],
   );
@@ -62,7 +71,7 @@ export function Explorer({ place, stay }: { place: Place; stay: Stay | null }) {
         <div className="absolute inset-0">
           <SceneBoundary fallback={<SceneFallback />} onError={() => setSceneError('download')}>
             <Suspense fallback={null}>
-              <ExplorerScene place={place} stay={stay} onFloor={openFloor} onHome={openHome} onRoom={walkInto} fallback={<SceneFallback />} />
+              <ExplorerScene place={place} stay={stay} onFloor={openFloor} onHome={openHome} onRoom={enterRoom} onStop={goToStop} fallback={<SceneFallback />} />
             </Suspense>
           </SceneBoundary>
         </div>
@@ -70,7 +79,8 @@ export function Explorer({ place, stay }: { place: Place; stay: Stay | null }) {
         {!failed && shown && (
           <>
             <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-[#0c2028]/60 to-transparent" />
-            <InsideControls stay={stay ?? shown} />
+            {/* What can be done changes with the address, not a moment later with the view. */}
+            {(stay ?? shown).tour ? <TourControls stay={stay ?? shown} /> : <InsideControls stay={stay ?? shown} />}
           </>
         )}
         {!failed && !shown && (
@@ -88,7 +98,7 @@ export function Explorer({ place, stay }: { place: Place; stay: Stay | null }) {
         )}
         <p className="sr-only">
           {shown
-            ? 'A 3D view from inside the home. The Rooms button lists every room as a link.'
+            ? 'A 3D view from inside the home. The Rooms or Stops button lists every place as a link.'
             : 'A 3D model of the building that can be turned and opened floor by floor. The panel after it has the same floors and homes as links.'}
         </p>
       </section>

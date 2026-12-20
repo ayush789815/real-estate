@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router';
-import { roomName, type Stay } from '@/data/apartments/inside';
+import { roomInView, roomName, tourPath, type Stay } from '@/data/apartments/inside';
 import { filesInView, roomsIn, type RoomFileId } from '@/data/apartments/roomFiles';
+import { around } from '@/data/apartments/tour';
 import { homePath } from '@/data/places';
 import { ROOMS, withRooms } from '@/data/rooms';
 import { useExperience } from '@/store/experience';
@@ -15,7 +16,7 @@ export function Cover({ stay }: { stay: Stay | null }) {
   const covered = useInterior((s) => s.covered);
   const states = useRooms((s) => s.states);
   const stopped = useExperience((s) => s.sceneError !== null);
-  const files = stay ? filesInView(stay.plan, stay.room) : [];
+  const files = stay ? filesInView(stay.plan, roomInView(stay, shown, covered)) : [];
   // Rooms can also go missing later: after the graphics context is lost, for one.
   const missing = shown !== null && stay !== null && files.some((f) => states[f]?.status !== 'ready');
   const visible = !stopped && (covered || missing);
@@ -53,6 +54,9 @@ function Waiting({ stay, files }: { stay: Stay; files: RoomFileId[] }) {
 
   if (failed.length) {
     const names = failed.flatMap((f) => roomsIn(f)).map((id) => stay.plan.rooms.find((r) => r.id === id)!.name.toLowerCase());
+    // The tour can go on without this room, as long as the next one has what it needs.
+    const { after } = stay.tour ? around(stay.plan, stay.room) : {};
+    const skip = after && !filesInView(stay.plan, after.room).some((f) => states[f]?.status === 'failed') ? after.room : null;
     return (
       <div role="alert" className="max-w-[44ch]">
         <p className="text-[1.5rem] leading-snug">Part of the home didn’t load</p>
@@ -63,6 +67,11 @@ function Waiting({ stay, files }: { stay: Stay; files: RoomFileId[] }) {
           <button type="button" onClick={() => failed.forEach(retry)} className="cursor-pointer bg-white px-5 py-3 leading-none text-water hover:bg-lamp">
             Try again
           </button>
+          {skip && (
+            <Link to={withRooms(tourPath(stay.home.id, skip))} replace className="underline underline-offset-4">
+              Skip to {roomName({ ...stay, room: skip }).toLowerCase()}
+            </Link>
+          )}
           <Link to={withRooms(homePath(stay.home.id))} className="underline underline-offset-4">
             Back to the building
           </Link>

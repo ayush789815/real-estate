@@ -23,9 +23,11 @@ interface InteriorState {
   /** Someone has found out how to look around, and how to walk. */
   looked: boolean;
   walked: boolean;
+  /** Goes up to bring the view back to where the address says, when the address itself doesn't change. */
+  recalls: number;
 }
 
-export const useInterior = create<InteriorState>(() => ({ shown: null, covered: false, time: 'day', turn: null, held: false, hold: null, looked: false, walked: false }));
+export const useInterior = create<InteriorState>(() => ({ shown: null, covered: false, time: 'day', turn: null, held: false, hold: null, looked: false, walked: false, recalls: 0 }));
 
 /** The hour right now. Outside the store, because it changes every frame while the light moves. */
 const clock = { hour: INSIDE_HOURS.day };

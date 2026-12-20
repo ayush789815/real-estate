@@ -1,6 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useRef } from 'react';
-import { Euler, MathUtils, Quaternion, Vector3, type Group, type Object3D, type PerspectiveCamera } from 'three';
+import { useCallback, useEffect, useRef } from 'react';
+import { MathUtils, type Group, type Object3D, type PerspectiveCamera } from 'three';
 import { filesInView } from '@/data/apartments/roomFiles';
 import type { Stay } from '@/data/apartments/inside';
 import { floorY } from '@/data/building';
@@ -9,32 +9,20 @@ import { useRooms } from '@/store/rooms';
 import { stick, visitor } from '@/store/visitor';
 import { UNREFLECTED_LAYER } from '@/three/core/layers';
 import { nearestClear, walk, type Ground } from '@/three/interior/walk/collision';
+import { enteredRoom } from '@/three/interior/walk/entered';
 import { listenToKeys } from '@/three/interior/walk/keys';
 import { pointAt } from '@/three/interior/walk/pointAt';
 import { route } from '@/three/interior/walk/route';
+import { EYE, useIndoorLens } from './lens';
+import { standAt, standOn } from './stand';
+import { useDrag } from './useDrag';
 
-const EYE = 1.6;
-/** Close enough never to cut into a wall someone stands beside. */
-const NEAR = 0.1;
 const MAX_PITCH = 1.25;
 /** Metres per second. */
 const WALK = 1.4;
 const FAST = 2.2;
 /** Radians per second with Q and E. */
 const TURN = 1.5;
-/** Radians per pixel while the pointer is held. */
-const HELD = 0.0022;
-/** A press that moves less than this, for less than this long, points at something. */
-const TAP = { pixels: 7, ms: 450 };
-/** How far into the next room someone has to be. Stops the name flickering on the line between two. */
-const CROSSED = 0.2;
-
-/** A natural view in a wide window, and a room's width in a tall one. */
-export function insideFov(aspect: number): number {
-  const wide = MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(24)) / aspect));
-  return MathUtils.clamp(wide, 56, 78);
-}
-
 interface Props {
   stay: Stay;
   still: boolean;
@@ -50,51 +38,23 @@ interface Props {
 
 /** A visitor: stands at a room's viewpoint, looks around, and walks where there is room to. */
 export function InteriorCamera({ stay, still, viewIn, ground, solid, onRoom }: Props) {
-  const gl = useThree((s) => s.gl);
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
-  const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
-  const look = useRef({ yaw: 0, pitch: 0, yawGoal: 0, pitchGoal: 0 });
-  const body = useRef({ vx: 0, vz: 0, route: [] as (readonly [number, number])[], stuck: 0, home: '', room: '', placed: false });
+  useIndoorLens(camera);
+  const look = useRef({ yaw: 0, pitch: 0, yawGoal: 0, pitchGoal: 0, ready: false });
+  const body = useRef({ vx: 0, vz: 0, route: [] as (readonly [number, number])[], stuck: 0, placed: false });
   const keys = useRef<ReturnType<typeof listenToKeys> | null>(null);
   const marker = useRef<Group>(null);
 
-  useEffect(() => {
-    const { near } = camera;
-    camera.near = NEAR;
-    camera.updateProjectionMatrix();
-    return () => {
-      camera.near = near;
-      camera.updateProjectionMatrix();
-    };
-  }, [camera]);
-
-  useEffect(() => {
-    camera.fov = insideFov(aspect);
-    camera.updateProjectionMatrix();
-  }, [camera, aspect]);
-
-  // Arriving from elsewhere. Someone who walked into this room is already in it.
+  // Arriving from elsewhere. Someone who walked into this room, or came here with the tour, is already in it.
   useEffect(() => {
     const { plan, room, home } = stay;
-    const b = body.current;
-    if (b.home === home.id && b.room === room) return;
-    const view = viewIn(room);
-    let yaw: number;
-    let pitch = -0.06;
-    if (view) {
-      const at = new Vector3();
-      view.updateWorldMatrix(true, false);
-      view.getWorldPosition(at);
-      const turn = new Euler().setFromQuaternion(view.getWorldQuaternion(new Quaternion()), 'YXZ');
-      [yaw, pitch] = [turn.y, turn.x + pitch];
-      [visitor.x, visitor.z] = [at.x, at.z];
-    } else {
-      const { from, to } = plan.views.find((v) => v.room === room)!;
-      [visitor.x, visitor.z] = from;
-      yaw = Math.atan2(from[0] - to[0], from[1] - to[1]);
-    }
-    look.current = { yaw, pitch, yawGoal: yaw, pitchGoal: pitch };
-    body.current = { vx: 0, vz: 0, route: [], stuck: 0, home: home.id, room, placed: false };
+    if (visitor.home !== home.id || visitor.room !== room) {
+      const view = viewIn(room);
+      Object.assign(visitor, { home: home.id, room, ...(view ? standAt(view) : standOn(plan.views.find((v) => v.room === room)!)) });
+      body.current = { vx: 0, vz: 0, route: [], stuck: 0, placed: false };
+    } else if (look.current.ready) return;
+    const { yaw, pitch } = visitor;
+    look.current = { yaw, pitch, yawGoal: yaw, pitchGoal: pitch, ready: true };
   }, [stay, viewIn]);
 
   useEffect(() => {
@@ -106,77 +66,22 @@ export function InteriorCamera({ stay, still, viewIn, ground, solid, onRoom }: P
     };
   }, []);
 
-  useEffect(() => {
-    const canvas = gl.domElement;
-    let finger: { id: number; x: number; y: number; startX: number; startY: number; since: number } | null = null;
-    const turnBy = (x: number, y: number) => {
-      const goal = look.current;
-      goal.yawGoal += x;
-      goal.pitchGoal = MathUtils.clamp(goal.pitchGoal + y, -MAX_PITCH, MAX_PITCH);
-      if (!useInterior.getState().looked) useInterior.setState({ looked: true });
-    };
-    const isHeld = () => document.pointerLockElement === canvas;
-    const down = (event: PointerEvent) => {
-      if (finger || event.button !== 0 || isHeld()) return;
-      finger = { id: event.pointerId, x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY, since: event.timeStamp };
-      canvas.setPointerCapture(event.pointerId);
-      canvas.style.cursor = 'grabbing';
-    };
-    const move = (event: PointerEvent) => {
-      // Browsers sometimes report one huge jump as they take hold of the pointer.
-      if (isHeld()) return Math.hypot(event.movementX, event.movementY) < 400 ? turnBy(-event.movementX * HELD, -event.movementY * HELD) : undefined;
-      if (event.pointerId !== finger?.id) return;
-      // A hand that trembles while pointing isn't dragging yet.
-      if (event.timeStamp - finger.since < TAP.ms && Math.hypot(event.clientX - finger.startX, event.clientY - finger.startY) < TAP.pixels) return;
-      // The point under the pointer stays under it, whatever the size of the window.
-      const perPixel = MathUtils.degToRad(camera.fov) / canvas.clientHeight;
-      turnBy((event.clientX - finger.x) * perPixel, (event.clientY - finger.y) * perPixel);
-      Object.assign(finger, { x: event.clientX, y: event.clientY });
-    };
-    const up = (event: PointerEvent) => {
-      if (event.pointerId !== finger?.id) return;
-      const { x, startX, y, startY, since } = finger;
-      finger = null;
-      canvas.style.cursor = 'grab';
-      if (event.type === 'pointerup' && x === startX && y === startY && event.timeStamp - since < TAP.ms) goTo(event);
-    };
-    const goTo = (event: PointerEvent) => {
-      const area = canvas.getBoundingClientRect();
+  const onTurn = useCallback((yaw: number, pitch: number) => {
+    const goal = look.current;
+    goal.yawGoal += yaw;
+    goal.pitchGoal = MathUtils.clamp(goal.pitchGoal + pitch, -MAX_PITCH, MAX_PITCH);
+    if (!useInterior.getState().looked) useInterior.setState({ looked: true });
+  }, []);
+  const onTap = useCallback(
+    (x: number, y: number) => {
       const here = ground();
-      const point = pointAt(
-        camera,
-        (event.clientX - area.left) / area.width,
-        (event.clientY - area.top) / area.height,
-        solid(),
-      );
+      const point = pointAt(camera, x, y, solid());
       const way = here && point && route(here, [visitor.x, visitor.z], point);
       if (way) body.current.route = way;
-    };
-    const lockChanged = () => {
-      finger = null;
-      useInterior.setState({ held: isHeld() });
-    };
-    const { touchAction } = canvas.style;
-    canvas.style.touchAction = 'none';
-    canvas.style.cursor = 'grab';
-    canvas.addEventListener('pointerdown', down);
-    canvas.addEventListener('pointermove', move);
-    canvas.addEventListener('pointerup', up);
-    canvas.addEventListener('pointercancel', up);
-    document.addEventListener('pointerlockchange', lockChanged);
-    useInterior.setState({ hold: async () => canvas.requestPointerLock() });
-    return () => {
-      canvas.style.touchAction = touchAction;
-      canvas.style.cursor = '';
-      canvas.removeEventListener('pointerdown', down);
-      canvas.removeEventListener('pointermove', move);
-      canvas.removeEventListener('pointerup', up);
-      canvas.removeEventListener('pointercancel', up);
-      document.removeEventListener('pointerlockchange', lockChanged);
-      if (isHeld()) document.exitPointerLock();
-      useInterior.setState({ held: false, hold: null });
-    };
-  }, [gl, camera, ground, solid]);
+    },
+    [camera, ground, solid],
+  );
+  useDrag({ onTurn, onTap, holds: true });
 
   useEffect(
     () =>
@@ -248,23 +153,15 @@ export function InteriorCamera({ stay, still, viewIn, ground, solid, onRoom }: P
       if (!walked && moved > 0) useInterior.setState({ walked: true });
     }
 
-    if (ready && b.room === stay.room) {
-      const inRoom = (id: string, inset: number) =>
-        stay.plan.rooms
-          .find((r) => r.id === id)!
-          .area.some((a) => visitor.x > a[0] + inset && visitor.x < a[2] - inset && visitor.z > a[1] + inset && visitor.z < a[3] - inset);
-      if (!inRoom(b.room, -0.01)) {
-        const next = stay.plan.rooms.find((r) => inRoom(r.id, CROSSED));
-        if (next) {
-          b.room = next.id;
-          onRoom(next.id);
-        }
-      }
+    const next = ready && visitor.room === stay.room ? enteredRoom(stay.plan, visitor.room, visitor.x, visitor.z) : null;
+    if (next) {
+      visitor.room = next;
+      onRoom(next);
     }
 
     camera.position.set(visitor.x, floorY(stay.home.floor) + EYE, visitor.z);
     camera.rotation.set(l.pitch, l.yaw, 0, 'YXZ');
-    visitor.yaw = l.yaw;
+    [visitor.yaw, visitor.pitch] = [l.yaw, l.pitch];
     const target = b.route.at(-1);
     if (marker.current) {
       marker.current.visible = target !== undefined;
