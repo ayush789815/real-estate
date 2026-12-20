@@ -1,7 +1,6 @@
-import type { ApartmentPlan, Item, Rect } from '../../src/data/apartments/plan.ts';
+import { remains, type ApartmentPlan, type Item, type Rect } from '../../src/data/apartments/plan.ts';
 import { BUILDING, floorY, type HomeSlot } from '../../src/data/building.ts';
 import { linear, type LampMark, type Mesher, type SurfaceOptions, type Tag, type Vec3 } from '../lib/mesher.ts';
-import { remains } from '../rooms/surfaces.ts';
 import { lampLight } from './interior.ts';
 
 /**

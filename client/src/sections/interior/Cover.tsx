@@ -1,13 +1,13 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router';
 import { roomName, type Stay } from '@/data/apartments/inside';
-import { roomsIn, type RoomFileId } from '@/data/apartments/roomFiles';
+import { filesInView, roomsIn, type RoomFileId } from '@/data/apartments/roomFiles';
 import { homePath } from '@/data/places';
 import { ROOMS, withRooms } from '@/data/rooms';
 import { useExperience } from '@/store/experience';
 import { useInterior } from '@/store/interior';
 import { useRooms } from '@/store/rooms';
-import { FADE_MS, filesInView } from './useJourney';
+import { FADE_MS } from './useJourney';
 
 /** Hides the view while it changes place. Says what it is waiting for, and what to do if that fails. */
 export function Cover({ stay }: { stay: Stay | null }) {

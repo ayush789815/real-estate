@@ -16,11 +16,16 @@ interface InteriorState {
   time: TimeOfDay;
   /** Radians to turn by, asked for with a button. A new object each time. */
   turn: { by: number } | null;
-  /** Someone has found out that dragging looks around. */
+  /** The pointer is held and looks around by itself, until Escape. */
+  held: boolean;
+  /** Asks the browser to hold the pointer, which it may refuse. Null when there is no view to hold it. */
+  hold: (() => Promise<void>) | null;
+  /** Someone has found out how to look around, and how to walk. */
   looked: boolean;
+  walked: boolean;
 }
 
-export const useInterior = create<InteriorState>(() => ({ shown: null, covered: false, time: 'day', turn: null, looked: false }));
+export const useInterior = create<InteriorState>(() => ({ shown: null, covered: false, time: 'day', turn: null, held: false, hold: null, looked: false, walked: false }));
 
 /** The hour right now. Outside the store, because it changes every frame while the light moves. */
 const clock = { hour: INSIDE_HOURS.day };

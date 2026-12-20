@@ -2,9 +2,10 @@ import { Accessor, Document, type Material, type Node } from '@gltf-transform/co
 import { CORNER_BAY as plan } from '../../src/data/apartments/cornerBay.ts';
 import type { Doorway, Item, Rect } from '../../src/data/apartments/plan.ts';
 import { roomsIn, type RoomFileId } from '../../src/data/apartments/roomFiles.ts';
+import { solids } from '../../src/data/apartments/solids.ts';
 import { BUILDING, floorY } from '../../src/data/building.ts';
 import { linear, Mesher, type MaterialName, type Vec3 } from '../lib/mesher.ts';
-import { remains, wallFaces, windows } from './surfaces.ts';
+import { wallFaces, windows } from './surfaces.ts';
 
 const FLOOR = floorY(Number(plan.modelledIn.slice(0, 2)));
 const CLEAR = BUILDING.floorHeight - BUILDING.slab;
@@ -210,25 +211,7 @@ function buildShell(writer: RoomWriter): void {
 
   const limits = new Mesher();
   const block = ([x0, z0, x1, z1]: Rect, height: number) => limits.box(grey, [x0, FLOOR, z0], [x1, FLOOR + height, z1], { cell: Infinity });
-  for (const wall of plan.walls) {
-    const along = wall[2] - wall[0] > wall[3] - wall[1];
-    // Doors that are shut are as solid as the wall around them.
-    const holes = plan.doorways
-      .filter(({ gap, rooms }) => !rooms.includes('Outside') && gap[0] < wall[2] && gap[2] > wall[0] && gap[1] < wall[3] && gap[3] > wall[1])
-      .map(({ gap }) => (along ? ([gap[0], gap[2]] as const) : ([gap[1], gap[3]] as const)));
-    for (const [a, b] of along ? remains(wall[0], wall[2], holes) : remains(wall[1], wall[3], holes)) {
-      block(along ? [a, wall[1], b, wall[3]] : [wall[0], a, wall[2], b], CLEAR);
-    }
-  }
-  for (const pane of plan.glass) {
-    const along = pane[2] - pane[0] > pane[3] - pane[1];
-    const holes = plan.doorways.filter((d) => d.kind === 'sliding' && along && d.gap[0] < pane[2] && d.gap[2] > pane[0] && d.gap[1] <= pane[1] && d.gap[3] >= pane[3]);
-    for (const [a, b] of along ? remains(pane[0], pane[2], holes.map((d) => [d.gap[0], d.gap[2]] as const)) : [[pane[1], pane[3]]]) {
-      block(along ? [a, pane[1], b, pane[3]] : [pane[0], a, pane[2], b], CLEAR);
-    }
-  }
-  for (const rail of plan.railings) block(rail, 1.05);
-  for (const item of plan.items) if (!item.walkable) block(item.area, heightOf(item));
+  for (const { area, kind, item } of solids(plan)) block(area, item ? heightOf(item) : kind === 'railing' ? 1.05 : CLEAR);
   writer.mesh('Collision', writer.empty('Limits', null), limits);
 }
 

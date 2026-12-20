@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
-import type { ApartmentPlan } from '@/data/apartments/plan';
 import type { Stay } from '@/data/apartments/inside';
-import { filesByDistance, type RoomFileId } from '@/data/apartments/roomFiles';
+import { filesInView, type RoomFileId } from '@/data/apartments/roomFiles';
 import { useExperience } from '@/store/experience';
 import { useExplorer } from '@/store/explorer';
 import { hourAt } from '@/store/heroTimeline';
@@ -12,10 +11,6 @@ import { useRooms } from '@/store/rooms';
 export const FADE_MS = 350;
 /** The camera's flight to the front door is 1.7 s; the view covers just before it lands. */
 const FLIGHT_MS = 1250;
-
-/** The files that have to be there before a room can be shown: everything seen without passing a door. */
-export const filesInView = (plan: ApartmentPlan, room: string): RoomFileId[] =>
-  filesByDistance(plan, room).filter((f) => f.doors === 0).map((f) => f.file);
 
 const wait = (ms: number) => new Promise<void>((done) => window.setTimeout(done, ms));
 const frames = async (count: number) => {
@@ -85,5 +80,5 @@ export function useJourney(stay: Stay | null, still: boolean): void {
   }, [stay, still]);
 
   // Leaving for another page altogether.
-  useEffect(() => () => useInterior.setState({ shown: null, covered: false, looked: false }), []);
+  useEffect(() => () => useInterior.setState({ shown: null, covered: false, held: false, looked: false, walked: false }), []);
 }

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { insidePath, type Stay } from '@/data/apartments/inside';
 import type { Rect } from '@/data/apartments/plan';
 import { withRooms } from '@/data/rooms';
+import { visitor } from '@/store/visitor';
 
 const MARGIN = 0.25;
 
@@ -38,8 +39,24 @@ export function FloorPlan({ stay }: { stay: Stay }) {
             }`}
           />
         ))}
+        <You />
       </svg>
       <p className="mt-3 text-small leading-none">{name}</p>
     </div>
   );
+}
+
+/** The visitor on the plan, pointing the way they look. Moves every frame without React. */
+function You() {
+  const mark = useRef<SVGPathElement>(null);
+  useEffect(() => {
+    let frame = 0;
+    const follow = () => {
+      mark.current?.setAttribute('transform', `translate(${visitor.x.toFixed(2)} ${visitor.z.toFixed(2)}) rotate(${((-visitor.yaw * 180) / Math.PI).toFixed(1)})`);
+      frame = requestAnimationFrame(follow);
+    };
+    follow();
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return <path ref={mark} d="M0 -.62L.42 .42L0 .2L-.42 .42Z" className="pointer-events-none fill-water stroke-white" strokeWidth={0.09} />;
 }

@@ -65,3 +65,7 @@ export function filesByDistance(plan: ApartmentPlan, room: string): { file: Room
     .sort((a, b) => Number(b === 'shell') - Number(a === 'shell') || nearest(a, steps) - nearest(b, steps))
     .map((file) => ({ file, doors: nearest(file, doors) }));
 }
+
+/** The files that have to be there before a room can be shown: everything seen without passing a door. */
+export const filesInView = (plan: ApartmentPlan, room: string): RoomFileId[] =>
+  filesByDistance(plan, room).filter((f) => f.doors === 0).map((f) => f.file);

@@ -1,7 +1,8 @@
 import { Suspense, lazy, useCallback } from 'react';
 import { useNavigate } from 'react-router';
-import type { Stay } from '@/data/apartments/inside';
+import { insidePath, type Stay } from '@/data/apartments/inside';
 import { floorPath, homePath, type Place } from '@/data/places';
+import { withRooms } from '@/data/rooms';
 import { useReducedMotion } from '@/hooks/useMediaQuery';
 import { Cover } from '@/sections/interior/Cover';
 import { InsideControls } from '@/sections/interior/InsideControls';
@@ -40,6 +41,16 @@ export function Explorer({ place, stay }: { place: Place; stay: Stay | null }) {
   const failed = useExperience((s) => s.sceneError === 'download' || s.sceneError === 'unsupported');
   const openFloor = useCallback((floor: number) => void navigate(floorPath(floor)), [navigate]);
   const openHome = useCallback((id: string) => void navigate(homePath(id)), [navigate]);
+  // The view is already there, so the address follows it. Back still leads out of the home, not through every room.
+  const walkInto = useCallback(
+    (room: string) => {
+      const { shown: here } = useInterior.getState();
+      if (!here) return;
+      useInterior.setState({ shown: { ...here, room } });
+      void navigate(withRooms(insidePath(here.home.id, room)), { replace: true });
+    },
+    [navigate],
+  );
 
   return (
     <div className={shown ? 'h-svh' : 'beside:grid beside:h-svh beside:grid-cols-[minmax(0,1fr)_25rem] xl:grid-cols-[minmax(0,1fr)_28rem] short:grid-cols-[minmax(0,1fr)_21rem]'}>
@@ -51,7 +62,7 @@ export function Explorer({ place, stay }: { place: Place; stay: Stay | null }) {
         <div className="absolute inset-0">
           <SceneBoundary fallback={<SceneFallback />} onError={() => setSceneError('download')}>
             <Suspense fallback={null}>
-              <ExplorerScene place={place} stay={stay} onFloor={openFloor} onHome={openHome} fallback={<SceneFallback />} />
+              <ExplorerScene place={place} stay={stay} onFloor={openFloor} onHome={openHome} onRoom={walkInto} fallback={<SceneFallback />} />
             </Suspense>
           </SceneBoundary>
         </div>

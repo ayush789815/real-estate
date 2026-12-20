@@ -31,6 +31,8 @@ interface Props {
   stay: Stay | null;
   onFloor: (floor: number) => void;
   onHome: (id: string) => void;
+  /** The visitor walked into another room. */
+  onRoom: (room: string) => void;
   fallback: ReactNode;
 }
 
@@ -39,7 +41,7 @@ interface Props {
  * inside keeps this same scene: the light, the harbour and the building are
  * already there, and only the rooms are added.
  */
-export default function ExplorerScene({ place, stay, onFloor, onHome, fallback }: Props) {
+export default function ExplorerScene({ place, stay, onFloor, onHome, onRoom, fallback }: Props) {
   const still = useReducedMotion();
   const spread = useExplorer((s) => s.spread);
   const shown = useInterior((s) => s.shown);
@@ -72,7 +74,7 @@ export default function ExplorerScene({ place, stay, onFloor, onHome, fallback }
           {!stay && <TowerTargets root={tower} place={place} spread={spread} onFloor={onFloor} onHome={onHome} />}
         </>
       )}
-      {tower && inside && <HomeRooms tower={tower} stay={inside} shown={shown} still={still} />}
+      {tower && inside && <HomeRooms tower={tower} stay={inside} shown={shown} still={still} onRoom={onRoom} />}
       <Water />
       <Grade />
     </SceneCanvas>

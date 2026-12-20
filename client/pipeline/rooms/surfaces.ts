@@ -1,4 +1,4 @@
-import type { ApartmentPlan, Rect } from '../../src/data/apartments/plan.ts';
+import { remains, type ApartmentPlan, type Rect } from '../../src/data/apartments/plan.ts';
 
 /** An upright rectangle facing (nx, nz), seen from inside `room`. */
 export interface Face {
@@ -12,18 +12,6 @@ export interface Face {
 
 const SAME = 1e-6;
 const same = (a: number, b: number) => Math.abs(a - b) < SAME;
-
-/** [a, b] without the stretches in `holes`. */
-export function remains(a: number, b: number, holes: readonly (readonly [number, number])[]): [number, number][] {
-  const out: [number, number][] = [];
-  let at = a;
-  for (const [h0, h1] of [...holes].sort((p, q) => p[0] - q[0])) {
-    if (h0 > at + SAME) out.push([at, Math.min(h0, b)]);
-    at = Math.max(at, h1);
-  }
-  if (b > at + SAME) out.push([at, b]);
-  return out.filter(([p, q]) => q - p > SAME);
-}
 
 interface Side {
   /** 0 for a side that runs along X, 1 along Z. */

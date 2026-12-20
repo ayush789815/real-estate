@@ -3,10 +3,12 @@ import { Link } from 'react-router';
 import { insidePath, roomName, type Stay } from '@/data/apartments/inside';
 import { homePath } from '@/data/places';
 import { withRooms } from '@/data/rooms';
-import { useReducedMotion } from '@/hooks/useMediaQuery';
+import { useMediaQuery, useReducedMotion } from '@/hooks/useMediaQuery';
 import { setTimeOfDay, useInterior, type TimeOfDay } from '@/store/interior';
 import { Tool } from '@/ui/Tool';
 import { FloorPlan } from './FloorPlan';
+import { HeldHint } from './HeldHint';
+import { MoveStick } from './MoveStick';
 import { ROOM_HEADING } from './useJourney';
 
 const TIMES: Record<TimeOfDay, string> = { day: 'Daylight', evening: 'Evening' };
@@ -17,46 +19,95 @@ export function InsideControls({ stay }: { stay: Stay }) {
   const still = useReducedMotion();
   const time = useInterior((s) => s.time);
   const looked = useInterior((s) => s.looked);
+  const walked = useInterior((s) => s.walked);
+  const held = useInterior((s) => s.held);
+  const touch = useMediaQuery('(pointer: coarse)');
+  const [refused, setRefused] = useState(false);
+  const mouseLook = useRef<HTMLButtonElement>(null);
+  const wasHeld = useRef(false);
+  useEffect(() => {
+    // Hidden controls lose the keyboard's place, so give it back.
+    if (wasHeld.current && !held) mouseLook.current?.focus({ preventScroll: true });
+    wasHeld.current = held;
+  }, [held]);
+  const hold = () => {
+    setRefused(false);
+    useInterior
+      .getState()
+      .hold?.()
+      .catch(() => setRefused(true));
+  };
+  const hint = refused
+    ? 'Your browser kept the pointer. Drag to look around instead.'
+    : !looked
+      ? 'Drag to look around.'
+      : !walked
+        ? touch
+          ? 'Tap the floor or use the stick to walk.'
+          : 'Click the floor or press W A S D to walk.'
+        : null;
   const turn = (by: number) => useInterior.setState({ turn: { by } });
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 px-5 pb-4 text-white md:px-12 md:pb-10 short:pb-4">
-      <div className="[&>*]:pointer-events-auto flex min-w-0 flex-col items-start gap-2">
-        <div className="max-w-full bg-water px-5 py-4 short:px-4 short:py-3">
-          <Link to={withRooms(homePath(stay.home.id))} className="inline-block py-1 text-small underline underline-offset-4">
-            Back to the building
-          </Link>
-          <h1 id={ROOM_HEADING} tabIndex={-1} className="mt-2 text-[2.25rem] leading-none font-light tracking-[-0.02em] outline-none short:mt-1 short:text-[1.625rem]">
-            {roomName(stay)}
-          </h1>
-          <p className="mt-2 text-small short:hidden">
-            Home <span className="tabular-nums">{stay.home.id}</span>
-            {!looked && '. Drag to look around.'}
-          </p>
-        </div>
-        {/* The room list opens above this row, however many lines it takes. */}
-        <div className="relative flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <div className="flex">
-            <Tool label="Look left" onClick={() => turn(Math.PI / 6)}>
-              <path d="M13.5 5 7.5 11l6 6" />
-            </Tool>
-            <Tool label="Look right" onClick={() => turn(-Math.PI / 6)}>
-              <path d="m8.5 5 6 6-6 6" />
-            </Tool>
+    <>
+      {held && <HeldHint />}
+      <div inert={held} className={`pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 px-5 pb-4 text-white transition-opacity duration-300 md:px-12 md:pb-10 short:pb-4 ${held ? 'opacity-0' : ''}`}>
+        <div className="[&>*]:pointer-events-auto flex min-w-0 flex-col items-start gap-2">
+          {/* The hint comes and goes above the stick, so the stick never moves under a thumb. */}
+          {touch && hint && <p className="mb-1 bg-water px-4 py-2 text-small short:hidden">{hint}</p>}
+          {touch && (
+            <div className="mb-2 short:hidden">
+              <MoveStick />
+            </div>
+          )}
+          <div className="max-w-full bg-water px-4 py-3 md:px-5 md:py-4 short:px-4 short:py-3">
+            <Link to={withRooms(homePath(stay.home.id))} className="inline-block py-1 text-small underline underline-offset-4">
+              Back to the building
+            </Link>
+            <h1 id={ROOM_HEADING} tabIndex={-1} className="mt-1 text-[1.625rem] leading-none font-light tracking-[-0.02em] outline-none md:mt-2 md:text-[2.25rem] short:mt-1 short:text-[1.625rem]">
+              {roomName(stay)}
+            </h1>
+            <p className="mt-2 text-small short:hidden">
+              Home <span className="tabular-nums">{stay.home.id}</span>
+              {!touch && hint && `. ${hint}`}
+            </p>
           </div>
-          <div role="group" aria-label="Time of day" className="flex">
-            {(Object.keys(TIMES) as TimeOfDay[]).map((t) => (
-              <button key={t} type="button" aria-pressed={time === t} onClick={() => setTimeOfDay(t, still)} className={BUTTON}>
-                {TIMES[t]}
+          {/* The room list opens above this row, however many lines it takes. */}
+          <div className="relative flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <div className="flex">
+              <Tool label="Look left" onClick={() => turn(Math.PI / 6)}>
+                <path d="M13.5 5 7.5 11l6 6" />
+              </Tool>
+              <Tool label="Look right" onClick={() => turn(-Math.PI / 6)}>
+                <path d="m8.5 5 6 6-6 6" />
+              </Tool>
+            </div>
+            <div role="group" aria-label="Time of day" className="flex">
+              {(Object.keys(TIMES) as TimeOfDay[]).map((t) => (
+                <button key={t} type="button" aria-pressed={time === t} onClick={() => setTimeOfDay(t, still)} className={BUTTON}>
+                  {TIMES[t]}
+                </button>
+              ))}
+            </div>
+            {!touch && (
+              <button ref={mouseLook} type="button" onClick={hold} className={BUTTON}>
+                Mouse look
               </button>
-            ))}
+            )}
+            <RoomList stay={stay} />
           </div>
-          <RoomList stay={stay} />
+        </div>
+        {touch && (
+          <div className="pointer-events-auto hidden short:block">
+            <MoveStick />
+          </div>
+        )}
+        <div className="pointer-events-auto hidden md:block short:hidden">
+          <FloorPlan stay={stay} />
         </div>
       </div>
-      <div className="pointer-events-auto hidden md:block short:hidden">
-        <FloorPlan stay={stay} />
-      </div>
-    </div>
+      {/* Walking into a room changes its name without moving the keyboard's place. */}
+      <p role="status" className="sr-only">{walked ? roomName(stay) : ''}</p>
+    </>
   );
 }
 

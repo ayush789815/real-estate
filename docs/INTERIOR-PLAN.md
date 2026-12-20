@@ -1,6 +1,6 @@
 # Interior experience: implementation plan
 
-**Status: milestones A and B approved, milestone C done and waiting for approval.** This is Phase 4. It continues the building explorer (Phase 3).
+**Status: milestones A, B and C approved, milestone D done and waiting for approval.** This is Phase 4. It continues the building explorer (Phase 3).
 
 | Document | For |
 |---|---|
@@ -69,17 +69,20 @@ client/src/
 ├── data/apartments/
 │   ├── plan.ts, cornerBay.ts     floor plan (A)
 │   ├── roomFiles.ts, roomSets.ts which rooms are in which file, who sees what (B)
+│   ├── solids.ts                 walls, glass and furniture nobody walks through (D)
 │   ├── inside.ts                 which homes have a plan, room addresses (C)
 │   ├── tour.ts                   stops, viewpoints, wording
 │   └── details.ts                wording for every clickable item
 ├── store/interior.ts             what the view shows, covered or not, time of day (C)
+├── store/visitor.ts              where the visitor stands, and the touch stick (D)
 ├── sections/interior/
 │   ├── useJourney.ts             in, out and from room to room (C)
 │   ├── Cover.tsx                 hides the change; progress and failures (C)
 │   ├── InsideControls.tsx        room name, room list, time of day, way out (C)
-│   ├── FloorPlan.tsx             the small plan (C)
-│   └── …                         tour bar, item panel, touch controls (D–F)
-├── three/cameras/InteriorCamera.tsx  stands at a viewpoint and looks around (C)
+│   ├── FloorPlan.tsx             the small plan (C), with the visitor on it (D)
+│   ├── MoveStick.tsx, HeldHint.tsx  touch stick; dot and help for mouse look (D)
+│   └── …                         tour bar, item panel (E–F)
+├── three/cameras/InteriorCamera.tsx  stands, looks around (C) and walks (D)
 └── three/interior/
     ├── HomeRooms.tsx             rooms and camera in their place in the building (C)
     ├── OpenedHome.tsx            hides the building's own version of the home (C)
@@ -89,8 +92,12 @@ client/src/
     ├── rooms/readRoom.ts         finds items, views and doors by name (B)
     ├── rooms/visibility.ts       which rooms can be seen from where
     ├── light/InteriorLight.tsx   light maps, exposure, reflections, shadow focus
-    ├── walk/WalkControls.tsx     keys, mouse, touch → wanted movement
-    ├── walk/collision.ts         wanted movement → allowed movement
+    ├── walk/keys.ts              keys held down → wanted movement (D)
+    ├── walk/collision.ts         wanted movement → allowed movement (D)
+    ├── walk/route.ts             a way round walls and furniture to a spot (D)
+    ├── walk/outline.ts           cuts a model at body height into an outline (D)
+    ├── walk/groundOf.ts          outline of a whole home: rooms and façade (D)
+    ├── walk/pointAt.ts           what someone clicked or tapped (D)
     ├── tour/TourCamera.tsx       GSAP paths between stops
     ├── hotspots/Hotspot.tsx      one reusable marker and target
     └── hotspots/HotspotLayer.tsx raycasting and selection
@@ -117,18 +124,30 @@ named nodes, or from the floor plan when the model doesn't supply them.
 |---|---|
 | W A S D or arrows | Walk at 1.4 m per second |
 | Shift | Walk faster, 2.2 m per second |
-| Mouse | Look around. The pointer is held, with a small dot in the centre |
-| Click | Open the item under the dot; the pointer is released to read it |
-| Escape | Close details, then pause. Pausing offers Resume, Guided tour and Back to building |
-| Drag instead of mouse look | For anyone who prefers it, or when the browser refuses to hold the pointer |
-| Touch | Left thumb walks, right thumb looks, tap an item to open it, tap the floor to walk there |
+| Q and E, or the arrow buttons | Turn |
+| Drag | Look around |
+| Click or tap the floor | Walk there, round anything in the way. A ring marks the spot |
+| "Mouse look" button | The mouse looks around without dragging, with a small dot in the centre. Other controls step aside |
+| Escape | Frees the mouse again. The controls return: Mouse look, Rooms, Back to the building |
+| Touch | A stick walks with one thumb, the other looks, tap the floor to walk there |
+| Click or tap an item | Opens it (F) |
 | Room list | Go to any room, always available, works from the keyboard |
 
 - **Collision.** The visitor is a 0.25 m circle tested against wall and furniture
   outlines. They slide along surfaces instead of sticking. Movement is split into
   small steps, so a slow frame can't carry anyone through a wall.
+- **Limits** come from the model's `Collision` and doors, cut at shin, waist and
+  shoulder height, plus the bronze frames and screens of the building itself,
+  which differ per home. Only rooms and doorways count as floor, so even a gap in
+  a model's `Collision` can't let anyone out.
+- **The address follows** the visitor from room to room without adding to the
+  browser's history, so Back always leads out of the home.
+- With reduced motion, a click or tap moves straight to the spot.
 - No physics library is needed: the home is on one level.
 - Inner doors stand open. The front door is closed and solid.
+- Dragging is the normal way to look and holding the mouse is a choice. The first
+  plan had it the other way round, but then visitors would lose their pointer,
+  and the buttons with it, the moment they arrived.
 - Eye height 1.6 m, no head bob. Speed eases in and out over 0.15 s.
 
 ## 6. Guided tour
@@ -238,9 +257,11 @@ The artist can work in parallel from the moment A is approved. The first finishe
 room, the master bedroom, should be reviewed on the site before the others are
 modelled.
 
-**For D.** The bronze screens on the bedroom balcony are part of the façade, not
-of the floor plan. Their position differs per home, so walking needs to read it
-from the building.
+**D, measured.** 100,000 random steps in the plan and in each of the three homes:
+nobody left the rooms or came closer than 0.25 m to anything, and there is a way
+from every room to every other. `client/tests/walk.test.ts` repeats this in four
+seconds. On screen, a walk through all twelve rooms and both balconies held 60
+frames per second on a desktop.
 
 ## 12. Risks
 

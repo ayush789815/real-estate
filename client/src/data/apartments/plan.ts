@@ -61,3 +61,17 @@ export const sizeOf = ([x0, z0, x1, z1]: Rect): number => (x1 - x0) * (z1 - z0);
 export const roomSize = (room: Room): number => room.area.reduce((sum, r) => sum + sizeOf(r), 0);
 export const overlap = (a: Rect, b: Rect): number =>
   Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+
+const SLIVER = 1e-6;
+
+/** [a, b] without the stretches in `holes`. */
+export function remains(a: number, b: number, holes: readonly (readonly [number, number])[]): [number, number][] {
+  const out: [number, number][] = [];
+  let at = a;
+  for (const [h0, h1] of [...holes].sort((p, q) => p[0] - q[0])) {
+    if (h0 > at + SLIVER) out.push([at, Math.min(h0, b)]);
+    at = Math.max(at, h1);
+  }
+  if (b > at + SLIVER) out.push([at, b]);
+  return out.filter(([p, q]) => q - p > SLIVER);
+}

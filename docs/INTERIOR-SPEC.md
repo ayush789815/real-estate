@@ -98,7 +98,9 @@ Master                            exactly as in the floor plan data
 - Inner doors are in `shell.glb`: `Door_Hall_Bedroom2`, named like the plan's
   doorways, with the origin at the hinge. Pocket doors slide along X.
 - `Collision` is one simple closed shape per wall and large item: boxes, no
-  detail, under 2,000 triangles in all.
+  detail, under 2,000 triangles in all. Start each at the floor and make it at
+  least 0.35 m high: the site cuts it at 0.31, 0.93 and 1.43 m, so anything
+  lower can be walked through. Leave doorways open.
 
 ## 5. Rooms
 

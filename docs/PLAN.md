@@ -112,8 +112,8 @@ open, so links and the Back button work.
 - Availability and room counts are **sample data** in `data/homes.ts`.
 
 **Interior (phase 4).** Room files loaded nearest first, sharing the explorer's
-canvas. Visitors look around from one spot in each room; walking freely and a
-guided tour come next. Full design in [INTERIOR-PLAN.md](INTERIOR-PLAN.md).
+canvas. Visitors walk freely by keys, mouse or touch, kept inside by the outlines of the
+rooms and façade; a guided tour comes next. Full design in [INTERIOR-PLAN.md](INTERIOR-PLAN.md).
 
 **Neighbourhood (phase 5).** Low-detail massing with the tower in place, and
 camera moves to named destinations.
