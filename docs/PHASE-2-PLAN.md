@@ -234,6 +234,6 @@ first, with full detail replacing it.
 2. **Where will the model come from:** route A, B or C?
 3. **Is there an approved design** or any drawings? If not, should the current
    Oriel concept be the brief?
-4. **Phase numbers** (still open)**.** The original plan had the interactive building explorer as
-   Phase 2. I suggest it becomes Phase 3 and the later phases each move by one.
+4. **Phase numbers.** Settled: the building explorer is Phase 3 and the interior
+   is Phase 4.
 5. **May I create a local git repository?** It stays on this computer.

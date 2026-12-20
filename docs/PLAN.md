@@ -36,23 +36,22 @@ can be quiet at text size and architectural at display size.
 | Asset                     | Phase | Now                                                        | Final version needed from a 3D artist                     |
 | ------------------------- | ----- | ---------------------------------------------------------- | --------------------------------------------------------- |
 | `tower.hero.glb`          | 1     | **Placeholder**: generated geometry, real GLB, Draco       | Modelled tower, merged by material, < 3 MB                |
-| `tower.explorer.glb`      | 1 → 2 | **Placeholder**: same source, one node per floor and home  | Same node names (contract below), < 5 MB                  |
+| `tower.explorer.glb`      | 1 → 3 | **Placeholder**: same source, one node per floor and home  | Same node names (contract below), < 5 MB                  |
 | `trees.glb`               | 1     | **Placeholder**: generated branching trees, leaf cards     | Scanned or SpeedTree species with LODs                    |
-| `apartment.glb`           | 3     | Not started                                                | Furnished interior with baked lightmaps                   |
-| `neighbourhood.glb`       | 4     | Not started                                                | Massing from survey or OpenStreetMap data                 |
+| Apartment, one GLB per room | 4   | Not started                                                | Furnished interior with baked lightmaps                   |
+| `neighbourhood.glb`       | 5     | Not started                                                | Massing from survey or OpenStreetMap data                 |
 | Surface textures          | 1     | Generated normal/roughness/colour maps, WebP               | Scanned concrete, stone, timber sets                      |
 | Environment light         | 1     | Generated sky captured to a PMREM environment map          | HDRI set (dawn, noon, dusk) if photographic skies wanted  |
 
-**Node contract.** A replacement model drops in if it keeps:
+**Node contract.** This is what the generated placeholder contains. Real models
+follow [MODEL-SPEC.md](MODEL-SPEC.md) and are converted by `npm run model`:
 
 - `Floor_00` … `Floor_12`, `Roof`: one node per storey, `extras.floor`
 - `Unit_0301` (floor 03, home 01): child of its floor, `extras.unit`
 - Material names: `Concrete`, `Bronze`, `Glass`, `Timber`, `Interior`, `Foliage`,
   `Grass`, `Bark`, `Paving`, `Terrain`
 - A `_BAKE` vertex attribute (sky visibility, lamp light, lamp switch-on point).
-  This carries the baked shade and the evening windows. An artist's model with
-  ordinary lightmaps instead needs a small change in
-  `client/src/three/materials/prepareModel.ts`
+  This carries the baked shade and the evening windows
 
 Units are metres, Y is up, the origin is at ground level in the plan centre, and
 the main façade faces +Z.
@@ -84,7 +83,7 @@ real-estate/
 │           ├── models/          GLB-backed components
 │           ├── effects/         post-processing
 │           └── scenes/          one composition per experience
-└── server/                      phase 5: Express + MySQL
+└── server/                      phase 6: Express + MySQL
 ```
 
 Rule: `sections/` never imports from `three/` except a scene; `three/` never
@@ -98,19 +97,20 @@ shots from it, and the daylight rig samples the sky, sun, fog and lamps from it.
 Nothing in React re-renders while scrolling. Portrait screens have their own
 shots.
 
-**Explorer (phase 2).** Loads `tower.explorer.glb`. OrbitControls with limits.
+**Explorer (phase 3).** Loads `tower.explorer.glb`. OrbitControls with limits.
 Raycasting walks up from the hit mesh to the node with `extras.unit`. Selecting
 a floor lifts the storeys above it and fades the rest; selecting a home lights
 it and opens its details. Availability comes from data, never from the model.
 
-**Floor selection (phase 2).** The same model cut at the chosen storey and seen
+**Floor selection (phase 3).** The same model cut at the chosen storey and seen
 from above, so a plan is the real geometry rather than a drawing.
 
-**Interior (phase 3).** `apartment.glb`, loaded only on entry. Eye-height camera
-with drag-to-look, WASD and click-to-walk limited to a walkable area. Hotspots
-are world-space anchors with HTML labels. Shares the daylight rig.
+**Interior (phase 4).** One GLB per room, loaded nearest first, sharing the
+explorer's canvas so the way in is continuous. Eye-height camera with
+drag-to-look, WASD and click-to-walk. Full design in
+[INTERIOR-PLAN.md](INTERIOR-PLAN.md).
 
-**Neighbourhood (phase 4).** Low-detail massing with the tower in place, and
+**Neighbourhood (phase 5).** Low-detail massing with the tower in place, and
 camera moves to named destinations.
 
 **Shared by all.** One canvas component with a WebGL check, error boundary,
@@ -125,20 +125,20 @@ mirror image take alternate frames.
 
 ## 6. Phases
 
-> Phase 2 is being redefined as production model integration. See the proposal in
-> [PHASE-2-PLAN.md](PHASE-2-PLAN.md) and the modelling brief in
-> [MODEL-SPEC.md](MODEL-SPEC.md). The list below is the original order.
-
 1. **Foundation and hero** (done): workspace, design tokens, 3D core, GLB pipeline,
    daylight rig, hero.
-2. **Building explorer and floor selection**: orbit, raycasting, floors, homes,
-   availability, exploded view, hotspots.
-3. **Interior**: first-person apartment.
-4. **Editorial sections**: featured homes, project showcase, neighbourhood,
+2. **Production model pipeline** (built; waiting for a real model): import, checks,
+   light, model sets. See [PHASE-2-PLAN.md](PHASE-2-PLAN.md) and
+   [MODEL-SPEC.md](MODEL-SPEC.md).
+3. **Building explorer and floor selection**: orbit, raycasting, floors, homes,
+   availability, exploded view, home details.
+4. **Interior experience** (planned): walk through a furnished show home. See
+   [INTERIOR-PLAN.md](INTERIOR-PLAN.md) and [INTERIOR-SPEC.md](INTERIOR-SPEC.md).
+5. **Editorial sections**: featured homes, project showcase, neighbourhood,
    amenities, about, enquiry form, property pages.
-5. **Backend**: Express API, MySQL schema and seed, enquiries, admin of
+6. **Backend**: Express API, MySQL schema and seed, enquiries, admin of
    availability; client moves from local data to the API.
-6. **Hardening**: device testing, accessibility audit, bundle and texture
+7. **Hardening**: device testing, accessibility audit, bundle and texture
    budgets, deployment setup.
 
 Each phase ends with a clean build, desktop and mobile checks, interaction

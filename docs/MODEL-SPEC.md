@@ -25,7 +25,7 @@ confirms that the model represents the approved design.
 |---|---|---|---|
 | 1 | `tower.blend` and `tower.glb` | The whole building, organised as in section 4 | Hero, building explorer |
 | 2 | `site.blend` and `site.glb` | Quay, landscape, planting, neighbouring buildings | Hero |
-| 3 | `apartment-<type>.blend` and `.glb` | One fully furnished show home, every room | Interior phase (later) |
+| 3 | Show home, one file per room | See [INTERIOR-SPEC.md](INTERIOR-SPEC.md) | Interior phase (later) |
 | 4 | `textures/` | Original texture files, before any compression | Pipeline |
 | 5 | `masks/` | Baked light masks (section 8) | Pipeline |
 | 6 | `reference/` | Cycles renders from the four cameras in section 10 | Visual sign-off |
@@ -120,8 +120,8 @@ pixel there covers about 7 mm, which decides what must be real geometry.
 Tilt individual panes by 0.1–0.3° at random. Real façades are never perfectly
 flat, and broken-up reflections are the strongest single cue that glass is real.
 
-The furnished show apartment is a separate file with complete rooms: kitchen,
-living, bedrooms, bathrooms, storage, doors and skirting.
+The furnished show home is separate work, specified in
+[INTERIOR-SPEC.md](INTERIOR-SPEC.md).
 
 ## 6. Geometry budget
 
