@@ -9,6 +9,7 @@
     "test": "npm run test -w client",
     "assets": "npm run assets -w client",
     "model": "npm run model -w client --",
+    "model:cameras": "npm run model:cameras -w client",
     "model:proof": "npm run model:proof -w client"
   }
 }

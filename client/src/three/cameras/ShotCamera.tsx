@@ -1,14 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import { CatmullRomCurve3, MathUtils, Vector3, type PerspectiveCamera } from 'three';
-
-export interface Shot {
-  /** Progress at which the camera arrives. */
-  at: number;
-  position: [number, number, number];
-  target: [number, number, number];
-  fov: number;
-}
+import type { Shot } from '@/data/heroShots';
 
 interface Props {
   shots: readonly Shot[];

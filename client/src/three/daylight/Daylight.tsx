@@ -19,6 +19,8 @@ interface Props {
   /** Centre and radius of the area that needs sharp shadows, in metres. */
   focus?: [number, number, number];
   radius?: number;
+  /** Name of the object around the building, to be seen in its reflections. */
+  surroundings?: string;
   /** Holds water, leaves and clouds still. */
   still?: boolean;
 }
@@ -27,6 +29,10 @@ interface Props {
 const FILL_PER_FRAME = 4;
 
 const tint = (target: Color, source: Color, gain: number) => target.copy(source).multiplyScalar(gain);
+
+/** The sun's strength, fading as it meets the hills rather than switching off. */
+const sunStrength = (hour: number, state: DaylightState) =>
+  state.sunPower * Math.min(1, Math.max(0, (sunElevation(hour) + 0.01) / 0.07));
 
 /** Writes everything the sky shader needs for an hour. */
 function lightSky(hour: number, state: DaylightState, direction: Vector3): void {
@@ -38,13 +44,14 @@ function lightSky(hour: number, state: DaylightState, direction: Vector3): void 
   tint(u.uCloud.value, state.cloud, state.skyPower);
   tint(u.uGlow.value, state.glow, state.glowPower);
   tint(u.uGround.value, state.ground, state.skyPower);
+  tint(u.uSunColor.value, state.sun, sunStrength(hour, state));
 }
 
 /**
  * Sun, sky, haze, reflections and evening lamps from a single value: the hour.
  * Reflections come from the same sky the visitor sees, prepared in advance.
  */
-export function Daylight({ hour, range, focus = [0, 18, 0], radius = 62, still = false }: Props) {
+export function Daylight({ hour, range, focus = [0, 18, 0], radius = 62, surroundings, still = false }: Props) {
   const { gl, scene } = useThree();
   const shadowMap = useExperience((s) => QUALITY[s.quality].shadowMap);
   const setLightReady = useExperience((s) => s.setLightReady);
@@ -60,7 +67,8 @@ export function Daylight({ hour, range, focus = [0, 18, 0], radius = 62, still =
     gl.shadowMap.autoUpdate = false;
     // Sized once: changing quality later should not mean preparing the day again.
     const size = useExperience.getState().quality === 'high' ? 128 : 64;
-    const day = new EnvironmentLibrary(gl, [start, end], size, (h) => lightSky(h, state, direction));
+    const around = surroundings ? scene.getObjectByName(surroundings) : undefined;
+    const day = new EnvironmentLibrary(gl, [start, end], size, (h) => lightSky(h, state, direction), around);
     library.current = day;
     return () => {
       scene.fog = null;
@@ -70,7 +78,7 @@ export function Daylight({ hour, range, focus = [0, 18, 0], radius = 62, still =
       day.dispose();
       setLightReady(false);
     };
-  }, [gl, scene, start, end, state, direction, setLightReady]);
+  }, [gl, scene, start, end, state, direction, surroundings, setLightReady]);
 
   // A new shadow map size needs a new texture.
   useEffect(() => {
@@ -97,11 +105,8 @@ export function Daylight({ hour, range, focus = [0, 18, 0], radius = 62, still =
     if (!still) u.uTime.value += Math.min(delta, 0.1);
     u.uLamps.value = state.lamps;
 
-    // Fade the sun as it meets the hills rather than switching it off.
-    const above = Math.min(1, Math.max(0, (sunElevation(now) + 0.01) / 0.07));
     sun.color.copy(state.sun);
-    sun.intensity = state.sunPower * above;
-    tint(u.uSunColor.value, state.sun, sun.intensity);
+    sun.intensity = sunStrength(now, state);
 
     const fog = scene.fog as FogExp2 | null;
     if (fog) {

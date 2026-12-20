@@ -1,5 +1,6 @@
-import { Mesh, PMREMGenerator, Scene, SphereGeometry, type Texture, type WebGLRenderer, type WebGLRenderTarget } from 'three';
+import { Mesh, PMREMGenerator, Scene, SphereGeometry, type ShaderMaterial, type Object3D, type Texture, type WebGLCubeRenderTarget, type WebGLRenderer, type WebGLRenderTarget } from 'three';
 import { createSkyMaterial } from './Sky';
+import { captureSurroundings } from './surroundings';
 
 /**
  * Hours between prepared environments. The sky turns quickly around sunrise and
@@ -25,18 +26,24 @@ export class EnvironmentLibrary {
   private readonly generator: PMREMGenerator;
   private readonly world = new Scene();
   private readonly geometry = new SphereGeometry(50, 32, 16);
-  private readonly material = createSkyMaterial(true);
+  private readonly material: ShaderMaterial;
+  private readonly land: WebGLCubeRenderTarget | null;
   private readonly size: number;
   private readonly light: (hour: number) => void;
   private filled = 0;
 
-  /** `light` must set the sky's colours for an hour; it is called before each capture. */
-  constructor(gl: WebGLRenderer, range: readonly [number, number], size: number, light: (hour: number) => void) {
+  /**
+   * `light` must set the sky's colours for an hour; it is called before each
+   * capture. `surroundings` is whatever stands around the building.
+   */
+  constructor(gl: WebGLRenderer, range: readonly [number, number], size: number, light: (hour: number) => void, surroundings?: Object3D) {
     this.hours = sampleHours(...range);
     this.targets = new Array(this.hours.length);
     this.generator = new PMREMGenerator(gl);
     this.size = size;
     this.light = light;
+    this.land = surroundings ? captureSurroundings(gl, surroundings) : null;
+    this.material = createSkyMaterial(true, this.land?.texture);
     this.world.add(new Mesh(this.geometry, this.material));
   }
 
@@ -67,6 +74,7 @@ export class EnvironmentLibrary {
     this.generator.dispose();
     this.geometry.dispose();
     this.material.dispose();
+    this.land?.dispose();
   }
 
   private prepare(index: number): WebGLRenderTarget {

@@ -56,7 +56,9 @@ interface Loaded {
 const loaded = new Map<Part, Loaded>();
 let errors = 0;
 for (const part of parts) {
-  const document = await readSource(`${folder}/${part}.glb`);
+  const document = await readSource(`${folder}/${part}.glb`).catch((error: Error) =>
+    fail(`${part}.glb can't be read as a GLB. Export it again from Blender as glTF Binary. (${error.message})`),
+  );
   const model = collect(document, { instancing: part === 'site' });
   const masks = new Map<string, Uint8Array>();
   if (existsSync(`${folder}/masks`)) {
@@ -126,8 +128,9 @@ if (tower) {
   await write('towerExplorer', 'tower.explorer', pieces, { ...base, grouping: 'home' });
 
   let low: Piece[] = [];
-  for (const error of [0.01, 0.025, 0.05, 0.1]) {
-    low = fit(await simplify(tower.model.pieces, error), BUDGET.towerLow, [2.4, 3.4, 5]);
+  // Leave the shapes alone if they already fit; simplifying bends slim parts first.
+  for (const error of [0, 0.005, 0.01, 0.025, 0.05, 0.1]) {
+    low = fit(error ? await simplify(tower.model.pieces, error) : tower.model.pieces, BUDGET.towerLow, [2.4, 3.4, 5]);
     if (triangles(low) <= BUDGET.towerLow) break;
   }
   bakeLight(low, lamps, { withGround: true });
