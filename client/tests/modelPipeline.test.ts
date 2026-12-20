@@ -124,6 +124,18 @@ test('unknown materials and transmission are warnings, not stops', () => {
   assert.deepEqual(codes(glass), ['warning:unsupported']);
 });
 
+test('an over-budget site names the planting that causes it', () => {
+  const doc = delivery();
+  const grid = Array.from({ length: 20_000 * 3 }, (_, i) => i % 4);
+  const mesh = doc.getRoot().listMeshes()[0];
+  mesh.listPrimitives()[0].setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint16Array(grid)).setBuffer(doc.getRoot().listBuffers()[0]));
+  const site = doc.createScene('Site');
+  doc.getRoot().setDefaultScene(site);
+  for (let i = 0; i < 60; i++) site.addChild(doc.createNode(`Oak.${String(i).padStart(3, '0')}`).setMesh(mesh));
+  const issues = checkModel(doc, collect(doc, { instancing: true }), 'site');
+  assert.match(issues.map((i) => i.message).join(), /1200k triangles.*Oak × 60/);
+});
+
 // Light
 
 const panel = (over: Partial<Piece> = {}): Piece => ({

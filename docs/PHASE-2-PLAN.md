@@ -1,7 +1,30 @@
 # Phase 2 plan: production model integration
 
-**Status: awaiting approval. Nothing here has been built.** The modelling brief
-for the artist is in [MODEL-SPEC.md](MODEL-SPEC.md).
+**Status: approved, and steps 2.1–2.8 are built.** Still waiting for a real model.
+The modelling brief for the artist is in [MODEL-SPEC.md](MODEL-SPEC.md).
+
+## Results
+
+The placeholder was stripped to what Blender would export (other material names,
+no light data, lamps as Empties) and imported. Measured on the same M2 Mac at
+1440 × 860, high quality:
+
+| | Phase 1 | Now | Imported copy |
+|---|---|---|---|
+| Frame rate | 60 fps | 60 fps | 60 fps |
+| Model textures in graphics memory | 122 MB | 70 MB | – |
+| Picture compared with Phase 1 (average difference) | – | 0.5–1.1%, all from the new reflections | 0.5% by day before reflections changed |
+
+What differs from the plan below:
+
+- **Repeated tower parts are not instanced.** Each copy needs its own light, so
+  they are merged. Repeated planting on the site is instanced.
+- **The reduced tower is used on phones only.** The water still mirrors the full
+  one, which already holds 60 fps.
+- **The site limit is 900k drawn triangles, not 600k.** Today's 874k runs at 60.
+- **Not tested:** a file exported by Blender itself, and real phones.
+
+The rest of this document is the plan as approved.
 
 ## Summary
 
@@ -211,6 +234,6 @@ first, with full detail replacing it.
 2. **Where will the model come from:** route A, B or C?
 3. **Is there an approved design** or any drawings? If not, should the current
    Oriel concept be the brief?
-4. **Phase numbers.** The original plan had the interactive building explorer as
+4. **Phase numbers** (still open)**.** The original plan had the interactive building explorer as
    Phase 2. I suggest it becomes Phase 3 and the later phases each move by one.
 5. **May I create a local git repository?** It stays on this computer.

@@ -13,7 +13,7 @@ export interface Issue {
 }
 
 /** Limits from docs/MODEL-SPEC.md, section 6. */
-export const BUDGET = { tower: 450_000, towerLow: 120_000, site: 600_000, meshes: 300 } as const;
+export const BUDGET = { tower: 450_000, towerLow: 120_000, site: 900_000, meshes: 300 } as const;
 
 /** Extensions that cost a lot, or that the site's own shaders replace. */
 const UNSUPPORTED: Record<string, string> = {
@@ -75,7 +75,10 @@ export function checkModel(document: Document, model: SourceModel, part: Part, m
   if (textured.length) error('no-uv', `No UV map, but the material has textures: ${list(textured)}`);
   const total = triangles(pieces) + model.repeated.reduce((sum, r) => sum + triangles(r.pieces) * r.matrices.length, 0);
   if (total > BUDGET[part]) {
-    const heaviest = [...pieces].sort((a, b) => b.index.length - a.index.length).slice(0, 3).map((p) => `${p.name} (${Math.round(p.index.length / 3000)}k)`);
+    const heaviest = [
+      ...pieces.map((p) => ({ name: p.name, count: triangles([p]) })),
+      ...model.repeated.map((r) => ({ name: `${r.name} × ${r.matrices.length}`, count: triangles(r.pieces) * r.matrices.length })),
+    ].sort((a, b) => b.count - a.count).slice(0, 3).map(({ name, count }) => `${name} (${Math.round(count / 1000)}k)`);
     error('triangles', `${Math.round(total / 1000)}k triangles; the limit is ${BUDGET[part] / 1000}k. Heaviest: ${heaviest.join(', ')}`);
   }
 

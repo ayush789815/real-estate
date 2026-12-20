@@ -3,8 +3,8 @@
 For the 3D artist or studio producing the final building. It covers what to
 model, how to name and organise it, and what will be checked on delivery.
 
-**Status: draft for approval.** Checks marked *(planned)* are automated by the
-Phase 2 pipeline, which is not built yet.
+The checks in section 11 are run by `npm run model`, which reports problems by
+object name.
 
 ## 1. What exists, and what it is not
 
@@ -139,7 +139,7 @@ Measured on an M2 Mac at 1440 × 860, high quality, scrolling the real hero:
 | Tower, full detail | **450,000** triangles |
 | Tower, reduced (phones, water reflection) | **120,000** triangles |
 | Site, unique geometry | 150,000 triangles |
-| Site, drawn after instancing | 600,000 triangles |
+| Site, drawn after instancing | 900,000 triangles (today: 874,000 at 60 fps) |
 | Show apartment | 400,000 triangles |
 | Meshes in the tower, after instancing | 300 |
 
@@ -204,16 +204,21 @@ because a browser cannot calculate them at 60 fps:
 | Mask channel | Contents | How to bake in Cycles |
 |---|---|---|
 | Red | How much sky each point can see | Ambient occlusion, 45 m distance, glass hidden |
-| Green | Light from the lamps only | Diffuse, direct and indirect, all lamps on, sky black |
+| Green | Light from the lamps only | Diffuse, direct and indirect, all lamps on, sky black. Set the exposure so walls beside a lamp are just below white |
+| Blue | Unused | Leave black |
 
 - Second UV map, named `Light`: no overlaps, no tiling, at least 4 px padding.
 - About 10 cm per pixel on façades, finer on the corner nearest the camera.
 - At most two 2048 px masks for the tower. Name them `tower_a.png` and
   `tower_b.png`, and set the custom property `mask` to `a` or `b` on each object.
-- Place an Empty named `Unit_FFNN_Lamp_*` at each light. Warm white, about 2700 K.
-- Do not decide when lamps switch on. The pipeline gives each home its own time.
+- Place an Empty at each light, named with its room: `Unit_0301_Lamp_Living_1`.
+  Lamps in one room switch on together; the pipeline picks the hour. In shared
+  areas use `Lobby_00_Lamp_1`. The website colours the light, about 2700 K.
+- Optional custom properties on a lamp: `power` (2 is a normal pendant) and
+  `switchOn` (0 at sunset to 1 at full dark; 2 keeps it off).
 
-Early drafts need no masks: the pipeline calculates a simpler version *(planned)*.
+Early drafts need no masks: the pipeline calculates a simpler version from the
+geometry and the lamp positions.
 
 ## 9. Blender workflow
 
@@ -247,7 +252,8 @@ Use the current Blender LTS release and say which one in `NOTES.md`.
 
 ## 10. Review cameras
 
-These are the website's landscape hero views, converted to Blender axes. Use a
+Import `hero-cameras.glb` to get these in Blender. They are the website's
+landscape hero views, converted to Blender axes. Use a
 1440 × 860 frame and set the lens by **vertical** field of view.
 
 | View | Position (m) | Looks at (m) | Vertical FOV | Time |
@@ -262,15 +268,15 @@ the rear, both ends and the roof.
 
 ## 11. Delivery checks
 
-A model is accepted when all of these hold. The first group is automated
-*(planned)* and reports problems by object name.
+A model is accepted when all of these hold. The first group is automated.
 
 **File**
 - Scale, axes and overall size match the approved drawings.
 - Every floor and home is present, named and correctly nested.
 - Every material uses a known prefix and no unsupported feature.
-- Triangle, mesh and texture counts are inside the limits.
-- Both UV maps are present; `Light` has no overlaps.
+- Triangle counts are inside the limits. Textures are resized automatically.
+- Textured objects have a UV map. Objects with a mask have a `Light` map that
+  stays inside the image without overlaps.
 
 **On screen**
 - The four views match the reference renders in proportion and material.
