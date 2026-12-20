@@ -97,13 +97,19 @@ shots from it, and the daylight rig samples the sky, sun, fog and lamps from it.
 Nothing in React re-renders while scrolling. Portrait screens have their own
 shots.
 
-**Explorer (phase 3).** Loads `tower.explorer.glb`. OrbitControls with limits.
-Raycasting walks up from the hit mesh to the node with `extras.unit`. Selecting
-a floor lifts the storeys above it and fades the rest; selecting a home lights
-it and opens its details. Availability comes from data, never from the model.
+**Explorer (phase 3).** `/homes`, `/homes/floor-6` and `/homes/0603` share one
+canvas and load `tower.explorer.glb`. The address is the only record of what is
+open, so links and the Back button work.
 
-**Floor selection (phase 3).** The same model cut at the chosen storey and seen
-from above, so a plan is the real geometry rather than a drawing.
+- *Opening a floor* lifts the storeys above it out of the picture. A storey's
+  ceiling belongs to the storey above, so the plan you see is the real geometry.
+- *Highlights.* Every vertex knows its floor or home, and a small uniform array
+  lights or greys each one (`materials/parts.ts`). Materials stay shared.
+- *Picking* uses one box per floor or home, measured from the model, rather than
+  testing its triangles.
+- *The drawing* beside the view is built from `data/building.ts`, so a building
+  with other dimensions needs that file and `data/explorerViews.ts` updated.
+- Availability and room counts are **sample data** in `data/homes.ts`.
 
 **Interior (phase 4).** One GLB per room, loaded nearest first, sharing the
 explorer's canvas so the way in is continuous. Eye-height camera with
@@ -130,8 +136,8 @@ mirror image take alternate frames.
 2. **Production model pipeline** (built; waiting for a real model): import, checks,
    light, model sets. See [PHASE-2-PLAN.md](PHASE-2-PLAN.md) and
    [MODEL-SPEC.md](MODEL-SPEC.md).
-3. **Building explorer and floor selection**: orbit, raycasting, floors, homes,
-   availability, exploded view, home details.
+3. **Building explorer and floor selection** (done): orbit and zoom, floors that
+   lift off, separated view, availability, home details, time of day.
 4. **Interior experience** (planned): walk through a furnished show home. See
    [INTERIOR-PLAN.md](INTERIOR-PLAN.md) and [INTERIOR-SPEC.md](INTERIOR-SPEC.md).
 5. **Editorial sections**: featured homes, project showcase, neighbourhood,

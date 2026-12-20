@@ -14,6 +14,16 @@ npm run assets    # regenerate the placeholder (about a minute)
 npm run model     # import a real model from assets/source
 ```
 
+| Address | Shows |
+|---|---|
+| `/` | The hero |
+| `/homes` | The building explorer |
+| `/homes/floor-6` | Floor 6, opened |
+| `/homes/0603` | Home 0603 |
+
+The web host must serve `index.html` for addresses that aren't files. Availability
+and room counts are sample data in `client/src/data/homes.ts`.
+
 Add `?quality=high`, `medium` or `low` to the address to pin a quality tier.
 Without it, the site measures its own frame rate and adjusts.
 

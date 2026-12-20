@@ -4,6 +4,8 @@ import {
   floorExtent,
   floorY,
   homesOnFloor,
+  orielSlot,
+  orielSpan,
   type HomeSlot,
 } from '../../src/data/building.ts';
 import { linear, type Mesher, type Tag, type Vec3 } from '../lib/mesher.ts';
@@ -18,12 +20,6 @@ const SLOT = { from: -3.4, to: -1.4 };
 const CONCRETE: Vec3 = linear('#cfcac0');
 const BRONZE: Vec3 = [1, 1, 1];
 const GREEN: Vec3 = linear('#6f8350');
-
-const orielSlot = (home: HomeSlot) => (home.floor * 2 + home.index * 2) % 3;
-export const orielSpan = (home: HomeSlot): [number, number] => {
-  const start = home.x0 + 0.55 + orielSlot(home) * 3.3 + (home.floor >= B.crownFrom ? 0.55 : 0);
-  return [start, start + B.orielWidth];
-};
 
 /** Complement of `holes` within [a, b]. */
 function gaps(a: number, b: number, holes: [number, number][]): [number, number][] {

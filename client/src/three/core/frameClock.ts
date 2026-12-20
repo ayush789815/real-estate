@@ -4,4 +4,7 @@
  */
 export const frameClock = { count: 0 };
 
+/** Set `wanted` whenever something that casts a shadow has moved; the sun redraws its map once. */
+export const shadowRequest = { wanted: false };
+
 export const isShadowFrame = () => frameClock.count % 2 === 1;

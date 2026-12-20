@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Color, FogExp2, Vector3, type DirectionalLight } from 'three';
 import { sunElevation } from '@/data/sunPath';
 import { useExperience } from '@/store/experience';
-import { frameClock, isShadowFrame } from '@/three/core/frameClock';
+import { frameClock, isShadowFrame, shadowRequest } from '@/three/core/frameClock';
 import { QUALITY } from '@/three/core/quality';
 import { EnvironmentLibrary } from './EnvironmentLibrary';
 import { createDaylightState, sampleDaylight, type DaylightState } from './palette';
@@ -118,10 +118,11 @@ export function Daylight({ hour, range, focus = [0, 18, 0], radius = 62, surroun
     // Shadows and the water's mirror take alternate frames, so no single frame
     // pays for both. The sun and its shadow map move together: a light that has
     // moved on from its map would slide every shadow.
-    const moved = !(Math.abs(now - shadowAt.current) < 0.004);
+    const moved = shadowRequest.wanted || !(Math.abs(now - shadowAt.current) < 0.004);
     const first = Number.isNaN(shadowAt.current);
     if (moved && (first || isShadowFrame())) {
       shadowAt.current = now;
+      shadowRequest.wanted = false;
       sun.target.position.set(...focus);
       sun.target.updateMatrixWorld();
       sun.position.copy(sun.target.position).addScaledVector(direction, 160);

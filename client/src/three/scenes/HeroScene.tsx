@@ -1,6 +1,6 @@
 import { useThree } from '@react-three/fiber';
 import { LANDSCAPE, PORTRAIT } from '@/data/heroShots';
-import { HERO_MODELS } from '@/data/models';
+import { MODELS } from '@/data/models';
 import { SceneCanvas } from '@/three/core/SceneCanvas';
 import { useReducedMotion } from '@/hooks/useMediaQuery';
 import { DAY, hourAt, useHeroTimeline } from '@/store/heroTimeline';
@@ -21,8 +21,8 @@ export default function HeroScene({ active, fallback }: { active: boolean; fallb
     <SceneCanvas active={active} fallback={fallback}>
       <HeroCamera still={still} />
       <Daylight hour={hour} range={HOURS} surroundings="Site" still={still} />
-      <PipelineModel model={HERO_MODELS.tower} building />
-      <PipelineModel model={HERO_MODELS.site} />
+      <PipelineModel model={MODELS.tower} building />
+      <PipelineModel model={MODELS.site} />
       <Water />
       <Grade />
     </SceneCanvas>

@@ -1,17 +1,23 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useId, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, NavLink } from 'react-router';
 import { DEVELOPMENT } from '@/data/hero';
 import type { ModelStatus } from '@/data/modelSets';
+import { BUILDING_PATH } from '@/data/places';
 import { useExperience } from '@/store/experience';
 
 export function Header() {
   const status = useExperience((s) => s.modelStatus);
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between px-5 pt-5 text-white md:px-12 md:pt-9">
-      <Link to="/" className="pointer-events-auto text-[1.625rem] leading-none tracking-[-0.02em]">
-        {DEVELOPMENT.name}
-      </Link>
+      <nav aria-label="Main" className="pointer-events-auto flex items-baseline gap-7 md:gap-10">
+        <Link to="/" className="text-[1.625rem] leading-none tracking-[-0.02em]">
+          {DEVELOPMENT.name}
+        </Link>
+        <NavLink to={BUILDING_PATH} className="text-body leading-none underline-offset-[6px] hover:underline aria-[current=page]:underline">
+          Homes
+        </NavLink>
+      </nav>
       {status !== 'approved' && <ModelNotice status={status} />}
     </header>
   );

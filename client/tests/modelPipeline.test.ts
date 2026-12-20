@@ -24,7 +24,7 @@ test('roles come from prefixes, whatever Blender adds to the end', () => {
 // Choosing a model set
 
 const file = (url: string) => ({ url, bytes: 1, triangles: 1 });
-const placeholder: ModelSet = { id: 'placeholder', status: 'placeholder', revision: null, files: { towerHero: file('p/tower'), site: file('p/site') } };
+const placeholder: ModelSet = { id: 'placeholder', status: 'placeholder', revision: null, files: { towerHero: file('p/tower'), towerExplorer: file('p/explorer'), site: file('p/site') } };
 const production: ModelSet = { id: 'production', status: 'approved', revision: 'C', files: { towerHero: file('r/tower'), towerLow: file('r/low') } };
 const draft: ModelSet = { id: 'draft', status: 'draft', revision: null, files: { towerHero: file('d/tower') } };
 
@@ -35,6 +35,7 @@ test('visitors get the production model once there is one, with the placeholder 
   assert.equal(chosen.tower.url, 'r/tower');
   assert.equal(chosen.tower.backup?.url, 'p/tower');
   assert.equal(chosen.site.url, 'p/site', 'missing files come from the placeholder');
+  assert.equal(chosen.explorer.url, 'p/explorer');
 });
 
 test('a draft is only shown when asked for', () => {

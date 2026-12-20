@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { DAY, hourAt, useHeroTimeline } from '@/store/heroTimeline';
+import type { StoreApi } from 'zustand';
+import { DAY, hourAt } from '@/store/heroTimeline';
 import { SUNRISE, SUNSET, sunElevation } from '@/data/sunPath';
 
 const WIDTH = 320;
@@ -27,11 +28,17 @@ function describeHour(hour: number): string {
   return `${formatHour(hour)}, ${light}`;
 }
 
+interface Props {
+  /** Holds how far through the day the scene is, 0 to 1. */
+  store: Pick<StoreApi<{ progress: number }>, 'getState' | 'subscribe'>;
+  onSeek: (progress: number) => void;
+}
+
 /**
  * The sun's real path for the day, drawn from the same maths that lights the
- * scene. Drag it to choose an hour; it scrolls the page to match.
+ * scene. Drag it to choose an hour.
  */
-export function DayTrack({ onSeek }: { onSeek: (progress: number) => void }) {
+export function DayTrack({ store, onSeek }: Props) {
   const sun = useRef<SVGGElement>(null);
   const time = useRef<HTMLParagraphElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -47,9 +54,9 @@ export function DayTrack({ onSeek }: { onSeek: (progress: number) => void }) {
         input.current.setAttribute('aria-valuetext', describeHour(hour));
       }
     };
-    draw(useHeroTimeline.getState().progress);
-    return useHeroTimeline.subscribe((s) => draw(s.progress));
-  }, []);
+    draw(store.getState().progress);
+    return store.subscribe((s) => draw(s.progress));
+  }, [store]);
 
   return (
     <div className="pointer-events-auto">

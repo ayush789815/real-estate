@@ -14,11 +14,18 @@
   }
 }
 
+/* Room for a panel beside the 3D view: laptops and up, and phones held sideways. */
+@custom-variant beside {
+  @media (min-width: 64rem), (min-width: 40rem) and (max-height: 32rem) {
+    @slot;
+  }
+}
+
 @theme {
   --color-overcast: #d5dcde;
   --color-water: #17303a;
-  --color-shuttering: #5f6d70;
-  --color-bronze: #7b5a3a;
+  --color-shuttering: #4f5d61;
+  --color-bronze: #755536;
   --color-lamp: #f3c583;
 
   --font-sans: 'Ysabeau Variable', 'Optima', 'Candara', sans-serif;

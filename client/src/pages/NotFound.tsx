@@ -1,14 +1,8 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 export function NotFound() {
-  useEffect(() => {
-    const title = document.title;
-    document.title = 'Page not found, Oriel';
-    return () => {
-      document.title = title;
-    };
-  }, []);
+  usePageTitle('Page not found, Oriel');
 
   return (
     <main className="flex min-h-svh flex-col justify-end px-5 pb-12 md:px-12">

@@ -25,8 +25,11 @@ export interface ModelChoice extends ModelFile {
   backup: ModelFile | null;
 }
 
-export interface HeroModels {
+export interface ModelChoices {
+  /** The building as one piece, for the hero. */
   tower: ModelChoice;
+  /** The building with a separate object per floor and home. */
+  explorer: ModelChoice;
   site: ModelChoice;
 }
 
@@ -41,18 +44,19 @@ interface Options {
  * Picks each file on its own: a production tower works with the placeholder
  * site until a production site arrives.
  */
-export function chooseModels(sets: readonly ModelSet[], { requested, compact }: Options = {}): HeroModels {
+export function chooseModels(sets: readonly ModelSet[], { requested, compact }: Options = {}): ModelChoices {
   const placeholder = sets.find((s) => s.id === 'placeholder');
-  if (!placeholder?.files.towerHero || !placeholder.files.site) throw new Error('The placeholder model set is missing');
+  if (!placeholder?.files.towerHero || !placeholder.files.towerExplorer || !placeholder.files.site) throw new Error('The placeholder model set is missing');
   const chosen = sets.find((s) => s.id === requested) ?? sets.find((s) => s.id === 'production') ?? placeholder;
 
   const pick = (file: ModelFile | undefined, backup: ModelFile): ModelChoice => {
     const use = file ?? backup;
     return { ...use, backup: use.url === backup.url ? null : backup };
   };
-  const { towerLow, towerHero, site } = chosen.files;
+  const { towerLow, towerHero, towerExplorer, site } = chosen.files;
   return {
     tower: pick((compact && towerLow) || towerHero, placeholder.files.towerHero),
+    explorer: pick(towerExplorer, placeholder.files.towerExplorer),
     site: pick(site, placeholder.files.site),
   };
 }

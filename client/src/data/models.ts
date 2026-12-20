@@ -5,7 +5,7 @@ const sets = Object.values(import.meta.glob<ModelSet>('./model-sets/*.json', { e
 const compact = window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) < 600;
 
 /** Chosen once per visit. ?model=placeholder, draft or production shows that set. */
-export const HERO_MODELS = chooseModels(sets, {
+export const MODELS = chooseModels(sets, {
   requested: new URLSearchParams(window.location.search).get('model'),
   compact,
 });

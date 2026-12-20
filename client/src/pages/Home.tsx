@@ -1,9 +1,9 @@
 import { Hero } from '@/sections/hero/Hero';
-import { HERO_MODELS } from '@/data/models';
+import { MODELS } from '@/data/models';
 import { Header } from '@/ui/Header';
 import { LoadingScreen } from '@/ui/LoadingScreen';
 
-const HERO_ASSETS = [HERO_MODELS.tower.url, HERO_MODELS.site.url];
+const HERO_ASSETS = [MODELS.tower.url, MODELS.site.url];
 
 export function Home() {
   return (

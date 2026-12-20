@@ -13,7 +13,7 @@ import { UNREFLECTED_LAYER } from '@/three/core/layers';
 import { shareTexture } from '@/three/core/sharedTextures';
 import { daylightUniforms as u } from '@/three/daylight/uniforms';
 
-type Shader = WebGLProgramParametersWithUniforms;
+export type Shader = WebGLProgramParametersWithUniforms;
 
 /**
  * The asset pipeline stores three values per vertex in `_bake`:
@@ -126,8 +126,18 @@ function ensureBake(geometry: BufferGeometry): void {
   geometry.setAttribute('_bake', new BufferAttribute(bake, 3));
 }
 
+/** Adds to the shader of every material in a model. */
+export interface Extension {
+  /** Identifies the compiled programs, so models with and without it don't share them. */
+  key: string;
+  /** Runs once on the model before its materials are prepared. */
+  setup?: (root: Object3D) => void;
+  apply: (shader: Shader, role: MaterialRole) => void;
+}
+
 /** Binds a GLB to the daylight rig and sets shadow flags by what each material is. */
-export function prepareModel(root: Object3D): void {
+export function prepareModel(root: Object3D, extension?: Extension): void {
+  extension?.setup?.(root);
   const unknown = new Set<string>();
   root.traverse((object) => {
     if (!(object instanceof Mesh) || !(object.material instanceof MeshStandardMaterial)) return;
@@ -151,11 +161,15 @@ export function prepareModel(root: Object3D): void {
       material.depthWrite = false;
       material.premultipliedAlpha = true;
       material.vertexColors = false;
-      material.onBeforeCompile = addGlass;
+      material.onBeforeCompile = (shader) => {
+        addGlass(shader);
+        extension?.apply(shader, role);
+      };
     } else {
       material.onBeforeCompile = (shader) => {
         addBakedLight(shader);
         if (leafy) addFoliage(shader);
+        extension?.apply(shader, role);
       };
     }
     for (const map of new Set(Object.values(material))) {
@@ -163,7 +177,8 @@ export function prepareModel(root: Object3D): void {
       map.anisotropy = 8;
       shareTexture(map);
     }
-    material.customProgramCacheKey = () => (role === 'glass' ? 'oriel-glass' : leafy ? 'oriel-foliage' : 'oriel-baked');
+    const key = (role === 'glass' ? 'oriel-glass' : leafy ? 'oriel-foliage' : 'oriel-baked') + (extension?.key ?? '');
+    material.customProgramCacheKey = () => key;
     material.needsUpdate = true;
   });
   if (unknown.size) console.warn(`Materials without a known prefix, shown as plain solids: ${[...unknown].join(', ')}`);

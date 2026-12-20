@@ -59,3 +59,12 @@ export function homesOnFloor(floor: number): HomeSlot[] {
 export const ALL_HOMES: HomeSlot[] = Array.from({ length: BUILDING.homesFloors }, (_, i) =>
   homesOnFloor(i + 1),
 ).flat();
+
+/** Which of three positions a home's bay takes. It shifts from floor to floor. */
+export const orielSlot = (home: HomeSlot): number => (home.floor * 2 + home.index * 2) % 3;
+
+/** Extent of a home's bay along X. */
+export function orielSpan(home: HomeSlot): [number, number] {
+  const start = home.x0 + 0.55 + orielSlot(home) * 3.3 + (home.floor >= BUILDING.crownFrom ? 0.55 : 0);
+  return [start, start + BUILDING.orielWidth];
+}

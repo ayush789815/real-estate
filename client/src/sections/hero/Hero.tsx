@@ -4,11 +4,11 @@ import { useInView } from '@/hooks/useInView';
 import { useScrollProgress } from '@/hooks/useScrollProgress';
 import { useExperience } from '@/store/experience';
 import { useHeroTimeline } from '@/store/heroTimeline';
+import { DayTrack } from '@/ui/DayTrack';
 import { SceneFallback } from '@/ui/SceneFallback';
 import { ScenePaused } from '@/ui/ScenePaused';
 import { DEVELOPMENT } from '@/data/hero';
 import { HeroCopy } from './HeroCopy';
-import { DayTrack } from './DayTrack';
 
 const HeroScene = lazy(() => import('@/three/scenes/HeroScene'));
 
@@ -53,7 +53,7 @@ export function Hero() {
         {/* One grid for words and clock, so neither can ever land on the other. */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 grid gap-y-7 px-5 pb-6 md:px-12 md:pb-12 side:grid-cols-[minmax(0,1fr)_15rem] side:items-end side:gap-x-8 side:lg:grid-cols-[minmax(0,1fr)_20rem] short:pb-5">
           <HeroCopy />
-          <DayTrack onSeek={scrollTo} />
+          <DayTrack store={useHeroTimeline} onSeek={scrollTo} />
         </div>
         <p className="sr-only">{DEVELOPMENT.sceneDescription}</p>
       </div>
