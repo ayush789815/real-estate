@@ -60,7 +60,8 @@ before deploying from here.
 
 `npm run model:proof` sends the placeholder through the importer as if it came
 from Blender. `npm run model:cameras` rewrites the camera file after a change to
-`client/src/data/heroShots.ts`.
+`client/src/data/heroShots.ts`, and `docs/interior-sun.glb`, the sun for the
+artist's light bakes.
 
 ## Using real interior rooms
 
@@ -74,10 +75,15 @@ npm run rooms                                  # build a private draft
 npm run rooms -- --publish --approved "Rev B"  # make it the real room
 ```
 
+Light maps go in a `light` folder beside them, as the brief describes.
 Only the files delivered are replaced, and no code changes. See them at
 `/homes/0603?rooms=draft`, then **Explore apartment**; missing rooms are filled
 with grey test rooms. `/dev/rooms?rooms=draft`, with `npm run dev` only, shows how
 each file loads. The button appears for everyone once all eleven files are real.
+
+What visitors read about each clickable item is in
+`client/src/data/apartments/details.ts`. Finishes there are **sample text** and are
+shown as such, until the interior design is approved.
 
 To undo a draft, delete `client/public/models/apartments/corner-bay/draft` and
 `client/src/data/apartment-sets/corner-bay.draft.json`. Do this before deploying

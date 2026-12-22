@@ -5,7 +5,7 @@ For the artist producing the show home. It adds to
 prefixes, texture rules, licences and export settings are the same and are not
 repeated here.
 
-**Status: draft 3.** Floor plan P1 is accepted and the import is built: run
+**Status: draft 4.** Floor plan P1 is accepted and the import is built: run
 `npm run rooms -- --check` on any file to see whether it fits this document.
 Start detailed modelling only after the interior design is approved.
 
@@ -20,6 +20,7 @@ every wall, door, window and piece of furniture are in
 | Home to model | 0603, at its real place in the building. Finished floor at 22.2 m |
 | Plan to Blender | Plan X = Blender X. Plan Z = Blender **−Y**. Height = Blender Z |
 | Clear height | 3.06 m. Lowered ceilings no lower than 2.7 m |
+| Ceilings | At least 15 mm below the slab above. In the living room's bay, no higher than 2.96 m above the floor, because the façade's bronze lining hangs lower there. Close the step between the two heights |
 | Balcony | Frameless glass railing, 1.05 m high |
 | View | Harbour and hills, supplied live by the website. **Don't model or paint it** |
 
@@ -140,7 +141,9 @@ façade.
 - Nothing floats or sinks. Curtains have real thickness at the hem.
 - Rooms look cared for and lived in, but not cluttered.
 
-**Extra prefixes.** `MIR_` mirrors, `WAT_` water, `SCR_` screens.
+**Extra prefixes.** `MIR_` mirrors, `WAT_` water, `SCR_` screens. The master
+bathroom's mirror shows a true mirror image on the website, so make it one flat
+plane with nothing modelled behind it.
 
 **Textures.** About 1,000 px per metre on stone, timber and fabric seen up close;
 500 px elsewhere. At most 24 materials in the whole home, shared between rooms.
@@ -160,15 +163,26 @@ Three per file, on the second UV map (`Light`), from Cycles, without noise. Bake
 
 - The website combines them: sky and sun by day, lamps and a little sky in the
   evening.
-- The sun's direction will be supplied as a Blender file. Direct sun and its
-  shadows are live on the website, so leave them out.
-- 2048 px for living, kitchen and master; 1024 px for the others; 16-bit.
-- Tell us the exposure used for each bake.
+- Import [interior-sun.glb](interior-sun.glb) for the sun's direction: 10:30,
+  34° high, 27° east of south. Direct sun and its shadows are live on the
+  website, so leave them out.
+- 2048 px for living, kitchen and master; 1024 px for the others. Square, all
+  three the same size, 16-bit PNG, saved as `Non-Color` data without a view
+  transform.
+- Nothing may be brighter than white in the picture. If a bake needs a different
+  strength to fit, write it in `strength.json` beside the pictures: 4 means four
+  times brighter than true, 0.25 means a quarter.
+
+  ```json
+  { "master": { "sun": 4, "lamps": 0.25 } }
+  ```
 - Curtains and inner doors open, exactly as they stand in the model. Sheer
   curtains must let light through in the bake.
 
-Until light maps are used on the website (milestone F), the import checks them
-and calculates simple light instead.
+Put the pictures in a `light` folder beside the room files. The import checks
+them, packs all three into one small file and reports anything wrong. A room
+delivered without them gets simple light, so shapes can be reviewed first. The
+website keeps one average colour per bake, not coloured light from single objects.
 
 ## 8. Order of work
 

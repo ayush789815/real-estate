@@ -113,7 +113,9 @@ open, so links and the Back button work.
 
 **Interior (phase 4).** Room files loaded nearest first, sharing the explorer's
 canvas. Visitors walk freely by keys, mouse or touch, kept inside by the outlines of the
-rooms and façade; a guided tour follows smooth paths between nine stops. Full design in [INTERIOR-PLAN.md](INTERIOR-PLAN.md).
+rooms and façade; a guided tour follows smooth paths between nine stops. Items
+open by marker, by clicking the thing itself or from a list. Each room file has its own
+light maps, mixed for daylight or evening, and its own reflections. Full design in [INTERIOR-PLAN.md](INTERIOR-PLAN.md).
 
 **Neighbourhood (phase 5).** Low-detail massing with the tower in place, and
 camera moves to named destinations.
@@ -137,8 +139,8 @@ mirror image take alternate frames.
    [MODEL-SPEC.md](MODEL-SPEC.md).
 3. **Building explorer and floor selection** (done): orbit and zoom, floors that
    lift off, separated view, availability, home details, time of day.
-4. **Interior experience** (milestones A to E done: floor plan, room files, the way
-   in and out, walking, guided tour). See
+4. **Interior experience** (milestones A to F done: floor plan, room files, the way
+   in and out, walking, guided tour, clickable items, light). See
    [SHOW-HOME-PLAN.md](SHOW-HOME-PLAN.md), [INTERIOR-PLAN.md](INTERIOR-PLAN.md) and
    [INTERIOR-SPEC.md](INTERIOR-SPEC.md).
 5. **Editorial sections**: featured homes, project showcase, neighbourhood,

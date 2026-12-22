@@ -1,6 +1,6 @@
 # Interior experience: implementation plan
 
-**Status: milestones A to D approved, milestone E done and waiting for approval.** This is Phase 4. It continues the building explorer (Phase 3).
+**Status: milestones A to E approved, milestone F done and waiting for approval.** This is Phase 4. It continues the building explorer (Phase 3).
 
 | Document | For |
 |---|---|
@@ -74,10 +74,11 @@ client/src/
 │   ├── solids.ts                 walls, glass and furniture nobody walks through (D)
 │   ├── inside.ts                 which homes have a plan, room addresses (C)
 │   ├── tour.ts                   stops, viewpoints, wording (E)
-│   └── details.ts                wording for every clickable item
+│   └── details.ts                wording for every clickable item (F)
 ├── store/interior.ts             what the view shows, covered or not, time of day (C)
 ├── store/visitor.ts              where the visitor stands, and the touch stick (D)
 ├── store/tour.ts                 playing, on the way, waiting or finished (E)
+├── store/details.ts              which item is open or pointed at (F)
 ├── sections/interior/
 │   ├── useJourney.ts             in, out and from room to room (C)
 │   ├── Cover.tsx                 hides the change; progress and failures (C)
@@ -85,21 +86,25 @@ client/src/
 │   ├── FloorPlan.tsx             the small plan (C), with the visitor on it (D)
 │   ├── MoveStick.tsx, HeldHint.tsx  touch stick; dot and help for mouse look (D)
 │   ├── TourControls.tsx          the tour's words and buttons (E)
-│   ├── controls.tsx              what the two sets of controls share (E)
-│   └── …                         item panel (F)
+│   ├── ItemPanel.tsx             what an open item says; focus in and back (F)
+│   └── controls.tsx              what the two sets of controls share (E), item list (F)
 ├── three/cameras/
 │   ├── InteriorCamera.tsx        stands, looks around (C) and walks (D)
 │   ├── TourCamera.tsx            rides from stop to stop, pauses, rejoins (E)
-│   └── lens.ts, useDrag.ts, stand.ts  what the two cameras share (E)
+│   ├── lens.ts, useDrag.ts, stand.ts  what the two cameras share (E)
+│   └── regard.ts                 turns the view to an open item (F)
 └── three/interior/
     ├── HomeRooms.tsx             rooms and camera in their place in the building (C)
     ├── OpenedHome.tsx            hides the building's own version of the home (C)
-    ├── roomMaterials.ts          indoor light until there are light maps (C)
+    ├── roomMaterials.ts          simple indoor light, for rooms without light maps (C)
+    ├── roomLight.ts              light maps and reflections in the materials (F)
+    ├── RoomProbes.tsx            captures each room's reflections (F)
+    ├── RoomMirror.tsx            the master bathroom's true mirror (F)
     ├── rooms/RoomLibrary.ts      which rooms to load, retry and free (B)
     ├── rooms/Rooms.tsx           puts them in the scene (B)
+    ├── rooms/loadRoom.ts         a room file and its light, side by side (F)
     ├── rooms/readRoom.ts         finds items, views and doors by name (B)
     ├── rooms/visibility.ts       which rooms can be seen from where
-    ├── light/InteriorLight.tsx   light maps, exposure, reflections, shadow focus
     ├── walk/keys.ts              keys held down → wanted movement (D)
     ├── walk/collision.ts         wanted movement → allowed movement (D)
     ├── walk/route.ts             a way round walls and furniture to a spot (D)
@@ -107,8 +112,15 @@ client/src/
     ├── walk/groundOf.ts          outline of a whole home: rooms and façade (D)
     ├── walk/pointAt.ts           what someone clicked or tapped (D)
     ├── tour/leg.ts               one smooth way between two stops (E)
-    ├── hotspots/Hotspot.tsx      one reusable marker and target
-    └── hotspots/HotspotLayer.tsx raycasting and selection
+    ├── hotspots/Hotspot.tsx      one reusable marker (F)
+    ├── hotspots/Hotspots.tsx     raycasting and selection (F)
+    ├── hotspots/SpotField.ts     what is near, in sight and under the pointer (F)
+    └── hotspots/readSpots.ts     items from the model, or from the plan (F)
+
+client/pipeline/rooms/
+├── lightMaps.ts                  three baked pictures → one small file (F)
+├── unwrap.ts, bakeTestLight.ts   real light maps for the grey test rooms (F)
+└── …                             checks and import (B)
 ```
 
 Three things depart from the first plan. The rooms join the explorer's own scene
@@ -198,7 +210,10 @@ named nodes, or from the floor plan when the model doesn't supply them.
 - A marker shows only when the item is within 4 m and nothing is in front of it.
 - Selecting moves the view slightly closer and opens the item's panel. Focus goes
   to the panel and returns afterwards.
-- Every item is also in a plain list for keyboards and screen readers.
+- Every item is also in a plain list, under **Details**, for keyboards and screen
+  readers. Choosing one there walks to it first.
+- On the tour, markers show at the stops only. Opening an item pauses the tour, and
+  playing on closes it.
 - Text says only what is known. Until the interior design is approved, materials
   and appliances are marked as sample text.
 
@@ -210,7 +225,16 @@ named nodes, or from the floor plan when the model doesn't supply them.
 | Direct sun and its shadows | Live, with the existing sun fixed at the chosen hour |
 | Reflections on marble, brass, glass | Captured once per room, corrected to its walls |
 | Master bathroom mirror | A true mirror image, only while in that room |
-| Marble floor or worktop mirror images | High quality only, and only if tests hold 60 fps |
+| Marble floor or worktop mirror images | Not built. They need finished marble to judge |
+
+The import packs a room's three light maps into one file of 6 to 26 kB for the
+test rooms: how bright each light is, plus one average colour each. Coloured light
+from single objects, such as a red chair on a white wall, is not kept. The lamps
+stay at half strength by day, or rooms without windows would be black. Without a
+light map, or if it can't be loaded, a room gets the simple light it had before.
+
+The light itself was tuned on grey boxes. **It has to be judged again on the first
+finished room.**
 
 Outside keeps its existing materials. Bloom stays as subtle as it is today, and
 no new post-processing is planned.
@@ -286,6 +310,16 @@ per second, and can be joined from any room. `client/tests/tour.test.ts` repeats
 this. On screen it played from the third stop to the last at 60 frames per second
 on a desktop. Ten visits left graphics memory unchanged. Not yet tried on a real
 phone; that is part of G.
+
+**F, measured.** All 37 items open from the list by keyboard, by mouse and by touch,
+with focus going to the panel; closed from the list, focus goes back to it. Input was
+simulated in a desktop browser. On the grey test rooms the living room, kitchen,
+master bedroom and master bathroom (with its mirror) hold 60 frames per second on a
+desktop, by day or evening. Ten visits left graphics memory unchanged. A light map
+that is missing or damaged leaves its room with simple light. The pipeline is covered
+by `client/tests/roomLight.test.ts`, the items by `client/tests/details.test.ts`.
+Not done: final wording and light, which need a finished room; wardrobe doors that
+open; a real phone and real mouse look.
 
 ## 12. Risks
 
