@@ -14,7 +14,7 @@ function setup(atOnce = 2) {
   const freed: string[] = [];
   let states: RoomStates = {};
   const library = new RoomLibrary<string>({
-    urls: Object.fromEntries(FILES.map((f) => [f, f])),
+    files: FILES,
     atOnce,
     load: (url, signal, bytes) => {
       asked.push(url);

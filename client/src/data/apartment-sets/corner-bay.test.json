@@ -3,81 +3,378 @@
   "plan": "corner-bay",
   "files": {
     "shell": {
-      "url": "/models/apartments/corner-bay/test/shell.glb?v=dcc5e1ef",
-      "bytes": 28552,
+      "url": "/models/apartments/corner-bay/test/shell.glb?v=d59aef88",
+      "bytes": 30952,
       "triangles": 1076,
       "status": "placeholder",
-      "revision": null
+      "revision": null,
+      "light": {
+        "url": "/models/apartments/corner-bay/test/shell_light.webp?v=3495eff7",
+        "bytes": 6308,
+        "size": 256,
+        "scale": [
+          0.99522,
+          0.0074017,
+          0.72099
+        ],
+        "tint": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      }
     },
     "foyer": {
-      "url": "/models/apartments/corner-bay/test/foyer.glb?v=7e4019c3",
-      "bytes": 25672,
+      "url": "/models/apartments/corner-bay/test/foyer.glb?v=49381fef",
+      "bytes": 29032,
       "triangles": 2680,
       "status": "placeholder",
-      "revision": null
+      "revision": null,
+      "light": {
+        "url": "/models/apartments/corner-bay/test/foyer_light.webp?v=4ede7946",
+        "bytes": 25826,
+        "size": 256,
+        "scale": [
+          0.061023,
+          0.00082094,
+          3.3091
+        ],
+        "tint": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      }
     },
     "living": {
-      "url": "/models/apartments/corner-bay/test/living.glb?v=534b5dd9",
-      "bytes": 40408,
-      "triangles": 2688,
+      "url": "/models/apartments/corner-bay/test/living.glb?v=6ff19789",
+      "bytes": 45316,
+      "triangles": 2704,
       "status": "placeholder",
-      "revision": null
+      "revision": null,
+      "light": {
+        "url": "/models/apartments/corner-bay/test/living_light.webp?v=04aeab2a",
+        "bytes": 19956,
+        "size": 256,
+        "scale": [
+          0.98348,
+          0.063282,
+          3.629
+        ],
+        "tint": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      }
     },
     "kitchen": {
-      "url": "/models/apartments/corner-bay/test/kitchen.glb?v=04146fa3",
-      "bytes": 24156,
+      "url": "/models/apartments/corner-bay/test/kitchen.glb?v=b02b964b",
+      "bytes": 27196,
       "triangles": 1858,
       "status": "placeholder",
-      "revision": null
+      "revision": null,
+      "light": {
+        "url": "/models/apartments/corner-bay/test/kitchen_light.webp?v=ce073dcc",
+        "bytes": 16478,
+        "size": 256,
+        "scale": [
+          0.14272,
+          0.0044383,
+          2.9312
+        ],
+        "tint": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      }
     },
     "balcony": {
-      "url": "/models/apartments/corner-bay/test/balcony.glb?v=cdab846f",
-      "bytes": 16356,
+      "url": "/models/apartments/corner-bay/test/balcony.glb?v=d68b1d36",
+      "bytes": 17692,
       "triangles": 508,
       "status": "placeholder",
-      "revision": null
+      "revision": null,
+      "light": {
+        "url": "/models/apartments/corner-bay/test/balcony_light.webp?v=800a8c0b",
+        "bytes": 6206,
+        "size": 128,
+        "scale": [
+          0.99023,
+          0.039945,
+          0.30783
+        ],
+        "tint": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      }
     },
     "master": {
-      "url": "/models/apartments/corner-bay/test/master.glb?v=ef4aeacd",
-      "bytes": 28272,
+      "url": "/models/apartments/corner-bay/test/master.glb?v=9a9fa119",
+      "bytes": 31628,
       "triangles": 2414,
       "status": "placeholder",
-      "revision": null
+      "revision": null,
+      "light": {
+        "url": "/models/apartments/corner-bay/test/master_light.webp?v=a4713941",
+        "bytes": 17060,
+        "size": 256,
+        "scale": [
+          0.70945,
+          0.06648,
+          3.5535
+        ],
+        "tint": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      }
     },
     "master_bath": {
-      "url": "/models/apartments/corner-bay/test/master_bath.glb?v=8872f699",
-      "bytes": 16556,
-      "triangles": 978,
+      "url": "/models/apartments/corner-bay/test/master_bath.glb?v=fd05f847",
+      "bytes": 19712,
+      "triangles": 980,
       "status": "placeholder",
-      "revision": null
+      "revision": null,
+      "light": {
+        "url": "/models/apartments/corner-bay/test/master_bath_light.webp?v=73a5867e",
+        "bytes": 8310,
+        "size": 256,
+        "scale": [
+          0.92842,
+          0.073159,
+          2.2878
+        ],
+        "tint": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      }
     },
     "bedroom2": {
-      "url": "/models/apartments/corner-bay/test/bedroom2.glb?v=73305b37",
-      "bytes": 21184,
+      "url": "/models/apartments/corner-bay/test/bedroom2.glb?v=878d57ef",
+      "bytes": 23644,
       "triangles": 1660,
       "status": "placeholder",
-      "revision": null
+      "revision": null,
+      "light": {
+        "url": "/models/apartments/corner-bay/test/bedroom2_light.webp?v=e0590c19",
+        "bytes": 13272,
+        "size": 256,
+        "scale": [
+          0.93799,
+          0.000080471,
+          3.2579
+        ],
+        "tint": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      }
     },
     "bedroom3": {
-      "url": "/models/apartments/corner-bay/test/bedroom3.glb?v=bd88cf6a",
-      "bytes": 19200,
+      "url": "/models/apartments/corner-bay/test/bedroom3.glb?v=55e5a1e5",
+      "bytes": 21364,
       "triangles": 1440,
       "status": "placeholder",
-      "revision": null
+      "revision": null,
+      "light": {
+        "url": "/models/apartments/corner-bay/test/bedroom3_light.webp?v=29a56ae0",
+        "bytes": 10742,
+        "size": 256,
+        "scale": [
+          0.58213,
+          0.000016544,
+          2.8549
+        ],
+        "tint": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      }
     },
     "common_bath": {
-      "url": "/models/apartments/corner-bay/test/common_bath.glb?v=6964a924",
-      "bytes": 12472,
+      "url": "/models/apartments/corner-bay/test/common_bath.glb?v=cfc09cfb",
+      "bytes": 13868,
       "triangles": 642,
       "status": "placeholder",
-      "revision": null
+      "revision": null,
+      "light": {
+        "url": "/models/apartments/corner-bay/test/common_bath_light.webp?v=989c0d32",
+        "bytes": 6030,
+        "size": 128,
+        "scale": [
+          0.0037937,
+          0.0000051399,
+          1.7676
+        ],
+        "tint": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      }
     },
     "utility": {
-      "url": "/models/apartments/corner-bay/test/utility.glb?v=888eafc9",
-      "bytes": 10532,
+      "url": "/models/apartments/corner-bay/test/utility.glb?v=827f1746",
+      "bytes": 11788,
       "triangles": 572,
       "status": "placeholder",
-      "revision": null
+      "revision": null,
+      "light": {
+        "url": "/models/apartments/corner-bay/test/utility_light.webp?v=4c87079b",
+        "bytes": 5954,
+        "size": 128,
+        "scale": [
+          0.025027,
+          0.000013171,
+          1.6373
+        ],
+        "tint": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      }
     }
   }
 }

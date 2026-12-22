@@ -11,7 +11,8 @@ export type MaterialName =
   | 'Grass'
   | 'Paving'
   | 'Terrain'
-  | 'Lamp';
+  | 'Lamp'
+  | 'Mirror';
 
 export interface Tag {
   material: MaterialName;

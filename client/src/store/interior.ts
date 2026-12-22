@@ -1,11 +1,12 @@
 import { gsap } from 'gsap';
 import { create } from 'zustand';
 import type { Stay } from '@/data/apartments/inside';
+import { SUN_BAKE_HOUR } from '@/data/sunPath';
 
 export type TimeOfDay = 'day' | 'evening';
 
 /** Solar hours the rooms are lit for. Finished rooms have their light prepared for exactly these. */
-export const INSIDE_HOURS: Record<TimeOfDay, number> = { day: 10.5, evening: 18 };
+export const INSIDE_HOURS: Record<TimeOfDay, number> = { day: SUN_BAKE_HOUR, evening: 18 };
 /** From this hour on, someone coming in from the explorer finds the lamps on. */
 const DUSK = 17;
 
@@ -23,11 +24,13 @@ interface InteriorState {
   /** Someone has found out how to look around, and how to walk. */
   looked: boolean;
   walked: boolean;
+  /** … and that things can be opened. */
+  opened: boolean;
   /** Goes up to bring the view back to where the address says, when the address itself doesn't change. */
   recalls: number;
 }
 
-export const useInterior = create<InteriorState>(() => ({ shown: null, covered: false, time: 'day', turn: null, held: false, hold: null, looked: false, walked: false, recalls: 0 }));
+export const useInterior = create<InteriorState>(() => ({ shown: null, covered: false, time: 'day', turn: null, held: false, hold: null, looked: false, walked: false, opened: false, recalls: 0 }));
 
 /** The hour right now. Outside the store, because it changes every frame while the light moves. */
 const clock = { hour: INSIDE_HOURS.day };

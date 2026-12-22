@@ -11,7 +11,7 @@ const TAP = { pixels: 7, ms: 450 };
 interface Use {
   /** Turn the view by this much, in radians. */
   onTurn: (yaw: number, pitch: number) => void;
-  /** Someone pointed at something: x and y run from 0 to 1 across the view. */
+  /** Someone pointed at something: x and y run from 0 to 1 across the view. While the pointer is held, the middle. */
   onTap?: (x: number, y: number) => void;
   onPress?: () => void;
   /** Offer to hold the pointer, so the mouse looks around without dragging. */
@@ -26,6 +26,7 @@ export function useDrag({ onTurn, onTap, onPress, holds = false }: Use): void {
     let finger: { id: number; x: number; y: number; startX: number; startY: number; since: number } | null = null;
     const isHeld = () => document.pointerLockElement === canvas;
     const down = (event: PointerEvent) => {
+      if (isHeld() && event.button === 0) onTap?.(0.5, 0.5);
       if (finger || event.button !== 0 || isHeld()) return;
       finger = { id: event.pointerId, x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY, since: event.timeStamp };
       canvas.setPointerCapture(event.pointerId);

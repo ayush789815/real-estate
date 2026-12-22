@@ -4,16 +4,20 @@ import { MathUtils, type Group, type Object3D, type PerspectiveCamera } from 'th
 import { filesInView } from '@/data/apartments/roomFiles';
 import type { Stay } from '@/data/apartments/inside';
 import { floorY } from '@/data/building';
+import { openDetail, useDetails } from '@/store/details';
 import { useInterior } from '@/store/interior';
 import { useRooms } from '@/store/rooms';
 import { stick, visitor } from '@/store/visitor';
 import { UNREFLECTED_LAYER } from '@/three/core/layers';
+import { pickAt } from '@/three/interior/hotspots/Hotspots';
+import type { SpotField } from '@/three/interior/hotspots/SpotField';
 import { nearestClear, walk, type Ground } from '@/three/interior/walk/collision';
 import { enteredRoom } from '@/three/interior/walk/entered';
 import { listenToKeys } from '@/three/interior/walk/keys';
 import { pointAt } from '@/three/interior/walk/pointAt';
 import { route } from '@/three/interior/walk/route';
 import { EYE, useIndoorLens } from './lens';
+import { REGARD_EASE, regard } from './regard';
 import { standAt, standOn } from './stand';
 import { useDrag } from './useDrag';
 
@@ -23,6 +27,12 @@ const WALK = 1.4;
 const FAST = 2.2;
 /** Radians per second with Q and E. */
 const TURN = 1.5;
+/** Metres to step closer to something that was opened, and how close is close enough. */
+const STEP = 0.5;
+const CLOSE = 1.3;
+/** Something opened from the list can be across the room. This near is near enough to see it. */
+const ACROSS = 2.6;
+
 interface Props {
   stay: Stay;
   still: boolean;
@@ -32,18 +42,23 @@ interface Props {
   ground: () => Ground | null;
   /** What can be pointed at to walk there. */
   solid: () => readonly Object3D[];
+  /** What can be opened. */
+  field: SpotField;
   /** Someone walked into another room. */
   onRoom: (room: string) => void;
 }
 
 /** A visitor: stands at a room's viewpoint, looks around, and walks where there is room to. */
-export function InteriorCamera({ stay, still, viewIn, ground, solid, onRoom }: Props) {
+export function InteriorCamera({ stay, still, viewIn, ground, solid, field, onRoom }: Props) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   useIndoorLens(camera);
   const look = useRef({ yaw: 0, pitch: 0, yawGoal: 0, pitchGoal: 0, ready: false });
   const body = useRef({ vx: 0, vz: 0, route: [] as (readonly [number, number])[], stuck: 0, placed: false });
   const keys = useRef<ReturnType<typeof listenToKeys> | null>(null);
   const marker = useRef<Group>(null);
+  const height = useThree((s) => s.size.height);
+  /** The thing being looked at, until someone looks or walks elsewhere. */
+  const regarded = useRef<string | null>(null);
 
   // Arriving from elsewhere. Someone who walked into this room, or came here with the tour, is already in it.
   useEffect(() => {
@@ -68,27 +83,54 @@ export function InteriorCamera({ stay, still, viewIn, ground, solid, onRoom }: P
 
   const onTurn = useCallback((yaw: number, pitch: number) => {
     const goal = look.current;
+    regarded.current = null;
     goal.yawGoal += yaw;
     goal.pitchGoal = MathUtils.clamp(goal.pitchGoal + pitch, -MAX_PITCH, MAX_PITCH);
     if (!useInterior.getState().looked) useInterior.setState({ looked: true });
   }, []);
   const onTap = useCallback(
     (x: number, y: number) => {
+      const spot = pickAt(field, camera, height, x, y);
+      if (spot) return openDetail(spot.detail.id);
+      regarded.current = null;
       const here = ground();
       const point = pointAt(camera, x, y, solid());
       const way = here && point && route(here, [visitor.x, visitor.z], point);
       if (way) body.current.route = way;
     },
-    [camera, ground, solid],
+    [camera, height, field, ground, solid],
   );
   useDrag({ onTurn, onTap, holds: true });
 
   useEffect(
     () =>
       useInterior.subscribe(({ turn }, before) => {
-        if (turn && turn !== before.turn) look.current.yawGoal += turn.by;
+        if (!turn || turn === before.turn) return;
+        regarded.current = null;
+        look.current.yawGoal += turn.by;
       }),
     [],
+  );
+
+  // Turn to whatever is opened, and step a little closer.
+  useEffect(
+    () =>
+      useDetails.subscribe(({ open }, before) => {
+        if (open === before.open) return;
+        const spot = field.get(open);
+        regarded.current = spot ? open : null;
+        const here = ground();
+        if (!spot || !here || still) return;
+        const { x, z } = visitor;
+        const foot = [MathUtils.clamp(x, spot.box.min.x, spot.box.max.x), MathUtils.clamp(z, spot.box.min.z, spot.box.max.z)] as const;
+        const far = Math.hypot(foot[0] - x, foot[1] - z);
+        if (far > ACROSS + STEP) body.current.route = stopShort(route(here, [x, z], foot) ?? [], [x, z], ACROSS);
+        else if (far > CLOSE) {
+          const step = Math.min(STEP, far - CLOSE) / far;
+          body.current.route = [walk(here, x, z, (foot[0] - x) * step, (foot[1] - z) * step)];
+        }
+      }),
+    [field, ground, still],
   );
 
   useFrame((_, frame) => {
@@ -108,10 +150,16 @@ export function InteriorCamera({ stay, still, viewIn, ground, solid, onRoom }: P
 
     const asked = keys.current?.read() ?? { right: 0, forward: 0, turn: 0, fast: false };
     if (ready && asked.turn) {
+      regarded.current = null;
       l.yawGoal += asked.turn * TURN * delta;
       if (!looked) useInterior.setState({ looked: true });
     }
-    const ease = still ? 1000 : held ? 45 : 14;
+    const spot = field.get(regarded.current);
+    if (spot) {
+      const to = regard(camera, spot, floorY(stay.home.floor), visitor.x, visitor.z, l.yaw);
+      [l.yawGoal, l.pitchGoal] = [to.yaw, to.pitch];
+    }
+    const ease = still ? 1000 : spot ? REGARD_EASE : held ? 45 : 14;
     l.yaw = MathUtils.damp(l.yaw, l.yawGoal, ease, delta);
     l.pitch = MathUtils.damp(l.pitch, l.pitchGoal, ease, delta);
 
@@ -121,6 +169,7 @@ export function InteriorCamera({ stay, still, viewIn, ground, solid, onRoom }: P
     let [goalX, goalZ] = [0, 0];
     if (ready && (right || forward)) {
       b.route = [];
+      regarded.current = null;
       const speed = (asked.fast ? FAST : WALK) / Math.max(1, Math.hypot(right, forward));
       goalX = (Math.cos(l.yaw) * right - Math.sin(l.yaw) * forward) * speed;
       goalZ = (-Math.sin(l.yaw) * right - Math.cos(l.yaw) * forward) * speed;
@@ -182,4 +231,17 @@ export function InteriorCamera({ stay, still, viewIn, ground, solid, onRoom }: P
       </mesh>
     </group>
   );
+}
+
+/** A way that ends this many metres before its last point. */
+function stopShort(way: readonly (readonly [number, number])[], from: readonly [number, number], short: number): (readonly [number, number])[] {
+  const points = [from, ...way];
+  let left = short;
+  for (let i = points.length - 1; i > 0; i--) {
+    const [[ax, az], [bx, bz]] = [points[i - 1], points[i]];
+    const length = Math.hypot(bx - ax, bz - az);
+    if (length > left) return [...points.slice(1, i), [bx + ((ax - bx) * left) / length, bz + ((az - bz) * left) / length]];
+    left -= length;
+  }
+  return [];
 }

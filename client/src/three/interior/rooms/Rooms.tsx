@@ -1,17 +1,13 @@
 import { useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import type { Group } from 'three';
-import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import type { ApartmentPlan } from '@/data/apartments/plan';
-import { filesByDistance, type RoomFileId } from '@/data/apartments/roomFiles';
+import { filesByDistance, isRoomFile, type RoomFileId } from '@/data/apartments/roomFiles';
 import type { RoomChoice } from '@/data/apartments/roomSets';
 import { useRooms } from '@/store/rooms';
-import { disposeTree } from '@/three/core/dispose';
 import { shadowRequest } from '@/three/core/frameClock';
 import { UNREFLECTED_LAYER } from '@/three/core/layers';
-import { ROOM } from '@/three/interior/roomMaterials';
-import { prepareModel } from '@/three/materials/prepareModel';
-import { loadGlb } from './loadGlb';
+import { disposeRoom, loadRoom, type LoadedRoom } from './loadRoom';
 import { readRoom, type RoomParts } from './readRoom';
 import { RoomLibrary } from './RoomLibrary';
 
@@ -22,13 +18,13 @@ interface Props {
   room: string;
   /** Rooms behind more than this many doors are freed. Leave out to keep the whole home. */
   reach?: number;
-  onRoom?: (file: RoomFileId, parts: RoomParts | null) => void;
+  onRoom?: (file: RoomFileId, parts: RoomParts | null, room: LoadedRoom | null) => void;
 }
 
 /** A home's rooms: loaded nearest first, and all freed when this leaves the scene. */
 export function Rooms({ plan, files, room, reach = Infinity, onRoom }: Props) {
   const group = useRef<Group>(null);
-  const library = useRef<RoomLibrary<GLTF> | null>(null);
+  const library = useRef<RoomLibrary<LoadedRoom> | null>(null);
   const gl = useThree((s) => s.gl);
   const camera = useThree((s) => s.camera);
   const scene = useThree((s) => s.scene);
@@ -40,27 +36,26 @@ export function Rooms({ plan, files, room, reach = Infinity, onRoom }: Props) {
   useEffect(() => {
     const parent = group.current!;
     camera.layers.enable(UNREFLECTED_LAYER);
-    const rooms = new RoomLibrary<GLTF>({
-      urls: Object.fromEntries(Object.entries(files).map(([id, f]) => [id, f.url])),
-      load: async (url, signal, onBytes) => {
-        const gltf = await loadGlb(url, signal, onBytes);
-        prepareModel(gltf.scene, ROOM);
+    const rooms = new RoomLibrary<LoadedRoom>({
+      files: Object.keys(files).filter(isRoomFile),
+      load: async (file, signal, onBytes) => {
+        const room = await loadRoom(files[file]!, signal, onBytes);
         // Preparing materials before the room appears keeps the picture from stopping when it does.
-        if (!signal.aborted) await gl.compileAsync(gltf.scene, camera, scene);
-        return gltf;
+        if (!signal.aborted) await gl.compileAsync(room.scene, camera, scene);
+        return room;
       },
-      add: (file, gltf) => {
-        const parts = readRoom(gltf.scene);
-        parent.add(gltf.scene);
+      add: (file, room) => {
+        const parts = readRoom(room.scene);
+        parent.add(room.scene);
         shadowRequest.wanted = true;
-        tell.current?.(file, parts);
+        tell.current?.(file, parts, room);
       },
       // Out of the scene first: drawing a freed model would put it straight back on the GPU.
-      remove: (file, gltf) => {
-        gltf.scene.removeFromParent();
-        disposeTree(gltf.scene);
+      remove: (file, room) => {
+        room.scene.removeFromParent();
+        disposeRoom(room);
         shadowRequest.wanted = true;
-        tell.current?.(file, null);
+        tell.current?.(file, null, null);
       },
       changed: (states) => useRooms.setState({ states }),
     });

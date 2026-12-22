@@ -5,14 +5,18 @@ import type { Stay } from '@/data/apartments/inside';
 import { filesInView } from '@/data/apartments/roomFiles';
 import { around, secondsAt, stopIn } from '@/data/apartments/tour';
 import { floorY } from '@/data/building';
+import { closeDetail, openDetail, useDetails } from '@/store/details';
 import { useInterior } from '@/store/interior';
 import { useRooms } from '@/store/rooms';
 import { pauseTour, useTour } from '@/store/tour';
 import { visitor } from '@/store/visitor';
+import { pickAt } from '@/three/interior/hotspots/Hotspots';
+import type { SpotField } from '@/three/interior/hotspots/SpotField';
 import { makeLeg, pace, poseAt, type Leg, type Pose } from '@/three/interior/tour/leg';
 import { isClear, nearestClear, type Ground } from '@/three/interior/walk/collision';
 import { enteredRoom, roomAt } from '@/three/interior/walk/entered';
 import { EYE, useIndoorLens } from './lens';
+import { REGARD_EASE, regard } from './regard';
 import { standAt, standOn } from './stand';
 import { useDrag } from './useDrag';
 
@@ -31,6 +35,8 @@ interface Props {
   /** The viewpoint an artist placed for the tour. Without one, our own is used. */
   viewIn: (room: string) => Object3D | undefined;
   ground: () => Ground | null;
+  /** What can be opened. */
+  field: SpotField;
   /** The camera came into another room. */
   onRoom: (room: string) => void;
   /** The tour is at another stop, or wants to be cut to it when the camera isn't there yet. */
@@ -38,7 +44,7 @@ interface Props {
 }
 
 /** Takes visitors from stop to stop. Rides on a path worked out from where the camera is, so it can be joined anywhere. */
-export function TourCamera({ stay, stop, still, viewIn, ground, onRoom, onStop }: Props) {
+export function TourCamera({ stay, stop, still, viewIn, ground, field, onRoom, onStop }: Props) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   useIndoorLens(camera);
   const ride = useRef({
@@ -55,6 +61,9 @@ export function TourCamera({ stay, stop, still, viewIn, ground, onRoom, onStop }
     cutting: false,
   });
   const aside = useRef({ yaw: 0, pitch: 0, yawGoal: 0, pitchGoal: 0 });
+  const height = useThree((s) => s.size.height);
+  /** The thing being looked at, until someone looks elsewhere or the tour goes on. */
+  const regarded = useRef<string | null>(null);
 
   const poseIn = useCallback(
     (room: string): Pose => {
@@ -90,10 +99,30 @@ export function TourCamera({ stay, stop, still, viewIn, ground, onRoom, onStop }
 
   const onTurn = useCallback((yaw: number, pitch: number) => {
     const goal = aside.current;
+    regarded.current = null;
     goal.yawGoal += yaw;
     goal.pitchGoal = MathUtils.clamp(goal.pitchGoal + pitch, -MAX_PITCH, MAX_PITCH);
   }, []);
-  useDrag({ onTurn, onPress: pauseTour });
+  const onTap = useCallback(
+    (x: number, y: number) => {
+      const spot = pickAt(field, camera, height, x, y);
+      if (spot) openDetail(spot.detail.id);
+    },
+    [field, camera, height],
+  );
+  useDrag({ onTurn, onTap, onPress: pauseTour });
+
+  useEffect(
+    () =>
+      useDetails.subscribe(({ open }, before) => {
+        if (open === before.open) return;
+        regarded.current = open;
+        if (open) pauseTour();
+      }),
+    [],
+  );
+  // One or the other: going on puts away what was open.
+  useEffect(() => useTour.subscribe((s, before) => void (s.playing && !before.playing && closeDetail())), []);
 
   useFrame((_, frame) => {
     const delta = Math.min(frame, 0.1);
@@ -106,6 +135,7 @@ export function TourCamera({ stay, stop, still, viewIn, ground, onRoom, onStop }
     const moving = playing || stepping;
     const target = to ?? stop;
 
+    if (moving) regarded.current = null;
     if (limits && !covered && !r.cutting) {
       // Going on after someone looked around: from what they see now, not from where the tour was looking.
       if (moving && (Math.abs(look.yawGoal) > 0.01 || Math.abs(look.pitchGoal) > 0.01)) {
@@ -166,8 +196,13 @@ export function TourCamera({ stay, stop, still, viewIn, ground, onRoom, onStop }
       if (next) enter(next);
     }
 
-    const ease = still ? 1000 : 14;
     const shown = aside.current;
+    const spot = field.get(regarded.current);
+    if (spot) {
+      const to = regard(camera, spot, floorY(stay.home.floor), r.pose.x, r.pose.z, r.pose.yaw + shown.yaw);
+      [shown.yawGoal, shown.pitchGoal] = [to.yaw - r.pose.yaw, to.pitch - r.pose.pitch];
+    }
+    const ease = still ? 1000 : spot ? REGARD_EASE : 14;
     shown.yaw = MathUtils.damp(shown.yaw, shown.yawGoal, ease, delta);
     shown.pitch = MathUtils.damp(shown.pitch, shown.pitchGoal, ease, delta);
     visitor.x = r.pose.x;

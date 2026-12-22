@@ -8,8 +8,9 @@ export type RoomState =
 export type RoomStates = Partial<Record<RoomFileId, RoomState>>;
 
 interface Options<T> {
-  urls: Partial<Record<RoomFileId, string>>;
-  load: (url: string, signal: AbortSignal, onBytes: (bytes: number) => void) => Promise<T>;
+  /** The rooms there are. */
+  files: readonly RoomFileId[];
+  load: (file: RoomFileId, signal: AbortSignal, onBytes: (bytes: number) => void) => Promise<T>;
   /** A room has arrived and should be shown. */
   add: (file: RoomFileId, room: T) => void;
   /** A room is no longer wanted: take it out of the scene and free its memory. */
@@ -35,7 +36,7 @@ export class RoomLibrary<T> {
 
   /** The rooms to hold, most urgent first. Every other room is let go. */
   want(files: readonly RoomFileId[]): void {
-    this.wanted = files.filter((f) => this.options.urls[f]);
+    this.wanted = files.filter((f) => this.options.files.includes(f));
     const keep = new Set(this.wanted);
     for (const [file, { stop }] of this.loading) {
       if (keep.has(file)) continue;
@@ -75,7 +76,7 @@ export class RoomLibrary<T> {
     // Someone may leave and come back while this is under way; only the latest attempt counts.
     const current = () => this.loading.get(file) === entry;
     try {
-      const room = await this.options.load(this.options.urls[file]!, entry.stop.signal, (bytes) => {
+      const room = await this.options.load(file, entry.stop.signal, (bytes) => {
         if (!current()) return;
         entry.bytes = bytes;
         this.report();

@@ -7,8 +7,9 @@ import { useReducedMotion } from '@/hooks/useMediaQuery';
 import { useInterior } from '@/store/interior';
 import { pauseTour, playTour, useTour } from '@/store/tour';
 import { Tool } from '@/ui/Tool';
-import { BUTTON, PANEL, PANEL_LINK, PLACE_NAME, PlaceList, TimeButtons } from './controls';
+import { BUTTON, PANEL, PANEL_LINK, PLACE_NAME, DetailList, PlaceList, TimeButtons } from './controls';
 import { FloorPlan } from './FloorPlan';
+import { ItemPanel, useOpenDetail } from './ItemPanel';
 import { ROOM_HEADING } from './useJourney';
 
 /** The guided tour's words and buttons. `stay` is the stop in the address. */
@@ -17,6 +18,7 @@ export function TourControls({ stay }: { stay: Stay }) {
   const still = useReducedMotion();
   const { playing, stepping, to, waiting, finished } = useTour();
   const shown = useInterior((s) => s.shown);
+  const detail = useOpenDetail(stay);
   const { plan, home } = stay;
   const here = shown?.tour ? shown.room : stay.room;
 
@@ -55,28 +57,35 @@ export function TourControls({ stay }: { stay: Stay }) {
     <>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 px-5 pb-4 text-white md:px-12 md:pb-10 short:pb-4">
         <div className="[&>*]:pointer-events-auto flex min-w-0 flex-col items-start gap-2">
-          <div className={PANEL}>
-            {/* One line where the window is low. */}
-            <div className="short:flex short:flex-row-reverse short:items-baseline short:justify-end short:gap-x-6">
-              <p className="flex flex-wrap gap-x-6">
-                <Link to={withRooms(homePath(home.id))} className={PANEL_LINK}>
-                  Back to the building
-                </Link>
-                <Link to={withRooms(insidePath(home.id, here))} replace className={PANEL_LINK}>
-                  Explore from here
-                </Link>
-              </p>
-              <h1 id={ROOM_HEADING} tabIndex={-1} className={PLACE_NAME}>
-                {name}
-              </h1>
+          {detail ? (
+            <>
+              <h1 id={ROOM_HEADING} tabIndex={-1} className="sr-only">{name}</h1>
+              <ItemPanel stay={stay} detail={detail} />
+            </>
+          ) : (
+            <div className={PANEL}>
+              {/* One line where the window is low. */}
+              <div className="short:flex short:flex-row-reverse short:items-baseline short:justify-end short:gap-x-6">
+                <p className="flex flex-wrap gap-x-6">
+                  <Link to={withRooms(homePath(home.id))} className={PANEL_LINK}>
+                    Back to the building
+                  </Link>
+                  <Link to={withRooms(insidePath(home.id, here))} replace className={PANEL_LINK}>
+                    Explore from here
+                  </Link>
+                </p>
+                <h1 id={ROOM_HEADING} tabIndex={-1} className={PLACE_NAME}>
+                  {name}
+                </h1>
+              </div>
+              {/* Words only once there is something to look at, which also keeps the view clear on the way. */}
+              {to ? (
+                <p className="mt-2 text-small short:mt-1">{waiting ? 'Loading the next room' : 'On the way'}</p>
+              ) : (
+                <p className="mt-2 short:mt-1 max-w-[46ch] text-small text-pretty short:max-w-[64ch]">{stop.text}</p>
+              )}
             </div>
-            {/* Words only once there is something to look at, which also keeps the view clear on the way. */}
-            {to ? (
-              <p className="mt-2 text-small short:mt-1">{waiting ? 'Loading the next room' : 'On the way'}</p>
-            ) : (
-              <p className="mt-2 short:mt-1 max-w-[46ch] text-small text-pretty short:max-w-[64ch]">{stop.text}</p>
-            )}
-          </div>
+          )}
           <div className="relative flex flex-wrap items-center gap-1.5 sm:gap-2">
             <div className="flex">
               <Tool label="Previous stop" onClick={previous} off={!to && !before}>
@@ -101,6 +110,7 @@ export function TourControls({ stay }: { stay: Stay }) {
               onGo={() => useTour.setState({ stepping: true, finished: false })}
               places={stops.map((s, i) => ({ id: s.room, name: `${i + 1}. ${roomName({ ...stay, room: s.room })}`, to: withRooms(tourPath(home.id, s.room)) }))}
             />
+            <DetailList plan={plan} room={here} />
             <div className="hidden sm:block">
               <TimeButtons />
             </div>

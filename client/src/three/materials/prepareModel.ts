@@ -129,7 +129,7 @@ function ensureBake(geometry: BufferGeometry): void {
 /** Adds to the shader of every material in a model. */
 export interface Extension {
   /** Identifies the compiled programs, so models with and without it don't share them. */
-  key: string;
+  key: string | ((role: MaterialRole) => string);
   /** Runs once on the model before its materials are prepared. */
   setup?: (root: Object3D) => void;
   apply: (shader: Shader, role: MaterialRole) => void;
@@ -177,7 +177,7 @@ export function prepareModel(root: Object3D, extension?: Extension): void {
       map.anisotropy = 8;
       shareTexture(map);
     }
-    const key = (role === 'glass' ? 'oriel-glass' : leafy ? 'oriel-foliage' : 'oriel-baked') + (extension?.key ?? '');
+    const key = (role === 'glass' ? 'oriel-glass' : leafy ? 'oriel-foliage' : 'oriel-baked') + (typeof extension?.key === 'function' ? extension.key(role) : (extension?.key ?? ''));
     material.customProgramCacheKey = () => key;
     material.needsUpdate = true;
   });

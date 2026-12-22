@@ -20,7 +20,7 @@ function setup(root: Object3D): void {
 
 /**
  * Light from the sky reaches most of a room by way of its walls, so it arrives
- * without the sky's colour or direction. Stands in until rooms bring light maps.
+ * without the sky's colour or direction. For rooms that come without light maps; see `roomLight.ts` for the others.
  */
 export const ROOM: Extension = {
   key: '-room',

@@ -68,7 +68,8 @@ export function Explorer({ place, stay }: { place: Place; stay: Stay | null }) {
         aria-label={shown ? 'Inside the home' : '3D view of the building'}
         className={`overflow-hidden bg-water text-white ${shown ? 'relative h-svh' : 'sticky top-0 z-10 h-[54svh] beside:relative beside:h-auto'}`}
       >
-        <div className="absolute inset-0">
+        {/* Labels in the view stay below the controls. */}
+        <div className="absolute inset-0 isolate">
           <SceneBoundary fallback={<SceneFallback />} onError={() => setSceneError('download')}>
             <Suspense fallback={null}>
               <ExplorerScene place={place} stay={stay} onFloor={openFloor} onHome={openHome} onRoom={enterRoom} onStop={goToStop} fallback={<SceneFallback />} />

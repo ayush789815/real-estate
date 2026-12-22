@@ -4,7 +4,7 @@ import { Color, PlaneGeometry, RepeatWrapping, ShaderMaterial, TextureLoader, Me
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { SITE } from '@/data/site';
 import { useExperience } from '@/store/experience';
-import { isShadowFrame } from '@/three/core/frameClock';
+import { isShadowFrame, offscreen } from '@/three/core/frameClock';
 import { UNREFLECTED_LAYER } from '@/three/core/layers';
 import { QUALITY } from '@/three/core/quality';
 import { SKY_GLSL } from '@/three/daylight/sky.glsl';
@@ -101,7 +101,7 @@ function halveMirrorRate(mirror: Reflector): void {
   const draw = mirror.onBeforeRender;
   let drawn = false;
   mirror.onBeforeRender = function (...args) {
-    if (drawn && isShadowFrame()) return;
+    if (offscreen.busy || (drawn && isShadowFrame())) return;
     drawn = true;
     mirror.getReflectionCamera(args[2]).layers.disable(UNREFLECTED_LAYER);
     draw.apply(this, args);

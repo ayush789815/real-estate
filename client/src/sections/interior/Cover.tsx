@@ -4,6 +4,7 @@ import { roomInView, roomName, tourPath, type Stay } from '@/data/apartments/ins
 import { filesInView, roomsIn, type RoomFileId } from '@/data/apartments/roomFiles';
 import { around } from '@/data/apartments/tour';
 import { homePath } from '@/data/places';
+import { bytesOf } from '@/data/apartments/roomSets';
 import { ROOMS, withRooms } from '@/data/rooms';
 import { useExperience } from '@/store/experience';
 import { useInterior } from '@/store/interior';
@@ -45,7 +46,7 @@ function Waiting({ stay, files }: { stay: Stay; files: RoomFileId[] }) {
   let loaded = 0;
   let total = 0;
   for (const id of files) {
-    const { bytes } = ROOMS.files[id]!;
+    const bytes = bytesOf(ROOMS.files[id]!);
     const state = states[id];
     total += bytes;
     loaded += state?.status === 'ready' ? bytes : state?.status === 'loading' ? Math.min(state.bytes, bytes) : 0;

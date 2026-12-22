@@ -1,11 +1,30 @@
 import type { ModelFile, ModelStatus } from '../modelSets.ts';
 import { ROOM_FILE_IDS, type RoomFileId } from './roomFiles.ts';
 
+type Three<T> = [sky: T, sun: T, lamps: T];
+
+/** Light baked for one file: how much sky, bounced sun and lamplight reaches each point, in one picture. */
+export interface RoomLight {
+  url: string;
+  bytes: number;
+  /** Width and height in pixels. */
+  size: number;
+  /** The brightness that full red, green and blue stand for. */
+  scale: Three<number>;
+  /** The colour each kind of light has picked up from the room. */
+  tint: Three<[number, number, number]>;
+}
+
 export interface RoomFile extends ModelFile {
   /** Rooms are replaced one at a time, so each has a standing of its own. */
   status: ModelStatus;
   revision: string | null;
+  /** Missing until the file comes with light maps. Simple light is used then. */
+  light?: RoomLight;
 }
+
+/** Everything there is to download for a room file. */
+export const bytesOf = (file: RoomFile): number => file.bytes + (file.light?.bytes ?? 0);
 
 /** One folder of room files. `test` is generated from the plan; `draft` and `production` come from an artist. */
 export interface RoomSet {

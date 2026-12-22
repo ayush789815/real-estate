@@ -5,12 +5,14 @@ import { stopNear, tourOf } from '@/data/apartments/tour';
 import { homePath } from '@/data/places';
 import { withRooms } from '@/data/rooms';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useDetails } from '@/store/details';
 import { useInterior } from '@/store/interior';
 import { playTour } from '@/store/tour';
 import { Tool } from '@/ui/Tool';
-import { BUTTON, PANEL, PANEL_LINK, PLACE_NAME, PlaceList, TimeButtons } from './controls';
+import { BUTTON, PANEL, PANEL_LINK, PLACE_NAME, DetailList, PlaceList, TimeButtons } from './controls';
 import { FloorPlan } from './FloorPlan';
 import { HeldHint } from './HeldHint';
+import { ItemPanel, useOpenDetail } from './ItemPanel';
 import { MoveStick } from './MoveStick';
 import { ROOM_HEADING } from './useJourney';
 
@@ -21,13 +23,15 @@ export function InsideControls({ stay }: { stay: Stay }) {
   const looked = useInterior((s) => s.looked);
   const walked = useInterior((s) => s.walked);
   const held = useInterior((s) => s.held);
+  const opened = useInterior((s) => s.opened);
+  const detail = useOpenDetail(stay);
   const touch = useMediaQuery('(pointer: coarse)');
   const [refused, setRefused] = useState(false);
   const mouseLook = useRef<HTMLButtonElement>(null);
   const wasHeld = useRef(false);
   useEffect(() => {
     // Hidden controls lose the keyboard's place, so give it back.
-    if (wasHeld.current && !held) mouseLook.current?.focus({ preventScroll: true });
+    if (wasHeld.current && !held && !useDetails.getState().open) mouseLook.current?.focus({ preventScroll: true });
     wasHeld.current = held;
   }, [held]);
   const hold = () => {
@@ -45,7 +49,11 @@ export function InsideControls({ stay }: { stay: Stay }) {
         ? touch
           ? 'Tap the floor or use the stick to walk.'
           : 'Click the floor or press W A S D to walk.'
-        : null;
+        : !opened
+          ? touch
+            ? 'Tap a white dot to read about it.'
+            : 'Click a white dot to read about it.'
+          : null;
   const turn = (by: number) => useInterior.setState({ turn: { by } });
   return (
     <>
@@ -53,31 +61,38 @@ export function InsideControls({ stay }: { stay: Stay }) {
       <div inert={held} className={`pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 px-5 pb-4 text-white transition-opacity duration-300 md:px-12 md:pb-10 short:pb-4 ${held ? 'opacity-0' : ''}`}>
         <div className="[&>*]:pointer-events-auto flex min-w-0 flex-col items-start gap-2">
           {/* The hint comes and goes above the stick, so the stick never moves under a thumb. */}
-          {touch && hint && <p className="mb-1 bg-water px-4 py-2 text-small short:hidden">{hint}</p>}
-          {touch && (
+          {touch && hint && !detail && <p className="mb-1 bg-water px-4 py-2 text-small short:hidden">{hint}</p>}
+          {touch && !detail && (
             <div className="mb-2 short:hidden">
               <MoveStick />
             </div>
           )}
-          <div className={PANEL}>
-            <p className="flex flex-wrap gap-x-6">
-              <Link to={withRooms(homePath(home.id))} className={PANEL_LINK}>
-                Back to the building
-              </Link>
-              {tourOf(plan).length > 0 && (
-                <Link to={withRooms(tourPath(home.id, stopNear(plan, stay.room).room))} replace onClick={playTour} className={PANEL_LINK}>
-                  Guided tour
+          {detail ? (
+            <>
+              <h1 id={ROOM_HEADING} tabIndex={-1} className="sr-only">{roomName(stay)}</h1>
+              <ItemPanel stay={stay} detail={detail} />
+            </>
+          ) : (
+            <div className={PANEL}>
+              <p className="flex flex-wrap gap-x-6">
+                <Link to={withRooms(homePath(home.id))} className={PANEL_LINK}>
+                  Back to the building
                 </Link>
-              )}
-            </p>
-            <h1 id={ROOM_HEADING} tabIndex={-1} className={PLACE_NAME}>
-              {roomName(stay)}
-            </h1>
-            <p className="mt-2 text-small short:hidden">
-              Home <span className="tabular-nums">{home.id}</span>
-              {!touch && hint && `. ${hint}`}
-            </p>
-          </div>
+                {tourOf(plan).length > 0 && (
+                  <Link to={withRooms(tourPath(home.id, stopNear(plan, stay.room).room))} replace onClick={playTour} className={PANEL_LINK}>
+                    Guided tour
+                  </Link>
+                )}
+              </p>
+              <h1 id={ROOM_HEADING} tabIndex={-1} className={PLACE_NAME}>
+                {roomName(stay)}
+              </h1>
+              <p className="mt-2 text-small short:hidden">
+                Home <span className="tabular-nums">{home.id}</span>
+                {!touch && hint && `. ${hint}`}
+              </p>
+            </div>
+          )}
           {/* The room list opens above this row, however many lines it takes. */}
           <div className="relative flex flex-wrap items-center gap-1.5 sm:gap-2">
             <div className="flex">
@@ -88,13 +103,17 @@ export function InsideControls({ stay }: { stay: Stay }) {
                 <path d="m8.5 5 6 6-6 6" />
               </Tool>
             </div>
-            <TimeButtons />
+            {/* On a phone these need a second row, and the light switch fills it best. */}
+            <div className="max-sm:order-1 short:order-none">
+              <TimeButtons />
+            </div>
             {!touch && (
               <button ref={mouseLook} type="button" onClick={hold} className={BUTTON}>
                 Mouse look
               </button>
             )}
             <PlaceList label="Rooms" here={stay.room} places={plan.rooms.map(({ id, name }) => ({ id, name, to: withRooms(insidePath(home.id, id)) }))} />
+            <DetailList plan={plan} room={stay.room} />
           </div>
         </div>
         {touch && (

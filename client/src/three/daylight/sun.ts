@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { DECLINATION, LATITUDE, sunElevation } from '@/data/sunPath';
+import { DECLINATION, LATITUDE, sunElevation } from '../../data/sunPath.ts';
 
 /** Unit vector towards the sun. The façade faces +Z (south), so east is +X. */
 export function sunDirection(hour: number, target = new Vector3()): Vector3 {

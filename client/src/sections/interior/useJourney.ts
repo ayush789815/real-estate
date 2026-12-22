@@ -92,7 +92,7 @@ export function useJourney(stay: Stay | null, still: boolean): void {
   // Leaving for another page altogether.
   useEffect(
     () => () => {
-      useInterior.setState({ shown: null, covered: false, held: false, looked: false, walked: false });
+      useInterior.setState({ shown: null, covered: false, held: false, looked: false, walked: false, opened: false });
       resetTour();
       visitor.home = '';
     },
