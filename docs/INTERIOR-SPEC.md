@@ -146,7 +146,8 @@ bathroom's mirror shows a true mirror image on the website, so make it one flat
 plane with nothing modelled behind it.
 
 **Textures.** About 1,000 px per metre on stone, timber and fabric seen up close;
-500 px elsewhere. At most 24 materials in the whole home, shared between rooms.
+500 px elsewhere. Phones show pictures at 1024 px at most; the website
+reduces them by itself, so deliver one version. At most 24 materials in the whole home, shared between rooms.
 Marble and travertine need a source at least 2.4 m across, so they don't visibly
 repeat.
 

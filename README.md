@@ -9,7 +9,9 @@ and phases.
 npm install
 npm run dev       # http://localhost:5180
 npm run build     # type-check and production build
-npm test          # adaptive quality and model pipeline rules
+npm test          # rules and calculations, a few seconds
+npm run test:browser # the built site in Chrome, about seven minutes
+npm run measure   # drawing speed and graphics memory, about four minutes
 npm run assets    # regenerate the placeholder (about a minute)
 npm run model     # import a real model from assets/source
 npm run rooms     # import interior rooms from assets/source/apartments
@@ -33,6 +35,11 @@ The last four lead to "no page" until the rooms are real, except with
 
 The web host must serve `index.html` for addresses that aren't files. Availability
 and room counts are sample data in `client/src/data/homes.ts`.
+
+`test:browser` and `measure` use the Chrome installed on this computer, with an empty
+profile that is deleted afterwards. Set `CHROME_PATH` if it isn't found. They build
+and serve the site themselves, so no server has to be running. Phones and tablets are
+**simulated**: screen, touch and layout are true to life, speed is this computer's.
 
 Add `?quality=high`, `medium` or `low` to the address to pin a quality tier.
 Without it, the site measures its own frame rate and adjusts.

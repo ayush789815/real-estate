@@ -33,8 +33,11 @@ export async function open(page: Page, url: string): Promise<void> {
   await shown(page);
 }
 
-/** Nothing is loading and nothing covers the view. */
-export const shown = (page: Page): Promise<void> => page.until(SHOWN, 40_000);
+/** Nothing is loading and nothing covers the view. A change that was just asked for gets a moment to begin. */
+export async function shown(page: Page): Promise<void> {
+  await wait(200);
+  await page.until(SHOWN, 40_000);
+}
 
 export const path = (page: Page): Promise<string> => page.run('location.pathname');
 export const heading = (page: Page): Promise<string> => page.run('document.querySelector("h1")?.textContent ?? ""');

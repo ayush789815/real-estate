@@ -1,6 +1,6 @@
 # Interior experience: implementation plan
 
-**Status: milestones A to E approved, milestone F done and waiting for approval.** This is Phase 4. It continues the building explorer (Phase 3).
+**Status: milestones A to F approved, milestone G done and waiting for approval.** This is Phase 4. It continues the building explorer (Phase 3).
 
 | Document | For |
 |---|---|
@@ -72,6 +72,7 @@ client/src/
 │   ├── plan.ts, cornerBay.ts     floor plan (A)
 │   ├── roomFiles.ts, roomSets.ts which rooms are in which file, who sees what (B)
 │   ├── solids.ts                 walls, glass and furniture nobody walks through (D)
+│   ├── sight.ts                  what can be seen from where, through doors and windows (G)
 │   ├── inside.ts                 which homes have a plan, room addresses (C)
 │   ├── tour.ts                   stops, viewpoints, wording (E)
 │   └── details.ts                wording for every clickable item (F)
@@ -104,7 +105,7 @@ client/src/
     ├── rooms/Rooms.tsx           puts them in the scene (B)
     ├── rooms/loadRoom.ts         a room file and its light, side by side (F)
     ├── rooms/readRoom.ts         finds items, views and doors by name (B)
-    ├── rooms/visibility.ts       which rooms can be seen from where
+    ├── Sightlines.tsx            leaves out what can't be seen (G)
     ├── walk/keys.ts              keys held down → wanted movement (D)
     ├── walk/collision.ts         wanted movement → allowed movement (D)
     ├── walk/route.ts             a way round walls and furniture to a spot (D)
@@ -251,9 +252,14 @@ no new post-processing is planned.
 | Graphics memory for textures, including outside | 400 MB desktop, 180 MB phone |
 | Frame rate | 60 fps on the reference Mac; at least 30 fps on supported phones |
 
-- Nearest rooms load first. On phones, rooms behind more than a set number of
-  doors are freed again. How many is settled on real phones in milestone G.
-- Rooms that can't be seen aren't drawn. Nor are the other homes.
+- Nearest rooms load first. Phones keep rooms up to one door away, tablets two,
+  computers all of them.
+- Rooms that no doorway or window shows aren't drawn, nor are the other homes. In a
+  room without a view, neither are the harbour, the building and the sky. What is left
+  out still throws its shadow and is still there in reflections.
+- `three/core/device.ts` judges the device once, from its graphics chip, memory,
+  processor and screen, and sets how much graphics memory to use. `qualityGovernor.ts`
+  then follows the measured frame rate, and carries its level from page to page.
 - Light maps and stone textures probably need **KTX2 compression** to fit phones.
   That requires an encoder that isn't installed. I'll ask before adding it.
 - If a room fails to load, the visitor can retry it or carry on elsewhere. The
@@ -320,6 +326,42 @@ that is missing or damaged leaves its room with simple light. The pipeline is co
 by `client/tests/roomLight.test.ts`, the items by `client/tests/details.test.ts`.
 Not done: final wording and light, which need a finished room; wardrobe doors that
 open; a real phone and real mouse look.
+
+**G, measured** with `npm run measure` on a MacBook with an Apple M2, 23 December 2026,
+grey test rooms, before (milestone F) and after. The phone and tablet are simulated:
+their screen size, sharpness and memory settings are real, their speed is the M2's.
+
+| | Desktop, F → G | Phone 390 × 844, F → G |
+|---|---|---|
+| Graphics memory, living room | 753 → 520 MB | 411 → 117 MB |
+| Triangles per frame, living room | 1.11 M → 0.60 M | 1.11 M → 0.46 M |
+| Triangles per frame, hall | 1.12 M → 0.01 M | 1.12 M → 0.01 M |
+| Draw calls, living room / kitchen | 108 / 155 → 105 / 35 | 94 / 119 → 89 / 29 |
+| Drawing one frame flat out, living room | 9.2 → 8.9 ms | 1.8 → 1.8 ms |
+| Drawing one frame flat out, kitchen | 10.3 → 5.7 ms | 2.1 → 1.3 ms |
+| Frame rate, every view | 60 → 60 | 60 → 60 |
+
+| Target from section 9 | Result |
+|---|---|
+| Under 250 draw calls indoors | Met: 105 at most in the views measured |
+| 180 MB on phones | Met: 117 MB, simulated |
+| 400 MB on desktop | **Missed: about 500 MB.** 160 MB of it smooths edges at 1.6× sharpness |
+| 60 fps on the reference Mac | Met |
+| 30 fps on supported phones | **Not measured.** Needs real phones |
+| Downloads | Met with test rooms, which are tiny. To be measured again with real ones |
+
+Leaving rooms out helps most where it will matter most: finished rooms will hold up to
+600,000 triangles, against 15,000 in the test rooms. Ten visits, three rounds of all
+rooms and four changes of page left graphics memory unchanged.
+
+**G, accessibility.** Every screen is checked for names, headings, contrast against the
+picture behind the text, target sizes, the Tab key, visible focus, 200% zoom and reduced
+motion. Known gaps: no screen reader has been tried by hand, and the walking keys
+W A S D can't be switched off (the arrow keys and the Rooms list do the same).
+
+**G, not done.** Real phones and tablets, anything on iOS, and mouse look in Safari,
+which needs *Allow remote automation* switched on in Safari's own settings. KTX2
+compression, which needs an encoder that isn't installed.
 
 ## 12. Risks
 

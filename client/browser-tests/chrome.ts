@@ -76,6 +76,8 @@ export class Browser {
     const path = PLACES.find((p) => p && existsSync(p));
     if (!path) throw new Error('Chrome was not found. Set CHROME_PATH to where it is.');
     const profile = await mkdtemp(`${tmpdir()}/oriel-chrome-`);
+    // On a low battery Chrome halves the frame rate, which would be measured as the site's.
+    await writeFile(`${profile}/Local State`, JSON.stringify({ performance_tuning: { battery_saver_mode: { state: 0 } } }));
     const child = spawn(
       path,
       [

@@ -40,14 +40,20 @@ test('every room is one choice away, has its own address and something to see', 
   }
 });
 
-test('walks with the keys, and stops at the walls', async () => {
+test('walks with the keys, and stops at furniture and walls', async () => {
   const { page } = at;
-  await choose(page, 'Rooms', 'Living room');
-  await shown(page);
+  await at.go(`/homes/0603/inside${TEST}`);
   const start = await rest(page);
   await page.key('w', 700);
   const near = await rest(page);
-  assert.ok(Math.hypot(near.x - start.x, near.z - start.z) > 0.5, 'moved');
+  assert.ok(Math.hypot(near.x - start.x, near.z - start.z) > 0.7, 'walks down the open foyer');
+  // The sofa stands right in front of the living room's viewpoint: people slide along it, a quarter of a metre away.
+  await at.go(`/homes/0603/inside/living${TEST}`);
+  await rest(page);
+  await page.key('w', 700);
+  const beside = await rest(page);
+  const sofa = plan.items.find((i) => i.id === 'Living_Sofa')!.area;
+  assert.ok(beside.z <= sofa[1] - 0.24 && beside.x > 8.6, `stopped by the sofa, at ${beside.x}, ${beside.z}`);
   for (const key of ['a', 'w', 'd', 's', 'ArrowUp', 'ArrowRight']) {
     await page.key(key, 1300);
     const { x, z } = await where(page);
