@@ -79,7 +79,7 @@ async function writeSite(parts: Part[], placements: ReturnType<typeof buildSite>
   };
   tree(plants.TreeTall, createRng(3), { height: 11, spread: 0.62, cards: 2600, cardSize: 0.85, levels: 3, leaf: '#7d8f4e', bark: '#6f675c' });
   tree(plants.TreeSmall, createRng(8), { height: 7.5, spread: 0.8, cards: 1500, cardSize: 0.75, levels: 3, leaf: '#8d8f4a', bark: '#7c7468' });
-  tree(plants.TreeFar, createRng(5), { height: 10, spread: 0.6, cards: 110, cardSize: 2.6, levels: 1, leaf: '#66794a', bark: '#5a544b' });
+  tree(plants.TreeFar, createRng(5), { height: 10, spread: 0.6, cards: 110, cardSize: 2.6, levels: 1, leaf: '#66794a', bark: '#5a544b', distant: true });
   grassClump(plants.Grass, { material: 'Grass' }, createRng(6), 30, 1.15);
   for (const key of Object.keys(plants) as (keyof typeof plants)[]) {
     for (const part of plants[key].parts) {

@@ -22,7 +22,7 @@ export function LoadingScreen({ urls }: { urls: readonly string[] }) {
     <AnimatePresence>
       {!done && (
         <motion.div
-          className="fixed inset-0 z-50 flex flex-col justify-end bg-overcast px-5 pb-6 md:px-12 md:pb-12"
+          className="fixed inset-0 z-50 flex flex-col justify-end bg-overcast px-edge pb-6 md:pb-12"
           exit={{ opacity: 0, transition: { duration: 1.1, ease: 'easeInOut' } }}
           role="progressbar"
           aria-label="Loading the building"

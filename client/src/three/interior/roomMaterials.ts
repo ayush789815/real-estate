@@ -25,6 +25,7 @@ function setup(root: Object3D): void {
 export const ROOM: Extension = {
   key: '-room',
   setup,
+  close: true,
   apply(shader, role) {
     if (role === 'glass') return;
     shader.fragmentShader = shader.fragmentShader.replace(

@@ -24,7 +24,7 @@ export function ScenePaused() {
       <AnimatePresence>
         {paused && (
           <motion.div
-            className="absolute inset-0 bg-water px-5 pt-28 md:px-12 short:pt-20"
+            className="absolute inset-0 bg-water px-edge pt-28 short:pt-20"
             initial={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.6, delay: 0.25 } }}
           >

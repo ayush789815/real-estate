@@ -59,8 +59,10 @@ export class QualityGovernor {
   /** Lowering quality was tried and made no difference. */
   private futile = false;
 
-  constructor(levels: number, options: Partial<GovernorOptions> = {}) {
+  /** `level` is where to start, when it is known what this device can do. Better levels stay within reach. */
+  constructor(levels: number, options: Partial<GovernorOptions> = {}, level = 0) {
     this.levels = levels;
+    this.level = level;
     this.options = { ...GOVERNOR_DEFAULTS, ...options };
     this.settling = this.options.settleMs;
   }

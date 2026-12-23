@@ -6,18 +6,19 @@ import type { ModelStatus } from '@/data/modelSets';
 import { BUILDING_PATH } from '@/data/places';
 import { useExperience } from '@/store/experience';
 
-/** `rooms` is the standing of the interior, while someone is inside one. */
-export function Header({ rooms }: { rooms?: ModelStatus }) {
+/** `rooms` is the standing of the interior, while someone is inside one. `beside` keeps clear of the explorer's panel, which scrolls. */
+export function Header({ rooms, beside = false }: { rooms?: ModelStatus; beside?: boolean }) {
   const building = useExperience((s) => s.modelStatus);
   const indoors = rooms !== undefined && rooms !== 'approved';
   const status = indoors ? rooms : building;
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between px-5 pt-5 text-white md:px-12 md:pt-9">
-      <nav aria-label="Main" className="pointer-events-auto flex items-baseline gap-7 md:gap-10">
-        <Link to="/" className="text-[1.625rem] leading-none tracking-[-0.02em]">
+    <header className={`pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between px-edge pt-5 text-white md:pt-9 short:pt-4 ${beside ? 'beside:right-[25rem] beside:pr-6 xl:right-[28rem] short:right-[min(21rem,46vw)] short:pr-3' : ''}`}>
+      {/* On a plate of its own, like every other control: white letters straight on a pale sky can't be read. */}
+      <nav aria-label="Main" className="pointer-events-auto flex h-10 items-stretch bg-water/80 text-white">
+        <Link to="/" className="flex items-center pr-3 pb-0.5 pl-3.5 text-[1.5rem] leading-none tracking-[-0.02em] hover:bg-water">
           {DEVELOPMENT.name}
         </Link>
-        <NavLink to={BUILDING_PATH} className="text-body leading-none underline-offset-[6px] hover:underline aria-[current=page]:underline">
+        <NavLink to={BUILDING_PATH} className="flex items-center px-3.5 text-body leading-none underline-offset-[6px] hover:bg-water aria-[current=page]:underline">
           Homes
         </NavLink>
       </nav>
@@ -72,7 +73,7 @@ function ModelNotice({ notice }: { notice: Notice }) {
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen((o) => !o)}
-        className="cursor-pointer bg-water/70 px-3.5 py-2 text-small leading-none hover:bg-water"
+        className="h-10 cursor-pointer bg-water/80 px-3.5 text-small whitespace-nowrap leading-none hover:bg-water"
       >
         {notice.label}
       </button>

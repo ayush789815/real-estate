@@ -7,17 +7,27 @@
     @slot;
   }
 }
-/* Very little height, such as a phone held sideways. */
+/* Room for a panel beside the 3D view: laptops and up, and phones held sideways. */
+@custom-variant beside {
+  @media (min-width: 64rem), (min-width: 40rem) and (max-height: 32rem) {
+    @slot;
+  }
+}
+
+/* Very little height, such as a phone held sideways. Last, so that it has the last word. */
 @custom-variant short {
   @media (max-height: 32rem) {
     @slot;
   }
 }
 
-/* Room for a panel beside the 3D view: laptops and up, and phones held sideways. */
-@custom-variant beside {
-  @media (min-width: 64rem), (min-width: 40rem) and (max-height: 32rem) {
-    @slot;
+/* The page's side margins, and never under a rounded corner or a camera cut into the screen. */
+@utility px-edge {
+  --edge: 1.25rem;
+  padding-left: max(var(--edge), env(safe-area-inset-left));
+  padding-right: max(var(--edge), env(safe-area-inset-right));
+  @media (min-width: 48rem) {
+    --edge: 3rem;
   }
 }
 

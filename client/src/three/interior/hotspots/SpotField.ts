@@ -1,4 +1,4 @@
-import { Box3, Ray, Sphere, Vector3 } from 'three';
+import { Box3, Ray, Vector3 } from 'three';
 import type { Detail } from '../../../data/apartments/details.ts';
 
 /** One thing that can be opened, where it stands in the building. */
@@ -21,7 +21,7 @@ const ray = new Ray();
 const sight = new Ray();
 const block = new Vector3();
 const hit = new Vector3();
-const ball = new Sphere();
+const toMarker = new Vector3();
 const thin = new Box3();
 
 /**
@@ -52,6 +52,11 @@ export class SpotField {
     return this.shown;
   }
 
+  /** Whether someone whose eyes are here sees its marker. */
+  sees(eye: Vector3, spot: Spot): boolean {
+    return !this.hidden(eye, spot.marker, spot);
+  }
+
   /** Nothing can be opened for now. */
   rest(): void {
     this.shown = [];
@@ -64,13 +69,15 @@ export class SpotField {
    */
   pick(origin: Vector3, direction: Vector3, perPixel: number): Spot | null {
     ray.set(origin, direction);
-    const onMarker = this.shown.find((s) => {
-      ball.set(s.marker, Math.tan(perPixel * FINGER) * s.marker.distanceTo(origin));
-      return ray.intersectsSphere(ball);
-    });
-    if (onMarker) return onMarker;
     let best: Spot | null = null;
-    let least = Infinity;
+    // Markers can be close together: the one meant is the one nearest the finger, not nearest the visitor.
+    let least = perPixel * FINGER;
+    for (const spot of this.shown) {
+      const off = toMarker.copy(spot.marker).sub(origin).angleTo(direction);
+      if (off <= least) [best, least] = [spot, off];
+    }
+    if (best) return best;
+    least = Infinity;
     for (const spot of this.shown) {
       if (spot.detail.at || !ray.intersectBox(spot.box, hit)) continue;
       const distance = hit.distanceTo(origin);

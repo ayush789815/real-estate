@@ -1,10 +1,11 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { Color, FogExp2, Vector3, type DirectionalLight } from 'three';
+import { Color, DepthFormat, DepthTexture, FogExp2, LessEqualCompare, LinearFilter, RedFormat, UnsignedIntType, Vector3, WebGLRenderTarget, type DirectionalLight } from 'three';
 import { sunElevation } from '@/data/sunPath';
 import { useExperience } from '@/store/experience';
 import { frameClock, isShadowFrame, shadowRequest } from '@/three/core/frameClock';
-import { QUALITY } from '@/three/core/quality';
+import { UNREFLECTED_LAYER, UNSEEN_LAYER } from '@/three/core/layers';
+import { DEVICE, QUALITY } from '@/three/core/quality';
 import { EnvironmentLibrary } from './EnvironmentLibrary';
 import { createDaylightState, sampleDaylight, type DaylightState } from './palette';
 import { Sky } from './Sky';
@@ -25,6 +26,19 @@ interface Props {
   surroundings?: string;
   /** Holds water, leaves and clouds still. */
   still?: boolean;
+}
+
+/**
+ * Where the sun's shadows are drawn, as three.js would make it, but with the
+ * smallest colour picture there is. Only the depth is ever looked at, and the
+ * usual one takes as much memory again.
+ */
+function shadowPicture(size: number): WebGLRenderTarget {
+  const depthTexture = new DepthTexture(size, size, UnsignedIntType);
+  depthTexture.format = DepthFormat;
+  depthTexture.compareFunction = LessEqualCompare;
+  depthTexture.minFilter = depthTexture.magFilter = LinearFilter;
+  return new WebGLRenderTarget(size, size, { format: RedFormat, depthTexture });
 }
 
 /** Environments prepared per frame while the loading screen is still up. */
@@ -67,10 +81,8 @@ export function Daylight({ hour, range, focus = [0, 18, 0], radius = 62, exposur
   useEffect(() => {
     scene.fog = new FogExp2(0xffffff, 0.0005);
     gl.shadowMap.autoUpdate = false;
-    // Sized once: changing quality later should not mean preparing the day again.
-    const size = useExperience.getState().quality === 'high' ? 128 : 64;
     const around = surroundings ? scene.getObjectByName(surroundings) : undefined;
-    const day = new EnvironmentLibrary(gl, [start, end], size, (h) => lightSky(h, state, direction), around);
+    const day = new EnvironmentLibrary(gl, [start, end], DEVICE.budget.sky, (h) => lightSky(h, state, direction), around);
     library.current = day;
     return () => {
       scene.fog = null;
@@ -92,7 +104,12 @@ export function Daylight({ hour, range, focus = [0, 18, 0], radius = 62, exposur
   useEffect(() => {
     const shadow = light.current?.shadow;
     shadow?.map?.dispose();
-    if (shadow) shadow.map = null;
+    if (shadow) {
+      shadow.map = shadowPicture(shadowMap);
+      // A wall nobody sees still keeps the sun out.
+      shadow.camera.layers.enable(UNREFLECTED_LAYER);
+      shadow.camera.layers.enable(UNSEEN_LAYER);
+    }
     shadowAt.current = Number.NaN;
   }, [shadowMap]);
 

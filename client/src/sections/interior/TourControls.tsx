@@ -55,7 +55,7 @@ export function TourControls({ stay }: { stay: Stay }) {
 
   return (
     <>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 px-5 pb-4 text-white md:px-12 md:pb-10 short:pb-4">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 px-edge pb-4 text-white md:pb-10 short:pb-4">
         <div className="[&>*]:pointer-events-auto flex min-w-0 flex-col items-start gap-2">
           {detail ? (
             <>
@@ -111,9 +111,7 @@ export function TourControls({ stay }: { stay: Stay }) {
               places={stops.map((s, i) => ({ id: s.room, name: `${i + 1}. ${roomName({ ...stay, room: s.room })}`, to: withRooms(tourPath(home.id, s.room)) }))}
             />
             <DetailList plan={plan} room={here} />
-            <div className="hidden sm:block">
-              <TimeButtons />
-            </div>
+            <TimeButtons />
           </div>
         </div>
         <div className="pointer-events-auto hidden md:block short:hidden">

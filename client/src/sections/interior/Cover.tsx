@@ -26,7 +26,7 @@ export function Cover({ stay }: { stay: Stay | null }) {
     <AnimatePresence initial={false}>
       {visible && (
         <motion.div
-          className="fixed inset-0 z-20 flex flex-col justify-end bg-water px-5 pb-6 text-white md:px-12 md:pb-12"
+          className="fixed inset-0 z-20 flex flex-col justify-end bg-water px-edge pb-6 text-white md:pb-12"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

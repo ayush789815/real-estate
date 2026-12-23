@@ -1,16 +1,17 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
-import { CubeCamera, HalfFloatType, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, PMREMGenerator, Scene, WebGLCubeRenderTarget, type WebGLRenderer } from 'three';
+import { CubeCamera, HalfFloatType, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, Scene, WebGLCubeRenderTarget, type WebGLRenderer } from 'three';
 import type { ApartmentPlan } from '@/data/apartments/plan';
 import { fileOf, filesInView, roomsIn, type RoomFileId } from '@/data/apartments/roomFiles';
 import { BUILDING } from '@/data/building';
 import { insideHour } from '@/store/interior';
 import { offscreen } from '@/three/core/frameClock';
-import { UNREFLECTED_LAYER } from '@/three/core/layers';
+import { UNREFLECTED_LAYER, UNSEEN_LAYER } from '@/three/core/layers';
+import { DEVICE } from '@/three/core/quality';
+import { SmallPMREMGenerator } from '@/three/core/smallPmrem';
 import type { LoadedRoom } from './rooms/loadRoom';
 
-/** The smallest three.js can filter. Reflections of a room are soft. */
-const SIZE = 256;
+const SIZE = DEVICE.budget.probe;
 /** Above tables and backs of chairs, below lamps. */
 const HEIGHT = 1.5;
 /** Six pictures of the scene in one frame is noticeable; two in a row would be a stumble. */
@@ -20,13 +21,14 @@ const FRAMES_BETWEEN = 12;
 class ProbeCamera {
   private readonly picture = new WebGLCubeRenderTarget(SIZE, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter });
   private readonly camera = new CubeCamera(0.05, 6000, this.picture);
-  private readonly filter: PMREMGenerator;
+  private readonly filter: SmallPMREMGenerator;
   private readonly gl: WebGLRenderer;
 
   constructor(gl: WebGLRenderer) {
     this.gl = gl;
-    this.filter = new PMREMGenerator(gl);
+    this.filter = new SmallPMREMGenerator(gl, SIZE);
     this.camera.layers.enable(UNREFLECTED_LAYER);
+    this.camera.layers.enable(UNSEEN_LAYER);
   }
 
   capture(scene: Scene, { scene: room, probe }: LoadedRoom, plan: ApartmentPlan, file: RoomFileId, floor: number): void {
@@ -59,6 +61,12 @@ class ProbeCamera {
     });
   }
 
+  /** Gives back the memory between captures. It is taken again when needed. */
+  rest(): void {
+    this.picture.dispose();
+    this.filter.rest();
+  }
+
   dispose(): void {
     this.picture.dispose();
     this.filter.dispose();
@@ -83,6 +91,8 @@ export function RoomProbes({ rooms, plan, floor, room }: Props) {
   const taken = useRef(new Map<RoomFileId, number>());
   const before = useRef(new Set<RoomFileId>());
   const wait = useRef(0);
+  /** Pictures have been taken since the camera last rested. */
+  const busy = useRef(false);
   const last = useRef(Number.NaN);
 
   useEffect(() => {
@@ -114,7 +124,12 @@ export function RoomProbes({ rooms, plan, floor, room }: Props) {
     // Doors and openings belong to no room, and reflect the sky.
     const old = [...rooms].filter(([file, r]) => r.probe && roomsIn(file).length > 0 && taken.current.get(file) !== hour).map(([file]) => file);
     const next = old.includes(here) ? here : (old.find((f) => filesInView(plan, room).includes(f)) ?? old[0]);
-    if (!next) return;
+    if (!next) {
+      if (busy.current) camera.current.rest();
+      busy.current = false;
+      return;
+    }
+    busy.current = true;
     camera.current.capture(scene, rooms.get(next)!, plan, next, floor);
     taken.current.set(next, hour);
     wait.current = FRAMES_BETWEEN;

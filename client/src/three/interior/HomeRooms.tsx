@@ -3,24 +3,22 @@ import type { Group, Object3D } from 'three';
 import { roomInView, type Stay } from '@/data/apartments/inside';
 import { fileOf, type RoomFileId } from '@/data/apartments/roomFiles';
 import { floorY } from '@/data/building';
-import { compact } from '@/data/models';
 import { ROOMS } from '@/data/rooms';
 import { useInterior } from '@/store/interior';
 import { InteriorCamera } from '@/three/cameras/InteriorCamera';
 import { TourCamera } from '@/three/cameras/TourCamera';
+import { DEVICE } from '@/three/core/quality';
 import { Hotspots } from './hotspots/Hotspots';
 import { SpotField } from './hotspots/SpotField';
 import { OpenedHome } from './OpenedHome';
 import { RoomMirror } from './RoomMirror';
 import { RoomProbes } from './RoomProbes';
+import { Sightlines } from './Sightlines';
 import type { LoadedRoom } from './rooms/loadRoom';
 import type { RoomParts } from './rooms/readRoom';
 import { Rooms } from './rooms/Rooms';
 import type { Ground } from './walk/collision';
 import { groundOf } from './walk/groundOf';
-
-/** Phones keep only the rooms up to this many doors away. Settled on real phones in milestone G. */
-const REACH = compact ? 1 : Infinity;
 
 interface Props {
   tower: Object3D;
@@ -80,7 +78,7 @@ export function HomeRooms({ tower, stay, shown, still, onRoom: onEntered, onStop
   return (
     <>
       <group ref={group} position-y={floorY(home.floor) - floorY(modelledOn)} visible={shown !== null}>
-        <Rooms plan={plan} files={ROOMS.files} room={roomInView(stay, shown, covered)} reach={REACH} onRoom={onRoom} />
+        <Rooms plan={plan} files={ROOMS.files} room={roomInView(stay, shown, covered)} reach={DEVICE.budget.reach} onRoom={onRoom} />
       </group>
       {shown && (
         <>
@@ -90,6 +88,7 @@ export function HomeRooms({ tower, stay, shown, still, onRoom: onEntered, onStop
           ) : (
             <InteriorCamera stay={shown} still={still} viewIn={viewIn} ground={ground} solid={solid} field={field} onRoom={onEntered} />
           )}
+          <Sightlines plan={plan} rooms={loaded} all={mirrored !== undefined} />
           <RoomProbes rooms={loaded} plan={plan} floor={floorY(home.floor)} room={shown.room} />
           {mirrored && <RoomMirror room={mirrored} />}
           <Hotspots parts={parts} stay={shown} field={field} />

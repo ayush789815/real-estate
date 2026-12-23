@@ -45,7 +45,7 @@ function ExplorerPage({ place, stay }: { place: Place; stay: Stay | null }) {
     <>
       {stay && !ROOMS.open && <meta name="robots" content="noindex" />}
       <LoadingScreen urls={ASSETS} />
-      <Header rooms={indoors ? ROOMS_STATUS : undefined} />
+      <Header rooms={indoors ? ROOMS_STATUS : undefined} beside={!indoors} />
       <main>
         <Explorer place={place} stay={stay} />
       </main>

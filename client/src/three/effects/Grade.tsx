@@ -1,5 +1,5 @@
 import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, ToneMapping, Vignette } from '@react-three/postprocessing';
-import { ToneMappingMode } from 'postprocessing';
+import { ToneMappingMode, type BloomEffect } from 'postprocessing';
 import { useExperience } from '@/store/experience';
 import { QUALITY } from '@/three/core/quality';
 
@@ -9,19 +9,18 @@ import { QUALITY } from '@/three/core/quality';
  * blends correctly only in linear light, before tone mapping. Everything but
  * the bloom compiles into a single pass.
  */
+const halve = (bloom: BloomEffect | null): void => {
+  // The glow is blurred anyway, so finding what is bright can happen at half size.
+  if (bloom) bloom.luminancePass.resolution.scale = 0.5;
+};
+
 export function Grade() {
   const quality = useExperience((s) => s.quality);
   const { bloom, multisampling } = QUALITY[quality];
   return (
     <EffectComposer key={quality} multisampling={multisampling} enableNormalPass={false}>
-      <Bloom
-        mipmapBlur
-        intensity={bloom ? 0.35 : 0}
-        levels={bloom ? 7 : 1}
-        luminanceThreshold={1.1}
-        luminanceSmoothing={0.3}
-        radius={0.72}
-      />
+      {/* Left out rather than set to nothing: it would still cost its passes. */}
+      <>{bloom && <Bloom ref={halve} mipmapBlur intensity={0.35} levels={7} luminanceThreshold={1.1} luminanceSmoothing={0.3} radius={0.72} />}</>
       <ToneMapping mode={ToneMappingMode.AGX} />
       <HueSaturation saturation={0.16} />
       <BrightnessContrast contrast={0.1} />

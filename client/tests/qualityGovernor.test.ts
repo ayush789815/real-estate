@@ -101,3 +101,10 @@ test('every step down the ladder is cheaper: never more pixels than the one befo
     }
   }
 });
+
+test('carries on from the level another page settled on', () => {
+  const governor = new QualityGovernor(5, {}, 3);
+  assert.deepEqual(run(governor, 10, (level) => (level < 4 ? 40 : 60)), [4]);
+  const recovered = new QualityGovernor(5, {}, 3);
+  assert.deepEqual(run(recovered, 60, () => 60), [2, 1, 0]);
+});

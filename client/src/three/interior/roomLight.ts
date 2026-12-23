@@ -129,6 +129,7 @@ function addLightMap(shader: Shader, texture: Texture, { scale, tint }: RoomLigh
 export const litRoom = (texture: Texture, light: RoomLight, probe: Probe): Extension => ({
   key: (role) => (role === 'lamp' ? '-room-lamp' : UNLIT.has(role) ? '-room-probe' : '-room-lit'),
   setup: ROOM.setup,
+  close: true,
   apply(shader, role) {
     addProbe(shader, probe);
     if (!UNLIT.has(role)) addLightMap(shader, texture, light);

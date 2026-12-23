@@ -62,7 +62,7 @@ export function Explorer({ place, stay }: { place: Place; stay: Stay | null }) {
   );
 
   return (
-    <div className={shown ? 'h-svh' : 'beside:grid beside:h-svh beside:grid-cols-[minmax(0,1fr)_25rem] xl:grid-cols-[minmax(0,1fr)_28rem] short:grid-cols-[minmax(0,1fr)_21rem]'}>
+    <div className={shown ? 'h-svh' : 'beside:grid beside:h-svh beside:grid-cols-[minmax(0,1fr)_25rem] xl:grid-cols-[minmax(0,1fr)_28rem] short:grid-cols-[minmax(0,1fr)_min(21rem,46vw)]'}>
       <Cover stay={stay} />
       <section
         aria-label={shown ? 'Inside the home' : '3D view of the building'}
@@ -89,7 +89,7 @@ export function Explorer({ place, stay }: { place: Place; stay: Stay | null }) {
             <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-[#0c2028]/50 to-transparent" />
             <div aria-hidden className="pointer-events-none absolute inset-0 hidden sm:block short:hidden" style={{ background: SCRIM }} />
             <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-[#0c2028]/60 to-transparent sm:hidden" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 px-5 pb-4 md:px-12 md:pb-10">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 px-edge pb-4 md:pb-10">
               <ViewControls whole={place.floor === null} />
               <div className="hidden w-60 sm:block xl:w-72 short:hidden">
                 <DayTrack store={useExplorer} onSeek={setProgress} />
@@ -104,7 +104,8 @@ export function Explorer({ place, stay }: { place: Place; stay: Stay | null }) {
         </p>
       </section>
       {!shown && (
-        <section aria-label="Floors and homes" className="[&_:focus-visible]:outline-water flex flex-col gap-7 px-5 pt-7 pb-10 md:px-12 beside:overflow-y-auto beside:px-9 beside:pt-9 beside:pb-7 short:px-6 short:pt-20">
+        // Links that get the keyboard's focus come out from under the view, which stays at the top on small screens.
+        <section aria-label="Floors and homes" className="[&_:focus-visible]:outline-water [&_a]:scroll-mt-[calc(54svh+1rem)] [&_a]:scroll-mb-4 beside:[&_a]:scroll-mt-20 flex flex-col gap-7 px-edge pt-7 pb-10 beside:overflow-y-auto beside:px-9 beside:pt-9 beside:pb-7 short:px-5 short:pt-4">
           <Details place={place} />
           <Elevation place={place} />
           {!failed && (

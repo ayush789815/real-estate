@@ -79,13 +79,15 @@ export function createSkyMaterial(capture: boolean, land?: CubeTexture): ShaderM
 /** Drawn after everything solid, so cloud shading is only paid for where sky is visible. */
 const SKY_ORDER = 20;
 
+const OUTDOORS = { outdoors: true };
+
 export function Sky() {
   const mesh = useRef<Mesh>(null);
   const material = useMemo(() => createSkyMaterial(false), []);
   useEffect(() => () => material.dispose(), [material]);
   useFrame(({ camera }) => mesh.current?.position.copy(camera.position));
   return (
-    <mesh ref={mesh} material={material} frustumCulled={false} renderOrder={SKY_ORDER}>
+    <mesh ref={mesh} material={material} frustumCulled={false} renderOrder={SKY_ORDER} userData={OUTDOORS}>
       <sphereGeometry args={[4500, 48, 24]} />
     </mesh>
   );

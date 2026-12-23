@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Group, Mesh, BoxGeometry, Vector3, type Object3D } from 'three';
+import { Box3, Group, Mesh, BoxGeometry, Vector3, type Object3D } from 'three';
 import { createRng } from '../pipeline/lib/random.ts';
 import { readRooms } from '../pipeline/rooms/source.ts';
 import { testRoomFile } from '../pipeline/rooms/testRooms.ts';
@@ -122,4 +122,13 @@ test('each tour stop but the foyer and balconies shows something of its own room
     const seen = field.look(eyeAt(...from)).filter((s) => s.detail.room === room);
     assert.ok(seen.length > 0 || room === 'Foyer', `${room} shows nothing`);
   }
+});
+
+test('of two markers close together, the one pointed at opens', () => {
+  const field = new SpotField();
+  const spot = (id: string, x: number, z: number) => ({ detail: { id, room: 'MasterBath', name: id, text: '' }, box: new Box3(new Vector3(x - 0.05, 1, z - 0.05), new Vector3(x + 0.05, 1.1, z + 0.05)), marker: new Vector3(x, 1.4, z) });
+  field.fill([spot('near', 0, -1.5), spot('far', 0.09, -3)], []);
+  const eye = new Vector3(0, 1.6, 0);
+  assert.equal(field.look(eye).length, 2);
+  for (const { detail, marker } of field.spots) assert.equal(field.pick(eye, marker.clone().sub(eye).normalize(), 0.003)?.detail.id, detail.id);
 });

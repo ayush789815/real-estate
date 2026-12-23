@@ -118,6 +118,8 @@ export interface TreeShape {
   levels: number;
   leaf: string;
   bark: string;
+  /** Stands far off: the same tree with fewer sides to its limbs. */
+  distant?: boolean;
 }
 
 /** A deciduous tree: tapered limbs grown recursively, leaf cards along the outer twigs. */
@@ -130,7 +132,8 @@ export function tree(mesher: Mesher, rng: Rng, shape: TreeShape): void {
 
   const limb = (b: Branch) => {
     const segments = b.level === 0 ? 5 : 3;
-    const sides = b.level === 0 ? 9 : b.level === 1 ? 6 : 4;
+    // Never seen from nearer than the quay, a trunk needs only enough sides to look round.
+    const sides = shape.distant ? (b.level === 0 ? 5 : 3) : b.level === 0 ? 9 : b.level === 1 ? 6 : 4;
     const position: number[] = [];
     const normal: number[] = [];
     const uv: number[] = [];

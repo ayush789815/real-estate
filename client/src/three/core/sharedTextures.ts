@@ -30,6 +30,29 @@ export function shareTexture(texture: Texture): void {
   texture.source = held.source;
 }
 
+/**
+ * Halves a picture until its longer side fits. Phones show the building a few
+ * hundred pixels tall; a picture four times sharper only fills their memory.
+ */
+export function fitTexture(texture: Texture, limit: number): void {
+  const image = texture.image as ImageBitmap | undefined;
+  if (typeof ImageBitmap === 'undefined' || !(image instanceof ImageBitmap)) return;
+  let { width, height } = image;
+  while (Math.max(width, height) > limit) [width, height] = [width / 2, height / 2];
+  // Odd sizes don't halve cleanly.
+  if (width === image.width || !Number.isInteger(width) || !Number.isInteger(height)) return;
+  let from: ImageBitmap = image;
+  // In steps, because one big step skips pixels.
+  while (from.width > width) {
+    const canvas = new OffscreenCanvas(from.width / 2, from.height / 2);
+    canvas.getContext('2d')!.drawImage(from, 0, 0, canvas.width, canvas.height);
+    if (from !== image) from.close();
+    from = canvas.transferToImageBitmap();
+  }
+  texture.image = from;
+  image.close();
+}
+
 /** Frees a texture, and its image too once nothing else shows it. */
 export function releaseTexture(texture: Texture): void {
   texture.dispose();

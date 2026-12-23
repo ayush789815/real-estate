@@ -1,4 +1,5 @@
-import { Mesh, PMREMGenerator, Scene, SphereGeometry, type ShaderMaterial, type Object3D, type Texture, type WebGLCubeRenderTarget, type WebGLRenderer, type WebGLRenderTarget } from 'three';
+import { Mesh, Scene, SphereGeometry, type ShaderMaterial, type Object3D, type Texture, type WebGLCubeRenderTarget, type WebGLRenderer, type WebGLRenderTarget } from 'three';
+import { SmallPMREMGenerator } from '@/three/core/smallPmrem';
 import { createSkyMaterial } from './Sky';
 import { captureSurroundings } from './surroundings';
 
@@ -23,12 +24,11 @@ function sampleHours(start: number, end: number): number[] {
 export class EnvironmentLibrary {
   private readonly hours: number[];
   private readonly targets: (WebGLRenderTarget | undefined)[];
-  private readonly generator: PMREMGenerator;
+  private readonly generator: SmallPMREMGenerator;
   private readonly world = new Scene();
   private readonly geometry = new SphereGeometry(50, 32, 16);
   private readonly material: ShaderMaterial;
   private readonly land: WebGLCubeRenderTarget | null;
-  private readonly size: number;
   private readonly light: (hour: number) => void;
   private filled = 0;
 
@@ -39,8 +39,7 @@ export class EnvironmentLibrary {
   constructor(gl: WebGLRenderer, range: readonly [number, number], size: number, light: (hour: number) => void, surroundings?: Object3D) {
     this.hours = sampleHours(...range);
     this.targets = new Array(this.hours.length);
-    this.generator = new PMREMGenerator(gl);
-    this.size = size;
+    this.generator = new SmallPMREMGenerator(gl, size);
     this.light = light;
     this.land = surroundings ? captureSurroundings(gl, surroundings) : null;
     this.material = createSkyMaterial(true, this.land?.texture);
@@ -79,9 +78,14 @@ export class EnvironmentLibrary {
 
   private prepare(index: number): WebGLRenderTarget {
     this.light(this.hours[index]);
-    const target = this.generator.fromScene(this.world, 0, 0.1, 100, { size: this.size });
+    const target = this.generator.fromScene(this.world, 0, 0.1, 100);
     this.targets[index] = target;
     this.filled += 1;
+    // Nothing more to photograph, so the tools for it can go.
+    if (this.complete) {
+      this.generator.rest();
+      this.land?.dispose();
+    }
     return target;
   }
 }

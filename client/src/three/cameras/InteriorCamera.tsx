@@ -1,6 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useCallback, useEffect, useRef } from 'react';
-import { MathUtils, type Group, type Object3D, type PerspectiveCamera } from 'three';
+import { MathUtils, Vector3, type Group, type Object3D, type PerspectiveCamera } from 'three';
 import { filesInView } from '@/data/apartments/roomFiles';
 import type { Stay } from '@/data/apartments/inside';
 import { floorY } from '@/data/building';
@@ -33,6 +33,8 @@ const CLOSE = 1.3;
 /** Something opened from the list can be across the room. This near is near enough to see it. */
 const ACROSS = 2.6;
 
+type Way = (readonly [number, number])[];
+
 interface Props {
   stay: Stay;
   still: boolean;
@@ -53,7 +55,7 @@ export function InteriorCamera({ stay, still, viewIn, ground, solid, field, onRo
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   useIndoorLens(camera);
   const look = useRef({ yaw: 0, pitch: 0, yawGoal: 0, pitchGoal: 0, ready: false });
-  const body = useRef({ vx: 0, vz: 0, route: [] as (readonly [number, number])[], stuck: 0, placed: false });
+  const body = useRef({ vx: 0, vz: 0, route: [] as Way, stuck: 0, placed: false });
   const keys = useRef<ReturnType<typeof listenToKeys> | null>(null);
   const marker = useRef<Group>(null);
   const height = useThree((s) => s.size.height);
@@ -120,17 +122,22 @@ export function InteriorCamera({ stay, still, viewIn, ground, solid, field, onRo
         const spot = field.get(open);
         regarded.current = spot ? open : null;
         const here = ground();
-        if (!spot || !here || still) return;
+        if (!spot || !here) return;
         const { x, z } = visitor;
         const foot = [MathUtils.clamp(x, spot.box.min.x, spot.box.max.x), MathUtils.clamp(z, spot.box.min.z, spot.box.max.z)] as const;
         const far = Math.hypot(foot[0] - x, foot[1] - z);
-        if (far > ACROSS + STEP) body.current.route = stopShort(route(here, [x, z], foot) ?? [], [x, z], ACROSS);
-        else if (far > CLOSE) {
+        const eye = new Vector3(x, floorY(stay.home.floor) + EYE, z);
+        const inSight = (atX: number, atZ: number) => field.sees(eye.setX(atX).setZ(atZ), spot);
+        if (far > ACROSS + STEP || !inSight(x, z)) {
+          // Round a corner if need be: near isn't enough when there is a wall between.
+          const near = (atX: number, atZ: number) => Math.hypot(foot[0] - atX, foot[1] - atZ) <= ACROSS && inSight(atX, atZ);
+          body.current.route = until(route(here, [x, z], foot) ?? [], [x, z], near);
+        } else if (far > CLOSE && !still) {
           const step = Math.min(STEP, far - CLOSE) / far;
           body.current.route = [walk(here, x, z, (foot[0] - x) * step, (foot[1] - z) * step)];
         }
       }),
-    [field, ground, still],
+    [field, ground, still, stay.home.floor],
   );
 
   useFrame((_, frame) => {
@@ -233,15 +240,16 @@ export function InteriorCamera({ stay, still, viewIn, ground, solid, field, onRo
   );
 }
 
-/** A way that ends this many metres before its last point. */
-function stopShort(way: readonly (readonly [number, number])[], from: readonly [number, number], short: number): (readonly [number, number])[] {
-  const points = [from, ...way];
-  let left = short;
-  for (let i = points.length - 1; i > 0; i--) {
-    const [[ax, az], [bx, bz]] = [points[i - 1], points[i]];
-    const length = Math.hypot(bx - ax, bz - az);
-    if (length > left) return [...points.slice(1, i), [bx + ((ax - bx) * left) / length, bz + ((az - bz) * left) / length]];
-    left -= length;
+/** A way that ends at the first point along it that will do, or at its end. */
+function until(way: Way, from: readonly [number, number], enough: (x: number, z: number) => boolean): Way {
+  let [ax, az] = from;
+  for (const [i, [bx, bz]] of way.entries()) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.1));
+    for (let k = 1; k <= steps; k++) {
+      const [x, z] = [ax + ((bx - ax) * k) / steps, az + ((bz - az) * k) / steps];
+      if (enough(x, z)) return [...way.slice(0, i), [x, z]];
+    }
+    [ax, az] = [bx, bz];
   }
-  return [];
+  return way;
 }

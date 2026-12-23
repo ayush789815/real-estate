@@ -9,7 +9,8 @@ export function AdaptiveQuality({ active }: { active: boolean }) {
   const ladder = useExperience((s) => s.ladder);
   const setLevel = useExperience((s) => s.setLevel);
   const ready = useExperience((s) => s.sceneReady);
-  const governor = useMemo(() => new QualityGovernor(ladder.length), [ladder]);
+  // Another page's scene may have found this device's level already.
+  const governor = useMemo(() => new QualityGovernor(ladder.length, {}, useExperience.getState().level), [ladder]);
   const last = useRef(0);
   // Also waits out a lost graphics context and the work of rebuilding after it.
   const steady = useExperience((s) => s.lightReady && s.sceneError === null);

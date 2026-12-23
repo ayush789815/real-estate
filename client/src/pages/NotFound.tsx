@@ -5,7 +5,7 @@ export function NotFound() {
   usePageTitle('Page not found, Oriel');
 
   return (
-    <main className="flex min-h-svh flex-col justify-end px-5 pb-12 md:px-12">
+    <main className="flex min-h-svh flex-col justify-end px-edge pb-12">
       {/* Static hosting answers every address with 200, so ask search engines to skip this one. */}
       <meta name="robots" content="noindex" />
       <h1 className="max-w-[16ch] text-chapter font-light tracking-[-0.02em]">There’s no page at this address</h1>

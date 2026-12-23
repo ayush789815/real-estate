@@ -1,7 +1,7 @@
 import { Html } from '@react-three/drei';
 import type { ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, type ReactNode } from 'react';
-import { Box3, Vector3, type Object3D } from 'three';
+import { Box3, Vector3, type Object3D, type Camera } from 'three';
 import { spreadOffset } from '@/data/explorerViews';
 import { countAvailable, homesOn } from '@/data/homes';
 import type { Place } from '@/data/places';
@@ -118,10 +118,20 @@ function Target({ box, rise, onPoint, onPick }: { box: Box3; rise: number; onPoi
   );
 }
 
+const at = new Vector3();
+/** Height of the menu at the top of the page, and half a label. */
+const MENU = 88;
+
+/** Where a label belongs in the view, but never under the menu. */
+function belowMenu(object: Object3D, camera: Camera, { width, height }: { width: number; height: number }): number[] {
+  at.setFromMatrixPosition(object.matrixWorld).project(camera);
+  return [((at.x + 1) / 2) * width, Math.max(MENU, ((1 - at.y) / 2) * height)];
+}
+
 /** Labels repeat what the panel beside the view already says, so assistive technology and the Tab key skip them. */
 function Label({ position, children }: { position: [number, number, number]; children: ReactNode }) {
   return (
-    <Html position={position} center zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
+    <Html position={position} center zIndexRange={[5, 0]} calculatePosition={belowMenu} style={{ pointerEvents: 'none' }}>
       {children}
     </Html>
   );

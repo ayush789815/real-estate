@@ -1,3 +1,5 @@
+import { judgeDevice, type Device } from './device.ts';
+
 export type QualityTier = 'high' | 'medium' | 'low';
 
 export interface QualitySettings {
@@ -7,12 +9,14 @@ export interface QualitySettings {
   reflection: number;
   bloom: boolean;
   multisampling: number;
+  /** Share of the grass that is drawn. Trees are always all there: they make the skyline. */
+  grass: number;
 }
 
 export const QUALITY: Record<QualityTier, QualitySettings> = {
-  high: { maxDpr: 1.6, shadowMap: 4096, reflection: 800, bloom: true, multisampling: 4 },
-  medium: { maxDpr: 1.5, shadowMap: 2048, reflection: 480, bloom: true, multisampling: 2 },
-  low: { maxDpr: 1.25, shadowMap: 1024, reflection: 0, bloom: false, multisampling: 2 },
+  high: { maxDpr: 1.6, shadowMap: 4096, reflection: 800, bloom: true, multisampling: 4, grass: 1 },
+  medium: { maxDpr: 1.5, shadowMap: 2048, reflection: 480, bloom: true, multisampling: 2, grass: 0.6 },
+  low: { maxDpr: 1.25, shadowMap: 1024, reflection: 0, bloom: false, multisampling: 2, grass: 0.35 },
 };
 
 /** One rung of the ladder the quality governor moves along. */
@@ -52,25 +56,63 @@ export function pinnedQuality(): QualityTier | null {
   return ORDER.find((tier) => tier === value) ?? null;
 }
 
-/** First guess from what the browser tells us; the governor corrects it from measured frame rate. */
-export function detectQuality(): QualityTier {
-  const pinned = pinnedQuality();
-  if (pinned) return pinned;
-  const coarse = window.matchMedia('(pointer: coarse)').matches;
-  const small = Math.min(window.innerWidth, window.innerHeight) < 600;
-  const cores = navigator.hardwareConcurrency ?? 4;
-  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
-  if (memory <= 2 || cores <= 2) return 'low';
-  if (coarse || small || memory <= 4 || cores <= 4) return 'medium';
-  return 'high';
+let graphics: { name: string } | null | undefined;
+
+/** The graphics chip, or null when this browser can't draw in 3D. Asked once, because it takes a context of its own. */
+function readGraphics(): { name: string } | null {
+  if (graphics !== undefined) return graphics;
+  graphics = null;
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (gl) {
+      const names = gl.getExtension('WEBGL_debug_renderer_info');
+      graphics = { name: String(gl.getParameter(names ? names.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) };
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    }
+  } catch {
+    // Some browsers throw instead of saying no.
+  }
+  return graphics;
 }
 
-export function supportsWebGL2(): boolean {
+export const supportsWebGL2 = (): boolean => readGraphics() !== null;
+
+function readDevice(): Device {
+  const { hardwareConcurrency, deviceMemory } = navigator as Navigator & { deviceMemory?: number };
+  return judgeDevice({
+    touch: window.matchMedia('(pointer: coarse)').matches,
+    shortSide: Math.min(window.innerWidth, window.innerHeight),
+    cores: hardwareConcurrency ?? 4,
+    memory: deviceMemory,
+    graphics: readGraphics()?.name,
+  });
+}
+
+/** Judged once per visit. */
+export const DEVICE: Device = typeof window === 'undefined' ? judgeDevice({ touch: false, shortSide: 1000, cores: 8 }) : readDevice();
+
+/** Where this device starts; the governor corrects it from measured frame rate. */
+export const startingTier = (): QualityTier => pinnedQuality() ?? DEVICE.tier;
+
+const MEMORY = 'oriel-quality';
+
+/**
+ * The level this device settled on earlier in this visit, so a slow phone
+ * doesn't have to find out again on every page load. Kept in the tab, not beyond.
+ */
+export function recallLevel(ladder: readonly QualityLevel[]): number {
   try {
-    const context = document.createElement('canvas').getContext('webgl2');
-    context?.getExtension('WEBGL_lose_context')?.loseContext();
-    return Boolean(context);
+    const [tier, dpr] = (sessionStorage.getItem(MEMORY) ?? '').split(' ');
+    return Math.max(0, ladder.findIndex((l) => l.tier === tier && l.dpr === Number(dpr)));
   } catch {
-    return false;
+    return 0;
+  }
+}
+
+export function rememberLevel({ tier, dpr }: QualityLevel): void {
+  try {
+    sessionStorage.setItem(MEMORY, `${tier} ${dpr}`);
+  } catch {
+    // Storage can be switched off. Then it is measured again.
   }
 }

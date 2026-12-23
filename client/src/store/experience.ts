@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { ModelStatus } from '@/data/modelSets';
-import { buildLadder, detectQuality, type QualityLevel, type QualityTier } from '@/three/core/quality';
+import { buildLadder, pinnedQuality, recallLevel, rememberLevel, startingTier, type QualityLevel, type QualityTier } from '@/three/core/quality';
 
 /** Why the 3D view isn't running. Wording lives in ui/SceneFallback. */
 export type SceneError = 'unsupported' | 'download' | 'paused';
@@ -8,6 +8,8 @@ export type SceneError = 'unsupported' | 'download' | 'paused';
 interface ExperienceState {
   /** Quality levels this device can move between, best first. */
   ladder: QualityLevel[];
+  /** Where on the ladder it is now. */
+  level: number;
   quality: QualityTier;
   dpr: number;
   /** The day's reflections have been prepared. */
@@ -25,20 +27,24 @@ interface ExperienceState {
   setModelStatus: (status: ModelStatus) => void;
 }
 
-const ladder = buildLadder(detectQuality(), window.devicePixelRatio);
+const ladder = buildLadder(startingTier(), window.devicePixelRatio);
+const start = pinnedQuality() ? 0 : recallLevel(ladder);
 
 export const useExperience = create<ExperienceState>((set) => ({
   ladder,
-  quality: ladder[0].tier,
-  dpr: ladder[0].dpr,
+  level: start,
+  quality: ladder[start].tier,
+  dpr: ladder[start].dpr,
   lightReady: false,
   sceneReady: false,
   sceneError: null,
   modelStatus: 'placeholder',
-  setLevel: (level) =>
+  setLevel: (wanted) =>
     set((s) => {
-      const next = s.ladder[Math.min(s.ladder.length - 1, Math.max(0, level))];
-      return { quality: next.tier, dpr: next.dpr };
+      const level = Math.min(s.ladder.length - 1, Math.max(0, wanted));
+      const next = s.ladder[level];
+      rememberLevel(next);
+      return { level, quality: next.tier, dpr: next.dpr };
     }),
   setLightReady: (lightReady) => set({ lightReady }),
   setSceneReady: (sceneReady) => set({ sceneReady }),

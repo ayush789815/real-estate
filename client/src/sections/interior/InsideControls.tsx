@@ -58,22 +58,18 @@ export function InsideControls({ stay }: { stay: Stay }) {
   return (
     <>
       {held && <HeldHint />}
-      <div inert={held} className={`pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 px-5 pb-4 text-white transition-opacity duration-300 md:px-12 md:pb-10 short:pb-4 ${held ? 'opacity-0' : ''}`}>
-        <div className="[&>*]:pointer-events-auto flex min-w-0 flex-col items-start gap-2">
-          {/* The hint comes and goes above the stick, so the stick never moves under a thumb. */}
-          {touch && hint && !detail && <p className="mb-1 bg-water px-4 py-2 text-small short:hidden">{hint}</p>}
-          {touch && !detail && (
-            <div className="mb-2 short:hidden">
-              <MoveStick />
-            </div>
-          )}
+      <div inert={held} className={`pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 px-edge pb-4 text-white transition-opacity duration-300 md:pb-10 short:pb-4 ${held ? 'opacity-0' : ''}`}>
+        <div className="[&>*]:pointer-events-auto flex min-w-0 flex-1 flex-col items-start gap-2">
+          {/* The hint comes and goes above the rest, so nothing moves under a thumb. Taps go through it, to the floor behind. */}
+          {touch && hint && !detail && <p className="pointer-events-none! bg-water px-4 py-2 text-small short:hidden">{hint}</p>}
           {detail ? (
             <>
               <h1 id={ROOM_HEADING} tabIndex={-1} className="sr-only">{roomName(stay)}</h1>
               <ItemPanel stay={stay} detail={detail} />
             </>
           ) : (
-            <div className={PANEL}>
+            <div className="flex w-full items-end justify-between gap-3 pointer-events-none! [&>*]:pointer-events-auto">
+            <div className={`${PANEL} min-w-0`}>
               <p className="flex flex-wrap gap-x-6">
                 <Link to={withRooms(homePath(home.id))} className={PANEL_LINK}>
                   Back to the building
@@ -91,6 +87,13 @@ export function InsideControls({ stay }: { stay: Stay }) {
                 Home <span className="tabular-nums">{home.id}</span>
                 {!touch && hint && `. ${hint}`}
               </p>
+            </div>
+              {/* Upright phones: under the right thumb, beside the name instead of above it. */}
+              {touch && (
+                <div className="shrink-0 md:hidden short:hidden">
+                  <MoveStick />
+                </div>
+              )}
             </div>
           )}
           {/* The room list opens above this row, however many lines it takes. */}
@@ -116,13 +119,11 @@ export function InsideControls({ stay }: { stay: Stay }) {
             <DetailList plan={plan} room={stay.room} />
           </div>
         </div>
-        {touch && (
-          <div className="pointer-events-auto hidden short:block">
-            <MoveStick />
+        <div className="[&>*]:pointer-events-auto hidden shrink-0 flex-col items-end gap-5 md:flex short:flex">
+          {touch && <MoveStick />}
+          <div className="short:hidden">
+            <FloorPlan stay={stay} onPick={(room) => void navigate(withRooms(insidePath(home.id, room)))} />
           </div>
-        )}
-        <div className="pointer-events-auto hidden md:block short:hidden">
-          <FloorPlan stay={stay} onPick={(room) => void navigate(withRooms(insidePath(home.id, room)))} />
         </div>
       </div>
       {/* Walking into a room changes its name without moving the keyboard's place. */}

@@ -4,7 +4,7 @@ import { Color, PlaneGeometry, RepeatWrapping, ShaderMaterial, TextureLoader, Me
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { SITE } from '@/data/site';
 import { useExperience } from '@/store/experience';
-import { isShadowFrame, offscreen } from '@/three/core/frameClock';
+import { frameClock, isShadowFrame, offscreen } from '@/three/core/frameClock';
 import { UNREFLECTED_LAYER } from '@/three/core/layers';
 import { QUALITY } from '@/three/core/quality';
 import { SKY_GLSL } from '@/three/daylight/sky.glsl';
@@ -99,10 +99,12 @@ const createUniforms = () => ({
  */
 function halveMirrorRate(mirror: Reflector): void {
   const draw = mirror.onBeforeRender;
-  let drawn = false;
+  let drawn = -Infinity;
   mirror.onBeforeRender = function (...args) {
-    if (offscreen.busy || (drawn && isShadowFrame())) return;
-    drawn = true;
+    // After a while out of view the picture is an old one.
+    const old = frameClock.count - drawn > 2;
+    if (offscreen.busy || (!old && isShadowFrame())) return;
+    drawn = frameClock.count;
     mirror.getReflectionCamera(args[2]).layers.disable(UNREFLECTED_LAYER);
     draw.apply(this, args);
   };
@@ -154,6 +156,7 @@ export function Water() {
     material.uniforms.tNormal.value = normals;
     if (water instanceof Reflector) halveMirrorRate(water);
     // After the building and before the sky: hidden water is never shaded.
+    water.userData.outdoors = true;
     water.renderOrder = 10;
     water.rotation.x = -Math.PI / 2;
     water.position.y = SITE.waterLevel;

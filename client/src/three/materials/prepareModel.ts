@@ -10,7 +10,8 @@ import {
 } from 'three';
 import { MASK_LAMP_RANGE, roleOf, type MaterialRole } from '@/data/materialRoles';
 import { UNREFLECTED_LAYER } from '@/three/core/layers';
-import { shareTexture } from '@/three/core/sharedTextures';
+import { DEVICE } from '@/three/core/quality';
+import { fitTexture, shareTexture } from '@/three/core/sharedTextures';
 import { daylightUniforms as u } from '@/three/daylight/uniforms';
 
 export type Shader = WebGLProgramParametersWithUniforms;
@@ -133,6 +134,8 @@ export interface Extension {
   /** Runs once on the model before its materials are prepared. */
   setup?: (root: Object3D) => void;
   apply: (shader: Shader, role: MaterialRole) => void;
+  /** Seen from close by, so its pictures may be twice as sharp. */
+  close?: boolean;
 }
 
 /** Binds a GLB to the daylight rig and sets shadow flags by what each material is. */
@@ -174,7 +177,9 @@ export function prepareModel(root: Object3D, extension?: Extension): void {
     }
     for (const map of new Set(Object.values(material))) {
       if (!(map instanceof Texture)) continue;
-      map.anisotropy = 8;
+      map.anisotropy = DEVICE.budget.anisotropy;
+      // Cut-out leaves need their edges, and light masks the gaps between their patches.
+      if (!material.alphaTest && map !== material.aoMap) fitTexture(map, DEVICE.budget.texture * (extension?.close ? 2 : 1));
       shareTexture(map);
     }
     const key = (role === 'glass' ? 'oriel-glass' : leafy ? 'oriel-foliage' : 'oriel-baked') + (typeof extension?.key === 'function' ? extension.key(role) : (extension?.key ?? ''));

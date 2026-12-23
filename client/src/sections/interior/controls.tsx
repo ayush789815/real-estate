@@ -70,7 +70,7 @@ function ListButton({ label, children }: { label: string; children: (close: (bac
         <nav
           id={id}
           aria-label={label}
-          className="absolute bottom-full left-0 z-10 mb-2 max-h-[calc(100svh-13rem)] w-[min(26rem,calc(100vw-2.5rem))] overflow-y-auto bg-water p-3 short:max-h-[calc(100svh-9.5rem)] short:w-[min(40rem,calc(100vw-6rem))] short:p-2"
+          className="absolute bottom-full left-0 z-10 mb-2 max-h-[calc(100svh-13rem)] w-[min(31rem,calc(100vw-2.5rem))] overflow-y-auto bg-water p-3 short:max-h-[calc(100svh-9.5rem)] short:w-[min(40rem,calc(100vw-2.5rem))] short:p-2"
         >
           <ul className="grid grid-cols-2 gap-x-2 short:grid-cols-3">{children(close)}</ul>
         </nav>
@@ -79,7 +79,7 @@ function ListButton({ label, children }: { label: string; children: (close: (bac
   );
 }
 
-const ENTRY = 'block w-full cursor-pointer px-3 py-3 text-left text-small leading-tight short:py-2.5 hover:bg-white/15 aria-[current]:bg-lamp aria-[current]:text-water';
+const ENTRY = 'block w-full cursor-pointer px-3 py-3 text-left text-small leading-tight short:py-2 hover:bg-white/15 aria-[current]:bg-lamp aria-[current]:text-water';
 
 export interface PlaceLink {
   id: string;

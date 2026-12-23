@@ -29,8 +29,11 @@ export function fileOf(room: string): RoomFileId {
   return file;
 }
 
+/** What the plan calls everything beyond the front door and the windows. */
+export const OUTSIDE = 'Outside';
+
 /** Kitchen, dining and living are one space, with nothing between them on the plan. */
-const ONE_SPACE = [['Kitchen', 'Dining'], ['Kitchen', 'Living'], ['Dining', 'Living']] as const;
+export const ONE_SPACE = [['Kitchen', 'Dining'], ['Kitchen', 'Living'], ['Dining', 'Living']] as const;
 
 /** How many of `links` it takes to get from one room to every other; a link that isn't `counted` is free. */
 function reachable<L extends { rooms: readonly [string, string] }>(links: readonly L[], from: string, counted: (link: L) => boolean): Map<string, number> {
@@ -41,7 +44,7 @@ function reachable<L extends { rooms: readonly [string, string] }>(links: readon
       const step = counted(link) ? 1 : 0;
       for (const [a, b] of [link.rooms, [link.rooms[1], link.rooms[0]]]) {
         const there = (far.get(a) ?? Infinity) + step;
-        if (a === 'Outside' || b === 'Outside' || there >= (far.get(b) ?? Infinity)) continue;
+        if (a === OUTSIDE || b === OUTSIDE || there >= (far.get(b) ?? Infinity)) continue;
         far.set(b, there);
         changed = true;
       }
