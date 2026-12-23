@@ -1,6 +1,6 @@
 # Interior experience: implementation plan
 
-**Status: milestones A to F approved, milestone G done and waiting for approval.** This is Phase 4. It continues the building explorer (Phase 3).
+**Status: milestones A to G approved. Still open: the finished rooms, and tests on real phones, iOS and Safari.** This is Phase 4. It continues the building explorer (Phase 3).
 
 | Document | For |
 |---|---|
