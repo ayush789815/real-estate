@@ -1,28 +1,40 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useId, useState } from 'react';
-import { Link, NavLink } from 'react-router';
+import { useId } from 'react';
+import { Link } from 'react-router';
 import { DEVELOPMENT } from '@/data/hero';
 import type { ModelStatus } from '@/data/modelSets';
-import { BUILDING_PATH } from '@/data/places';
+import { MENU, TOP_PATH } from '@/data/page';
+import { useDisclosure } from '@/hooks/useDisclosure';
 import { useExperience } from '@/store/experience';
+import { Menu, MenuLink } from './Menu';
 
-/** `rooms` is the standing of the interior, while someone is inside one. `beside` keeps clear of the explorer's panel, which scrolls. */
-export function Header({ rooms, beside = false }: { rooms?: ModelStatus; beside?: boolean }) {
+/** With so few entries the menu fits on any screen, and nothing has to be opened to see it. */
+const SHORT_MENU = MENU.length < 3;
+
+/** `rooms` is the standing of the interior, while someone is inside one. `beside` keeps clear of the explorer's panel, which scrolls. `solid` is for when words, not the 3D view, pass beneath. */
+export function Header({ rooms, beside = false, solid = false }: { rooms?: ModelStatus; beside?: boolean; solid?: boolean }) {
   const building = useExperience((s) => s.modelStatus);
   const indoors = rooms !== undefined && rooms !== 'approved';
   const status = indoors ? rooms : building;
   return (
-    <header className={`pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between px-edge pt-5 text-white md:pt-9 short:pt-4 ${beside ? 'beside:right-[25rem] beside:pr-6 xl:right-[28rem] short:right-[min(21rem,46vw)] short:pr-3' : ''}`}>
-      {/* On a plate of its own, like every other control: white letters straight on a pale sky can't be read. */}
-      <nav aria-label="Main" className="pointer-events-auto flex h-10 items-stretch bg-water/80 text-white">
-        <Link to="/" className="flex items-center pr-3 pb-0.5 pl-3.5 text-[1.5rem] leading-none tracking-[-0.02em] hover:bg-water">
-          {DEVELOPMENT.name}
-        </Link>
-        <NavLink to={BUILDING_PATH} className="flex items-center px-3.5 text-body leading-none underline-offset-[6px] hover:bg-water aria-[current=page]:underline">
-          Homes
-        </NavLink>
-      </nav>
-      {status !== 'approved' && <ModelNotice notice={(indoors ? ROOM_NOTICE : NOTICE)[status]} />}
+    <header className={`${solid ? '[--plate:var(--color-water)]' : '[--plate:color-mix(in_oklab,var(--color-water)_80%,transparent)]'} @container pointer-events-none fixed inset-x-0 top-0 z-30 px-edge pt-5 text-white md:pt-9 short:pt-4 ${beside ? 'beside:right-[25rem] beside:pr-6 xl:right-[28rem] short:right-[min(21rem,46vw)] short:pr-3' : ''}`}>
+      <div className="flex items-start justify-between gap-3">
+        {/* On a plate of its own, like every other control: white letters straight on a pale sky can't be read. */}
+        <nav aria-label="Main" className="pointer-events-auto relative flex h-10 items-stretch bg-(--plate) text-white">
+          <Link to={TOP_PATH} className="flex items-center pr-3 pb-0.5 pl-3.5 text-[1.5rem] leading-none tracking-[-0.02em] hover:bg-water">
+            {DEVELOPMENT.name}
+          </Link>
+          <ul className={SHORT_MENU ? 'flex' : 'hidden @min-[46rem]:flex'}>
+            {MENU.map((entry) => (
+              <li key={entry.to} className="flex">
+                <MenuLink entry={entry} className="flex items-center px-3.5 text-body leading-none underline-offset-[6px] hover:bg-water aria-[current=page]:underline" />
+              </li>
+            ))}
+          </ul>
+          {!SHORT_MENU && <Menu className="@min-[46rem]:hidden" />}
+        </nav>
+        {status !== 'approved' && <ModelNotice notice={(indoors ? ROOM_NOTICE : NOTICE)[status]} />}
+      </div>
     </header>
   );
 }
@@ -56,24 +68,18 @@ const NOTICE: Record<Exclude<ModelStatus, 'approved'>, Notice> = {
 
 /** States plainly that the model on screen isn't final. It goes away when an approved model is loaded. */
 function ModelNotice({ notice }: { notice: Notice }) {
-  const [open, setOpen] = useState(false);
+  const { box, button, open, toggle } = useDisclosure<HTMLDivElement>();
   const id = useId();
 
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false);
-    window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
-  }, [open]);
-
   return (
-    <div className="pointer-events-auto relative">
+    <div ref={box} className="pointer-events-auto relative">
       <button
+        ref={button}
         type="button"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
-        onClick={() => setOpen((o) => !o)}
-        className="h-10 cursor-pointer bg-water/80 px-3.5 text-small whitespace-nowrap leading-none hover:bg-water"
+        onClick={toggle}
+        className="h-10 cursor-pointer bg-(--plate) px-3.5 text-small whitespace-nowrap leading-none hover:bg-water"
       >
         {notice.label}
       </button>

@@ -91,7 +91,11 @@ imports UI. They talk through stores.
 
 ## 5. How each 3D scene works
 
-**Hero (phase 1).** A pinned full-screen canvas. GSAP ScrollTrigger turns scroll
+**Homepage (phases 1 and 5).** One canvas stands behind the whole page, and sections
+take turns with it. Drawing stops while they cover it. See
+[PHASE-5-PLAN.md](PHASE-5-PLAN.md).
+
+**Hero (phase 1).** A pinned full-screen view. GSAP ScrollTrigger turns scroll
 position into one number, 0 to 1. The camera rig samples a spline of authored
 shots from it, and the daylight rig samples the sky, sun, fog and lamps from it.
 Nothing in React re-renders while scrolling. Portrait screens have their own
@@ -144,8 +148,9 @@ mirror image take alternate frames.
    the finished rooms are still to be modelled). See
    [SHOW-HOME-PLAN.md](SHOW-HOME-PLAN.md), [INTERIOR-PLAN.md](INTERIOR-PLAN.md) and
    [INTERIOR-SPEC.md](INTERIOR-SPEC.md).
-5. **Editorial sections**: featured homes, project showcase, neighbourhood,
-   amenities, about, enquiry form, property pages.
+5. **Editorial sections** (milestone A of E built: shared 3D view, menu, footer): featured
+   homes, project showcase, neighbourhood, amenities, about, enquiry form, property
+   pages. See [PHASE-5-PLAN.md](PHASE-5-PLAN.md).
 6. **Backend**: Express API, MySQL schema and seed, enquiries, admin of
    availability; client moves from local data to the API.
 7. **Hardening**: device testing, accessibility audit, bundle and texture

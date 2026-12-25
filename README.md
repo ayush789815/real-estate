@@ -21,7 +21,8 @@ npm run plan      # redraw the show home floor plan from its measurements
 
 | Address | Shows |
 |---|---|
-| `/` | The hero |
+| `/` | The homepage: the hero and the footer so far |
+| `/?sections=all` | Private: the outline of the whole homepage, with what isn't built yet |
 | `/homes` | The building explorer |
 | `/homes/floor-6` | Floor 6, opened |
 | `/homes/0603` | Home 0603 |

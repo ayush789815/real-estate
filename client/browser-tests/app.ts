@@ -39,6 +39,13 @@ export async function shown(page: Page): Promise<void> {
   await page.until(SHOWN, 40_000);
 }
 
+/** Scrolls to a moment of the hero's day, 0 at its start and 1 at its end. The page goes on below it. */
+export const scrollHero = (page: Page, progress: number): Promise<void> =>
+  page.run((p: number) => {
+    const hero = document.querySelector<HTMLElement>('section[aria-labelledby=hero-title]')!;
+    window.scrollTo(0, hero.offsetTop + (hero.offsetHeight - innerHeight) * p);
+  }, progress);
+
 export const path = (page: Page): Promise<string> => page.run('location.pathname');
 export const heading = (page: Page): Promise<string> => page.run('document.querySelector("h1")?.textContent ?? ""');
 export const itemName = (page: Page): Promise<string | null> => page.run('document.querySelector("#item-name")?.textContent ?? null');

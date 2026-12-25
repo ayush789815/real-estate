@@ -11,7 +11,7 @@ export function testPhone(device: Device, turned: Device): void {
   const fits = async (what: string) => {
     const wide = await at.page.run<string[]>(() => {
       if (document.documentElement.scrollWidth > innerWidth) return ['the page scrolls sideways'];
-      return [...document.querySelectorAll<HTMLElement>('header a, header button, h1, section a, section button:not([tabindex="-1"])')]
+      return [...document.querySelectorAll<HTMLElement>('header a, header button, h1, footer a, section a, section button:not([tabindex="-1"])')]
         .filter((e) => e.offsetParent && !e.classList.contains('sr-only'))
         .map((e) => ({ e, r: e.getBoundingClientRect() }))
         .filter(({ r }) => r.width > 0 && (r.left < 0 || r.right > innerWidth + 0.5))
@@ -26,7 +26,10 @@ export function testPhone(device: Device, turned: Device): void {
     await fits('the hero');
     await page.drag([device.width / 2, device.height * 0.8], [device.width / 2, device.height * 0.2], 250);
     await page.until('window.scrollY > 50');
-    await page.run('window.scrollTo(0, 0)');
+    await page.run('window.scrollTo(0, document.documentElement.scrollHeight)');
+    await wait(500);
+    await page.press('footer a', 'Back to the top');
+    await page.until('window.scrollY === 0');
     await page.press('header a', 'Homes');
     await page.until('location.pathname === "/homes"');
     await wait(400);
@@ -40,6 +43,34 @@ export function testPhone(device: Device, turned: Device): void {
     await page.press('section button[tabindex="-1"]');
     await page.until('/^Home /.test(document.querySelector("h1").textContent)');
     await fits('a home');
+  });
+
+  test(`${device.name}: the full menu fits and leads to a section`, async () => {
+    const { page } = at;
+    await at.go('/?sections=all');
+    // Behind a button on narrow screens, in a row where there is room.
+    const folded = await page.run<boolean>('[...document.querySelectorAll("header button")].some((b) => b.textContent === "Menu" && b.offsetParent)');
+    assert.equal(folded, device.width < 700);
+    const list = folded ? 'header ul[id]' : 'header ul';
+    const unfold = async () => {
+      await page.press('header button', 'Menu');
+      await page.until('document.querySelector("header ul[id]")');
+      await wait(300);
+    };
+    if (folded) {
+      await unfold();
+      // A touch elsewhere closes it.
+      await page.pressAt(device.width - 12, device.height * 0.5);
+      await page.until('!document.querySelector("header ul[id]")');
+      await unfold();
+    }
+    await fits('the menu');
+    const cut = await page.run<string[]>((l: string) => [...document.querySelectorAll(`${l} a`)].filter((e) => e.getBoundingClientRect().bottom > innerHeight).map((e) => e.textContent!), list);
+    assert.deepEqual(cut, [], 'all of it can be seen');
+    await page.press(`${list} a`, 'Neighbourhood');
+    await page.until('location.hash === "#neighbourhood" && !document.querySelector("header ul[id]")');
+    const top = await page.run<number>('document.querySelector("#neighbourhood").getBoundingClientRect().top');
+    assert.ok(Math.abs(top) < 2, `the section starts at ${top}`);
   });
 
   test(`${device.name}: walks to where the floor is tapped`, async () => {
@@ -66,10 +97,10 @@ export function testPhone(device: Device, turned: Device): void {
     assert.equal(await itemName(page), null);
     await page.press('button', 'Evening');
     await page.press('button', 'Look right');
-    await page.press('header button');
+    await page.press('header button', 'Test rooms');
     await page.until('document.querySelector("header button[aria-expanded=true]")');
     await fits('the notice');
-    await page.press('header button');
+    await page.press('header button', 'Test rooms');
   });
 
   test(`${device.name}: the guided tour by touch`, async () => {

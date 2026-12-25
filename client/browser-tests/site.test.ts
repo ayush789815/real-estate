@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { focused, heading, look, path, problems, shown, visit } from './app.ts';
+import { focused, heading, look, path, problems, scrollHero, shown, visit } from './app.ts';
 import { DEVICES, wait } from './chrome.ts';
 
 const at = visit({ ...DEVICES.desktop, dpr: 1 });
@@ -12,11 +12,11 @@ test('the hero loads, and scrolling takes it through the day', async () => {
   const time = () => page.run<string>('document.querySelector("input[type=range]").getAttribute("aria-valuetext")');
   const morning = await time();
   assert.match(morning, /early light/);
-  await page.run('window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * 0.5)');
+  await scrollHero(page, 0.5);
   await page.until('!/early/.test(document.querySelector("input[type=range]").getAttribute("aria-valuetext"))');
   await wait(1500);
   const noon = await look(page);
-  await page.run('window.scrollTo(0, document.documentElement.scrollHeight)');
+  await scrollHero(page, 1);
   await page.until('/after sunset/.test(document.querySelector("input[type=range]").getAttribute("aria-valuetext"))');
   await wait(1500);
   const evening = await look(page);

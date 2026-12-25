@@ -1,18 +1,35 @@
-import { Hero } from '@/sections/hero/Hero';
 import { MODELS } from '@/data/models';
+import { OUTLINE, SECTIONS } from '@/data/page';
+import { useSectionLinks } from '@/hooks/useSectionLinks';
+import { Footer } from '@/sections/footer/Footer';
+import { Hero } from '@/sections/hero/Hero';
+import { PlannedSection } from '@/sections/stage/PlannedSection';
+import { Stage } from '@/sections/stage/Stage';
+import { useStage } from '@/store/stage';
 import { Header } from '@/ui/Header';
 import { LoadingScreen } from '@/ui/LoadingScreen';
 
+/** What the hero needs. Later sections fetch their own as the visitor gets near. */
 const HERO_ASSETS = [MODELS.tower.url, MODELS.site.url];
 
+const PageHeader = () => <Header solid={useStage((s) => s.top === null)} />;
+
 export function Home() {
+  useSectionLinks();
   return (
     <>
+      {OUTLINE && <meta name="robots" content="noindex" />}
       <LoadingScreen urls={HERO_ASSETS} />
-      <Header />
-      <main>
+      <PageHeader />
+      <Stage />
+      {/* Lets the pointer through to the 3D view. Sections that cover it take the pointer back. */}
+      <main className="pointer-events-none relative">
         <Hero />
+        {SECTIONS.filter((s) => !s.built).map((section) => (
+          <PlannedSection key={section.id} section={section} />
+        ))}
       </main>
+      <Footer />
     </>
   );
 }

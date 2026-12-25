@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import sharp from 'sharp';
-import { TEST, choose, focused, open, problems, rest, visit } from './app.ts';
+import { TEST, choose, focused, open, problems, rest, scrollHero, visit } from './app.ts';
 import { DEVICES, wait, type Device, type Page } from './chrome.ts';
 
 /**
@@ -21,13 +21,18 @@ interface Node {
 const SCREENS: [string, string, ((page: Page) => Promise<void>)?][] = [
   ['the hero', '/'],
   ['the hero at noon', '/', async (page) => {
-    await page.run('window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * 0.36)');
+    await scrollHero(page, 0.36);
     await wait(1800);
   }],
   ['the hero after sunset', '/', async (page) => {
-    await page.run('window.scrollTo(0, document.documentElement.scrollHeight)');
+    await scrollHero(page, 1);
     await wait(1800);
   }],
+  ['the footer', '/', async (page) => {
+    await page.run('window.scrollTo(0, document.documentElement.scrollHeight)');
+    await wait(900);
+  }],
+  ['the full menu', '/?sections=all'],
   ['the explorer', '/homes'],
   ['a floor', '/homes/floor-6'],
   ['a home', `/homes/0603${TEST}`],
@@ -139,7 +144,7 @@ for (const [name, path, prepare] of SCREENS) {
   });
 }
 
-for (const [name, path] of [['a floor', '/homes/floor-6'], ['a room', `/homes/0603/inside/living${TEST}`], ['the tour', `/homes/0603/tour/master${TEST}`]] as const) {
+for (const [name, path] of [['the homepage with the full menu', '/?sections=all'], ['a floor', '/homes/floor-6'], ['a room', `/homes/0603/inside/living${TEST}`], ['the tour', `/homes/0603/tour/master${TEST}`]] as const) {
   for (const device of [undefined, { ...DEVICES.smallPhone, dpr: 1, touch: false }] as (Device | undefined)[]) {
     test(`${name}${device ? ' on a small screen' : ''}: the Tab key reaches everything, and it shows where it is`, async () => {
       const { page } = at;
@@ -222,10 +227,10 @@ test('text can be twice as large without anything getting lost', async () => {
   const usual = page.device;
   // Zooming to 200% is the same as half the window at twice the pixels.
   await page.become({ ...DEVICES.desktop, width: 640, height: 400, dpr: 2 });
-  for (const path of ['/homes/floor-6', `/homes/0603/inside/kitchen${TEST}`, `/homes/0603/tour/kitchen${TEST}`]) {
+  for (const path of ['/?sections=all', '/homes/floor-6', `/homes/0603/inside/kitchen${TEST}`, `/homes/0603/tour/kitchen${TEST}`]) {
     await at.go(path);
     const lost = await page.run(() =>
-      [...document.querySelectorAll<HTMLElement>('header a, header button, section button:not([tabindex="-1"]), section a')]
+      [...document.querySelectorAll<HTMLElement>('header a, header button, section button:not([tabindex="-1"]), section a, footer a')]
         .filter((e) => e.offsetParent)
         .map((e) => ({ e, r: e.getBoundingClientRect() }))
         .filter(({ r }) => r.left < 0 || r.right > innerWidth + 1)

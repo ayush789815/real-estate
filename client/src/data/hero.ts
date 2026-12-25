@@ -10,6 +10,8 @@ export interface Chapter {
 export const DEVELOPMENT = {
   name: 'Oriel',
   summary: 'Thirty-four homes on the harbour, each with a room that steps out of the building to meet the light.',
+  /** Which facts on the site aren't real. Replace it when they are. */
+  standing: 'Oriel is a fictional development. Its homes, sizes and availability are sample data.',
   /** What the 3D view shows, for people who can't see it. */
   sceneDescription:
     'The picture behind this text is a 3D view of the building through one day. At sunrise it stands across the water, thirteen storeys of pale concrete with bronze-framed bays stepping out at different points on every floor. By late morning the view is close to one corner. In the afternoon it is high up, looking along the front to the harbour and the hills. After sunset it is across the water again, with the lamps on.',
