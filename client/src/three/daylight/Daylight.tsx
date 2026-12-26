@@ -152,7 +152,9 @@ export function Daylight({ hour, range, focus = [0, 18, 0], radius = 62, exposur
       sun.target.updateMatrixWorld();
       sun.position.copy(sun.target.position).addScaledVector(direction, 160);
       if (direction.y < 0.02) sun.position.y = sun.target.position.y + 3;
-      gl.shadowMap.needsUpdate = sun.intensity > 0;
+      // A new map has to be drawn once even at night: until then the graphics card refuses
+      // everything that would look into it, and the building is gone.
+      gl.shadowMap.needsUpdate = first || sun.intensity > 0;
     }
   }, -2);
 

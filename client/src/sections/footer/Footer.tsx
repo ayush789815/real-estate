@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
 import { DEVELOPMENT } from '@/data/hero';
-import { HOMES, countAvailable } from '@/data/homes';
 import { MENU, TOP_PATH } from '@/data/page';
 import { BUILDING_PATH } from '@/data/places';
 import { useExperience } from '@/store/experience';
@@ -14,7 +13,7 @@ export function Footer() {
       <div className="grid gap-y-14 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-16">
         <div>
           <p className="max-w-[18ch] text-chapter font-light tracking-[-0.02em] text-balance">
-            {countAvailable(HOMES)} of {HOMES.length} homes are available
+            Walk around the building, then open any floor
           </p>
           <Link to={BUILDING_PATH} className="mt-8 inline-block bg-white px-5 py-4 leading-none text-water hover:bg-lamp">
             Choose a home

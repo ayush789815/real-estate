@@ -10,7 +10,7 @@ npm install
 npm run dev       # http://localhost:5180
 npm run build     # type-check and production build
 npm test          # rules and calculations, a few seconds
-npm run test:browser # the built site in Chrome, about seven minutes
+npm run test:browser # the built site in Chrome, about eight minutes
 npm run measure   # drawing speed and graphics memory, about four minutes
 npm run assets    # regenerate the placeholder (about a minute)
 npm run model     # import a real model from assets/source
@@ -21,17 +21,18 @@ npm run plan      # redraw the show home floor plan from its measurements
 
 | Address | Shows |
 |---|---|
-| `/` | The homepage: the hero and the footer so far |
+| `/` | The homepage: the hero, three homes by their light, and a drawing of every home so far |
 | `/?sections=all` | Private: the outline of the whole homepage, with what isn't built yet |
 | `/homes` | The building explorer |
 | `/homes/floor-6` | Floor 6, opened |
-| `/homes/0603` | Home 0603 |
+| `/homes/0603` | Home 0603 in the building |
+| `/homes/0603/details` | Its own page: view from the bay, sun hours, floor plan |
 | `/homes/0603/inside` | Inside it, in the foyer. Also 0303 and 0903 |
 | `/homes/0603/inside/kitchen` | In the kitchen. Every room on the plan has an address |
 | `/homes/0603/tour` | The guided tour |
 | `/homes/0603/tour/kitchen` | The tour, paused at the kitchen stop |
 
-The last four lead to "no page" until the rooms are real, except with
+The four with `inside` or `tour` lead to "no page" until the rooms are real, except with
 `?rooms=test` (grey test rooms) or `?rooms=draft` added.
 
 The web host must serve `index.html` for addresses that aren't files. Availability
@@ -43,7 +44,8 @@ and serve the site themselves, so no server has to be running. Phones and tablet
 **simulated**: screen, touch and layout are true to life, speed is this computer's.
 
 Add `?quality=high`, `medium` or `low` to the address to pin a quality tier.
-Without it, the site measures its own frame rate and adjusts.
+Without it, the site measures its own frame rate and adjusts. `npm run measure -- phone Hero`
+measures only the devices and views named.
 
 ## Using a real architectural model
 

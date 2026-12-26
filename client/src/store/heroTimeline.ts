@@ -1,8 +1,9 @@
 import { create } from 'zustand';
+import { DAY } from '@/data/day';
 
-/** The hero's day, in solar hours. Scroll position maps linearly onto it. */
-export const DAY = { start: 6.8, end: 18.25 } as const;
+export { DAY };
 
+/** Scroll position maps linearly onto the hero's day. */
 export const hourAt = (progress: number) => DAY.start + (DAY.end - DAY.start) * progress;
 export const progressAt = (hour: number) => (hour - DAY.start) / (DAY.end - DAY.start);
 

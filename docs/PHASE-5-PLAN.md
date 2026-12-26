@@ -1,7 +1,37 @@
 # Phase 5 plan: the rest of the site
 
-**Status: plan approved on 25 December 2026. Milestone A is built and waiting for
-approval. B to E haven't been started.**
+**Status: plan approved on 25 December 2026. Milestone A is approved. B is built and
+waiting for approval. C to E haven't been started.**
+
+## Milestone B, as built
+
+- **Homes by their light** (`sections/homes/ByLight.tsx`, `data/featured.ts`). After the
+  hero the day runs back to morning while the camera crosses the harbour, then it goes to
+  0603, 1002 and 1101, each at its hour and with a frame round it. The view travels from
+  the hero without a cut.
+- **Every home** (`EveryHome.tsx`). The south front as a drawing with 34 homes and 12
+  floors to open. It can show which homes have morning or evening sun.
+- **A page for each home**, `/homes/0603/details` (`pages/HomePage.tsx`): the live view
+  from its bay, facts, sun hours for three days of the year, the floor plan where there is
+  one, and available homes with the same light. The explorer links to it.
+- Sun hours (`data/sunHours.ts`) are tested against the sun that lights the 3D view.
+
+| Measured on 26 December 2026, M2 | Desktop | Simulated phone |
+|---|---|---|
+| Hero, a home by its light | 479.5 MB, 60 fps | 109.1 MB, 60 fps |
+| From the bay of a home | 450.6 MB, 60 fps | 103.2 MB, 60 fps |
+
+With motion off the hero is still identical, pixel for pixel, to the one before phase 5.
+
+**A fault from milestone G, fixed here.** When the quality level changed after sunset, or
+a page opened on a night view, the building vanished until daylight: its new shadow map
+was never drawn. The published `phase-4-interior` branch still has this fault.
+
+**Different from the plan.** The link to enquire about a home comes with the form, in E.
+The explorer is linked from the drawing, the featured homes link to their own pages.
+
+**Not done.** Real phones. The mouse tests for items indoors failed now and then while
+other tests ran beside them, on a different item each time; by themselves all 13 pass.
 
 ## Milestone A, as built
 
@@ -24,8 +54,7 @@ approval. B to E haven't been started.**
 | Download | 4.34 MB, was 4.33 |
 
 Not done: real phones, where the browser's bars change the height of the window. The
-view is made as tall as the window gets, but simulated Chrome can't show that. When two
-3D sections meet, the camera cuts from one to the other; B replaces that with a move.
+view is made as tall as the window gets, but simulated Chrome can't show that.
 
 ## Summary
 

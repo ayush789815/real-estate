@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import sharp from 'sharp';
-import { TEST, choose, focused, open, problems, rest, scrollHero, visit } from './app.ts';
+import { TEST, changed, choose, focused, open, problems, region, rest, scrollHero, scrollLight, visit } from './app.ts';
 import { DEVICES, wait, type Device, type Page } from './chrome.ts';
 
 /**
@@ -27,6 +27,21 @@ const SCREENS: [string, string, ((page: Page) => Promise<void>)?][] = [
   ['the hero after sunset', '/', async (page) => {
     await scrollHero(page, 1);
     await wait(1800);
+  }],
+  ['a home for the morning', '/', (page) => scrollLight(page, 0.3)],
+  ['a home for the evening', '/', (page) => scrollLight(page, 0.95)],
+  ['every home', '/#every-home', async (page) => {
+    await page.press('button', 'Morning sun');
+    await wait(400);
+  }],
+  ['the page of a home', '/homes/0603/details'],
+  ['its sun hours', '/homes/0603/details', async (page) => {
+    await page.run('document.getElementById("sun-title").scrollIntoView({ block: "center" })');
+    await wait(600);
+  }],
+  ['its floor plan', '/homes/0603/details', async (page) => {
+    await page.run('document.getElementById("plan-title").scrollIntoView({ block: "center" })');
+    await wait(600);
   }],
   ['the footer', '/', async (page) => {
     await page.run('window.scrollTo(0, document.documentElement.scrollHeight)');
@@ -72,6 +87,8 @@ async function contrastOf(page: Page): Promise<string[]> {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const found: { text: string; color: number[]; large: boolean; x: number; y: number; width: number; height: number }[] = [];
     const canvas = new OffscreenCanvas(1, 1).getContext('2d')!;
+    /** Words on their way under the menu aren't meant to be read there. */
+    const menu = [...document.querySelectorAll('header nav, header button')].map((e) => e.getBoundingClientRect());
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const element = node.parentElement!;
       const text = node.textContent!.trim();
@@ -81,11 +98,12 @@ async function contrastOf(page: Page): Promise<string[]> {
       const r = range.getBoundingClientRect();
       const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
       if (r.width < 2 || y < 0 || y > innerHeight || x < 0 || x > innerWidth) continue;
+      if (!element.closest('header') && menu.some((m) => r.left < m.right && r.right > m.left && r.top < m.bottom && r.bottom > m.top)) continue;
       const style = getComputedStyle(element);
       let opacity = 1;
       for (let e: Element | null = element; e; e = e.parentElement) opacity *= Number(getComputedStyle(e).opacity);
       const top = document.elementsFromPoint(x, y).find((e) => getComputedStyle(e).pointerEvents !== 'none');
-      if (opacity < 0.5 || style.visibility === 'hidden' || (top && top.closest('nav, section') && !top.contains(element) && !element.contains(top) && top.tagName !== 'CANVAS' && getComputedStyle(element).pointerEvents !== 'none')) continue;
+      if (opacity < 0.5 || style.visibility === 'hidden' || (top && top.closest('header, nav, section') && !top.contains(element) && !element.contains(top) && top.tagName !== 'CANVAS' && getComputedStyle(element).pointerEvents !== 'none')) continue;
       canvas.clearRect(0, 0, 1, 1);
       canvas.fillStyle = element.closest('svg') ? style.fill : style.color;
       canvas.fillRect(0, 0, 1, 1);
@@ -144,7 +162,7 @@ for (const [name, path, prepare] of SCREENS) {
   });
 }
 
-for (const [name, path] of [['the homepage with the full menu', '/?sections=all'], ['a floor', '/homes/floor-6'], ['a room', `/homes/0603/inside/living${TEST}`], ['the tour', `/homes/0603/tour/master${TEST}`]] as const) {
+for (const [name, path] of [['the homepage with the full menu', '/?sections=all'], ['the page of a home', '/homes/0603/details'], ['a floor', '/homes/floor-6'], ['a room', `/homes/0603/inside/living${TEST}`], ['the tour', `/homes/0603/tour/master${TEST}`]] as const) {
   for (const device of [undefined, { ...DEVICES.smallPhone, dpr: 1, touch: false }] as (Device | undefined)[]) {
     test(`${name}${device ? ' on a small screen' : ''}: the Tab key reaches everything, and it shows where it is`, async () => {
       const { page } = at;
@@ -227,7 +245,7 @@ test('text can be twice as large without anything getting lost', async () => {
   const usual = page.device;
   // Zooming to 200% is the same as half the window at twice the pixels.
   await page.become({ ...DEVICES.desktop, width: 640, height: 400, dpr: 2 });
-  for (const path of ['/?sections=all', '/homes/floor-6', `/homes/0603/inside/kitchen${TEST}`, `/homes/0603/tour/kitchen${TEST}`]) {
+  for (const path of ['/?sections=all', '/homes/0603/details', '/homes/floor-6', `/homes/0603/inside/kitchen${TEST}`, `/homes/0603/tour/kitchen${TEST}`]) {
     await at.go(path);
     const lost = await page.run(() =>
       [...document.querySelectorAll<HTMLElement>('header a, header button, section button:not([tabindex="-1"]), section a, footer a')]
@@ -238,6 +256,21 @@ test('text can be twice as large without anything getting lost', async () => {
     );
     assert.deepEqual(lost, [], path);
   }
+  await page.become(usual);
+});
+
+test('with reduced motion the homepage cuts from home to home', async () => {
+  const { page } = at;
+  const usual = page.device;
+  await page.become({ ...usual, reducedMotion: true });
+  await at.go('/');
+  const view = async (progress: number) => {
+    await scrollLight(page, progress);
+    return region(page, { left: 700, top: 120, width: 560, height: 640 });
+  };
+  const [early, late, next] = [await view(0.32), await view(0.38), await view(0.6)];
+  assert.equal(changed(early, late), 0, 'nothing moves while one home is shown');
+  assert.ok(changed(late, next) > 10, 'and the next one has a view of its own');
   await page.become(usual);
 });
 

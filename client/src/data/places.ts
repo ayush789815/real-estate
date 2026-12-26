@@ -19,3 +19,5 @@ export function parsePlace(segment: string | undefined): Place | null {
 export const BUILDING_PATH = '/homes';
 export const floorPath = (floor: number) => `/homes/floor-${floor}`;
 export const homePath = (id: string) => `/homes/${id}`;
+/** The page about one home. */
+export const detailsPath = (id: string) => `/homes/${id}/details`;

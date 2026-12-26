@@ -15,13 +15,13 @@ export interface Section {
   live: boolean;
   built: boolean;
   /** The milestone it belongs to, while it isn't built. */
-  milestone?: 'B' | 'C' | 'D' | 'E';
+  milestone?: 'C' | 'D' | 'E';
 }
 
 export const ALL_SECTIONS: readonly Section[] = [
   { id: 'hero', name: 'Oriel', live: true, built: true },
-  { id: 'light', name: 'Homes by their light', live: true, built: false, milestone: 'B' },
-  { id: 'every-home', name: 'Every home', live: false, built: false, milestone: 'B' },
+  { id: 'light', name: 'Homes by their light', live: true, built: true },
+  { id: 'every-home', name: 'Every home', live: false, built: true },
   { id: 'building', name: 'The building', menu: 'Building', live: true, built: false, milestone: 'C' },
   { id: 'inside', name: 'Inside', live: false, built: false, milestone: 'C' },
   { id: 'shared', name: 'Shared places', live: true, built: false, milestone: 'C' },

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CORNER_BAY as plan } from '../src/data/apartments/cornerBay.ts';
-import { TEST, TOUR_SECONDS_LIMIT, choose, heading, itemName, problems, rest, shown, visit, where } from './app.ts';
+import { TEST, TOUR_SECONDS_LIMIT, choose, heading, itemName, problems, rest, scrollLight, shown, visit, where } from './app.ts';
 import { wait, type Device } from './chrome.ts';
 
 /** A visit with fingers only. */
@@ -45,6 +45,30 @@ export function testPhone(device: Device, turned: Device): void {
     await fits('a home');
   });
 
+  test(`${device.name}: homes by their light, every home, and the page of one`, async () => {
+    const { page } = at;
+    await at.go('/');
+    for (const [progress, id] of [[0.3, '0603'], [0.6, '1002'], [0.95, '1101']] as const) {
+      await scrollLight(page, progress);
+      await fits(`home ${id}`);
+      const link = await page.run<{ top: number; bottom: number }>((h: string) => (({ top, bottom }) => ({ top, bottom }))(document.querySelector(`#light a[href="/homes/${h}/details"]`)!.getBoundingClientRect()), id);
+      assert.ok(link.top > 0 && link.bottom <= device.height, `the way to ${id} is on screen`);
+    }
+    await page.run('document.getElementById("every-home").scrollIntoView()');
+    await fits('every home');
+    await page.press('button', 'Evening sun');
+    await page.until('/7 of 12 homes with evening sun/.test(document.querySelector("#every-home [role=status]").textContent)');
+    await scrollLight(page, 0.3);
+    await page.press('#light a', 'See home 0603');
+    await page.until('location.pathname === "/homes/0603/details"');
+    await wait(400);
+    await shown(page);
+    await fits('the page of a home');
+    // A finger moving up the view scrolls the page rather than getting stuck in it.
+    await page.drag([device.width * 0.6, device.height * 0.5], [device.width * 0.6, device.height * 0.15], 250);
+    await page.until('window.scrollY > 40');
+  });
+
   test(`${device.name}: the full menu fits and leads to a section`, async () => {
     const { page } = at;
     await at.go('/?sections=all');
@@ -69,8 +93,7 @@ export function testPhone(device: Device, turned: Device): void {
     assert.deepEqual(cut, [], 'all of it can be seen');
     await page.press(`${list} a`, 'Neighbourhood');
     await page.until('location.hash === "#neighbourhood" && !document.querySelector("header ul[id]")');
-    const top = await page.run<number>('document.querySelector("#neighbourhood").getBoundingClientRect().top');
-    assert.ok(Math.abs(top) < 2, `the section starts at ${top}`);
+    await page.until('Math.abs(document.querySelector("#neighbourhood").getBoundingClientRect().top) < 2');
   });
 
   test(`${device.name}: walks to where the floor is tapped`, async () => {

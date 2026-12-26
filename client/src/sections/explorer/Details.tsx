@@ -1,13 +1,14 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { FIRST_ROOM, insidePath, planOf, tourPath } from '@/data/apartments/inside';
 import { stopIn } from '@/data/apartments/tour';
 import { BUILDING } from '@/data/building';
 import { HOMES, countAvailable, eyeLevel, homesOn, type Home } from '@/data/homes';
-import { BUILDING_PATH, floorPath, homePath, type Place } from '@/data/places';
+import { BUILDING_PATH, detailsPath, floorPath, homePath, type Place } from '@/data/places';
 import { ROOMS, SHOW_HOME, canEnter, withRooms } from '@/data/rooms';
 import { ENTER_LINK } from '@/sections/interior/useJourney';
 import { useExplorer } from '@/store/explorer';
+import { HomeFacts, Status } from '@/ui/HomeFacts';
 import { playTour } from '@/store/tour';
 
 /** The words for whatever is open: the building, a floor, or a home. */
@@ -95,7 +96,6 @@ function FloorDetails({ floor }: { floor: number }) {
 
 function HomeDetails({ home }: { home: Home }) {
   const others = homesOn(home.floor).filter((h) => h.id !== home.id && h.status === 'available');
-  const [main, ...rest] = home.faces;
   return (
     <>
       <p className="mt-4 text-pretty">
@@ -113,13 +113,10 @@ function HomeDetails({ home }: { home: Home }) {
           </>
         )}
       </p>
-      <dl className="mt-5 border-t border-water/25">
-        <Fact name="Size">{home.area} m²</Fact>
-        <Fact name="Rooms">{home.bedrooms} bedrooms, {home.bathrooms} bathrooms</Fact>
-        <Fact name="Outside">{home.balcony} m² balcony{home.terrace > 0 && `, ${home.terrace} m² terrace`}</Fact>
-        <Fact name="Faces">{rest.length ? `${capital(main)} and ${rest.join(' and ')}, glazed corner` : `${capital(main)} over the harbour`}</Fact>
-        <Fact name="Eye level">{eyeLevel(home.floor)} m above the water</Fact>
-      </dl>
+      <HomeFacts home={home} />
+      <Link to={withRooms(detailsPath(home.id))} className="mt-6 block border border-water px-5 py-4 text-center leading-none hover:bg-water hover:text-white">
+        View from the bay and sun hours
+      </Link>
       <WayIn home={home} />
     </>
   );
@@ -151,18 +148,4 @@ function WayIn({ home }: { home: Home }) {
   );
 }
 
-const capital = (word: string) => word[0].toUpperCase() + word.slice(1);
 const side = (home: Home) => (home.faces.length > 1 ? `${home.faces[1]} corner` : 'centre');
-
-function Status({ home }: { home: Home }) {
-  return home.status === 'available' ? <span className="font-semibold text-bronze">Available</span> : <span>Sold</span>;
-}
-
-function Fact({ name, children }: { name: string; children: ReactNode }) {
-  return (
-    <div className="grid grid-cols-[6rem_1fr] gap-x-3 border-b border-water/25 py-2">
-      <dt className="text-small">{name}</dt>
-      <dd>{children}</dd>
-    </div>
-  );
-}

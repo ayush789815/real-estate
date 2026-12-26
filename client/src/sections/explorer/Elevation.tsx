@@ -1,11 +1,9 @@
 import { Link } from 'react-router';
-import { floorExtent, orielSpan } from '@/data/building';
-import { FLOORS, countAvailable, homesOn, type Home } from '@/data/homes';
+import { FLOORS, countAvailable, homesOn } from '@/data/homes';
 import { floorPath, homePath, type Place } from '@/data/places';
 import { useExplorer } from '@/store/explorer';
+import { Bay, BayKey, placeOf } from '@/ui/Front';
 
-const [LEFT, RIGHT] = floorExtent(1);
-const percent = (metres: number) => `${((metres / (RIGHT - LEFT)) * 100).toFixed(2)}%`;
 const DESCENDING = [...FLOORS].reverse();
 
 /**
@@ -22,12 +20,7 @@ export function Elevation({ place }: { place: Place }) {
         ))}
       </ol>
       <div className="mt-3 flex gap-6 text-small">
-        <span aria-hidden className="flex items-center gap-2">
-          <span className="h-3.5 w-4 bg-bronze" /> Available
-        </span>
-        <span aria-hidden className="flex items-center gap-2">
-          <span className="h-3.5 w-4 border border-shuttering" /> Sold
-        </span>
+        <BayKey />
         <span className="ml-auto text-shuttering">Sample data</span>
       </div>
     </nav>
@@ -51,7 +44,7 @@ function ClosedFloor({ floor }: { floor: number }) {
       <span className={`text-small leading-none tabular-nums ${pointed ? 'font-bold' : ''}`}>{floor}</span>
       <span className="relative block h-7 beside:h-6">
         {homes.map((home) => (
-          <span key={home.id} className={`absolute inset-y-0 border-t-2 border-water ${pointed ? 'bg-lamp' : 'bg-white/45'}`} style={place(home)}>
+          <span key={home.id} className={`absolute inset-y-0 border-t-2 border-water ${pointed ? 'bg-lamp' : 'bg-white/45'}`} style={placeOf(home)}>
             <Bay home={home} />
           </span>
         ))}
@@ -83,7 +76,7 @@ function OpenFloor({ floor, chosen }: { floor: number; chosen?: string }) {
             className={`absolute inset-y-0 border-x border-t-2 border-x-overcast border-t-water ${
               home.id === chosen ? 'bg-lamp' : pointed === home.id ? 'bg-white' : 'bg-white/70'
             }`}
-            style={place(home)}
+            style={placeOf(home)}
           >
             <span className="block pt-1.5 text-center text-small leading-none tabular-nums">{home.id}</span>
             <Bay home={home} />
@@ -91,19 +84,5 @@ function OpenFloor({ floor, chosen }: { floor: number; chosen?: string }) {
         ))}
       </div>
     </div>
-  );
-}
-
-const place = (home: Home) => ({ left: percent(home.x0 - LEFT), width: percent(home.x1 - home.x0) });
-
-function Bay({ home }: { home: Home }) {
-  const [a, b] = orielSpan(home);
-  const width = home.x1 - home.x0;
-  return (
-    <span
-      aria-hidden
-      className={`absolute bottom-0 h-3.5 ${home.status === 'available' ? 'bg-bronze' : 'border border-shuttering'}`}
-      style={{ left: `${((a - home.x0) / width) * 100}%`, width: `${((b - a) / width) * 100}%` }}
-    />
   );
 }

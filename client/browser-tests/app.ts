@@ -46,6 +46,15 @@ export const scrollHero = (page: Page, progress: number): Promise<void> =>
     window.scrollTo(0, hero.offsetTop + (hero.offsetHeight - innerHeight) * p);
   }, progress);
 
+/** The same for the homes by their light, once the camera has settled. */
+export async function scrollLight(page: Page, progress: number): Promise<void> {
+  await page.run((p: number) => {
+    const light = document.getElementById('light')!;
+    window.scrollTo(0, light.offsetTop + (light.offsetHeight - innerHeight) * p);
+  }, progress);
+  await wait(1800);
+}
+
 export const path = (page: Page): Promise<string> => page.run('location.pathname');
 export const heading = (page: Page): Promise<string> => page.run('document.querySelector("h1")?.textContent ?? ""');
 export const itemName = (page: Page): Promise<string | null> => page.run('document.querySelector("#item-name")?.textContent ?? null');
@@ -89,6 +98,19 @@ export async function look(page: Page): Promise<{ light: number; detail: number;
   const mean = channels.map((c) => c.mean);
   return { light: (mean[0] + mean[1] + mean[2]) / 3, detail: Math.max(...channels.map((c) => c.stdev)), warmth: mean[0] - mean[2] };
 }
+
+/** Part of what is on screen, for comparing. Cut out here: Chrome's own cropping counts from the top of the page. For screens at 1×. */
+export async function region(page: Page, area: { left: number; top: number; width: number; height: number }): Promise<Buffer> {
+  const { data } = await page.send('Page.captureScreenshot', { format: 'png' });
+  return sharp(Buffer.from(data as string, 'base64')).removeAlpha().extract(area).raw().toBuffer();
+}
+
+/** How much two pictures of the same size differ, on average, of 255. */
+export const changed = (a: Buffer, b: Buffer): number => {
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
+  return sum / a.length;
+};
 
 /** Problems worth failing for. three.js announces a change to one of its own parts that React Three Fiber still uses. */
 export const problems = (page: Page): string[] => page.problems.filter((p) => !p.includes('THREE.Clock'));

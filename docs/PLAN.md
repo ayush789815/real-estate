@@ -148,7 +148,7 @@ mirror image take alternate frames.
    the finished rooms are still to be modelled). See
    [SHOW-HOME-PLAN.md](SHOW-HOME-PLAN.md), [INTERIOR-PLAN.md](INTERIOR-PLAN.md) and
    [INTERIOR-SPEC.md](INTERIOR-SPEC.md).
-5. **Editorial sections** (milestone A of E built: shared 3D view, menu, footer): featured
+5. **Editorial sections** (milestones A and B of E built: shared 3D view, menu, footer, homes by their light, a page for each home): featured
    homes, project showcase, neighbourhood, amenities, about, enquiry form, property
    pages. See [PHASE-5-PLAN.md](PHASE-5-PLAN.md).
 6. **Backend**: Express API, MySQL schema and seed, enquiries, admin of

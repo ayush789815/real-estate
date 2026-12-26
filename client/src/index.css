@@ -66,6 +66,11 @@
     line-height: var(--text-body--line-height);
     overflow-x: clip;
   }
+  /* What the keyboard reaches comes to rest clear of the menu, which stays at the top. */
+  main :is(a, button),
+  footer a {
+    scroll-margin-block: 5.5rem 1.5rem;
+  }
   :focus-visible {
     outline: 2px solid var(--color-lamp);
     outline-offset: 4px;

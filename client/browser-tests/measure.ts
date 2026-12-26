@@ -1,18 +1,25 @@
 /**
  * Measures drawing speed and graphics memory on a few views: npm run measure.
+ * Names after it pick devices and views: npm run measure -- phone Hero Kitchen
  * The graphics card is this computer's own. What a phone's screen and memory
  * settings do to the load is real; how fast a phone would draw it is not measured.
  */
-import { open, TEST } from './app.ts';
+import { open, scrollLight, TEST } from './app.ts';
 import { Browser, DEVICES, wait, type Device, type Page } from './chrome.ts';
 import { installMeter, type Capacity, type Memory, type Reading } from './meter.ts';
 import { serve } from './serve.ts';
 
 const site = await serve();
 const wanted = process.argv.slice(2);
-const devices = [DEVICES.desktop, DEVICES.tabletWide, DEVICES.phone].filter((d) => !wanted.length || wanted.some((w) => d.name.startsWith(w)));
-const views: [string, string, ((page: Page) => Promise<unknown>)?][] = [
+const only = <T>(list: T[], name: (item: T) => string): T[] => {
+  const found = list.filter((item) => wanted.some((w) => name(item).startsWith(w)));
+  return found.length ? found : list;
+};
+const devices = only([DEVICES.desktop, DEVICES.tabletWide, DEVICES.phone] as Device[], (d) => d.name);
+const all: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['Hero, sunrise', '/'],
+  ['A home by its light', '/', (page) => scrollLight(page, 0.6)],
+  ['From the bay of a home', '/homes/0603/details'],
   ['Explorer', '/homes'],
   ['Living room', `/homes/0603/inside/living${TEST}`],
   ['Living room, evening', `/homes/0603/inside/living${TEST}`, (page) => page.press('button', 'Evening')],
@@ -20,6 +27,7 @@ const views: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['Master bathroom', `/homes/0603/inside/master-bath${TEST}`],
   ['Hall', `/homes/0603/inside/hall${TEST}`],
 ];
+const views = only(all, ([name]) => name);
 
 async function measure(device: Device): Promise<void> {
   const browser = await Browser.start();

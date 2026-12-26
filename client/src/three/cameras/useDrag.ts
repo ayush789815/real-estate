@@ -16,10 +16,12 @@ interface Use {
   onPress?: () => void;
   /** Offer to hold the pointer, so the mouse looks around without dragging. */
   holds?: boolean;
+  /** Leaves up and down to the page, for a view that is only part of one. */
+  scrolls?: boolean;
 }
 
 /** Looking around with a finger or the mouse. The callbacks have to stay the same from one drawing to the next. */
-export function useDrag({ onTurn, onTap, onPress, holds = false }: Use): void {
+export function useDrag({ onTurn, onTap, onPress, holds = false, scrolls = false }: Use): void {
   const canvas = useThree((s) => s.gl.domElement);
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   useEffect(() => {
@@ -58,7 +60,7 @@ export function useDrag({ onTurn, onTap, onPress, holds = false }: Use): void {
       useInterior.setState({ held: isHeld() });
     };
     const { touchAction } = canvas.style;
-    canvas.style.touchAction = 'none';
+    canvas.style.touchAction = scrolls ? 'pan-y' : 'none';
     canvas.style.cursor = 'grab';
     canvas.addEventListener('pointerdown', down);
     canvas.addEventListener('pointermove', move);
@@ -77,5 +79,5 @@ export function useDrag({ onTurn, onTap, onPress, holds = false }: Use): void {
       if (isHeld()) document.exitPointerLock();
       useInterior.setState({ held: false, hold: null });
     };
-  }, [canvas, camera, onTurn, onTap, onPress, holds]);
+  }, [canvas, camera, onTurn, onTap, onPress, holds, scrolls]);
 }

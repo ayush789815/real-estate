@@ -13,6 +13,8 @@ interface StageState {
   /** The one along the top of the screen, behind the menu, if it shows the view. */
   top: SectionId | null;
   turn: SectionId;
+  /** The view passed straight from one section to the next, in plain sight. */
+  joined: boolean;
   report: (id: SectionId, where: { near?: boolean; middle?: boolean; top?: boolean }) => void;
 }
 
@@ -30,10 +32,12 @@ export const useStage = create<StageState>((set) => ({
   middle: null,
   top: null,
   turn: 'hero',
+  joined: false,
   report: (id, where) =>
     set((s) => {
       const near = where.near === undefined ? s.near : where.near ? [...s.near.filter((n) => n !== id), id] : s.near.filter((n) => n !== id);
       const middle = held(s.middle, id, where.middle);
-      return { near, middle, top: held(s.top, id, where.top), turn: whoseTurn(s.turn, near, middle) };
+      const turn = whoseTurn(s.turn, near, middle);
+      return { near, middle, top: held(s.top, id, where.top), turn, joined: turn === s.turn ? s.joined : near.includes(s.turn) };
     }),
 }));
