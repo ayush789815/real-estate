@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CORNER_BAY as plan } from '../src/data/apartments/cornerBay.ts';
-import { TEST, TOUR_SECONDS_LIMIT, choose, heading, itemName, problems, rest, scrollLight, shown, visit, where } from './app.ts';
+import { TEST, TOUR_SECONDS_LIMIT, choose, heading, itemName, problems, rest, scrollLight, scrollSection, shown, visit, where } from './app.ts';
 import { wait, type Device } from './chrome.ts';
 
 /** A visit with fingers only. */
@@ -20,6 +20,18 @@ export function testPhone(device: Device, turned: Device): void {
     assert.deepEqual(wide, [], `${what} on a ${at.page.device.name}`);
   };
 
+  const isFolded = () => at.page.run<boolean>('[...document.querySelectorAll("header button")].some((b) => b.textContent === "Menu" && b.offsetParent)');
+  /** Follows a link in the menu, which narrow screens fold away behind a button. */
+  const followMenu = async (name: string) => {
+    if (await isFolded()) {
+      await at.page.press('header button', 'Menu');
+      await at.page.until('document.querySelector("header ul[id]")');
+      await wait(300);
+      return at.page.press('header ul[id] a', name);
+    }
+    return at.page.press('header a', name);
+  };
+
   test(`${device.name}: from the hero to a home by touch`, async () => {
     const { page } = at;
     await at.go('/');
@@ -30,7 +42,7 @@ export function testPhone(device: Device, turned: Device): void {
     await wait(500);
     await page.press('footer a', 'Back to the top');
     await page.until('window.scrollY === 0');
-    await page.press('header a', 'Homes');
+    await followMenu('Homes');
     await page.until('location.pathname === "/homes"');
     await wait(400);
     await shown(page);
@@ -54,6 +66,19 @@ export function testPhone(device: Device, turned: Device): void {
       const link = await page.run<{ top: number; bottom: number }>((h: string) => (({ top, bottom }) => ({ top, bottom }))(document.querySelector(`#light a[href="/homes/${h}/details"]`)!.getBoundingClientRect()), id);
       assert.ok(link.top > 0 && link.bottom <= device.height, `the way to ${id} is on screen`);
     }
+    for (const [section, progress] of [['building', 0.15], ['building', 0.4], ['building', 0.68], ['building', 0.95], ['shared', 0.8]] as const) {
+      await scrollSection(page, section, progress);
+      await fits(`${section} at ${progress}`);
+      const words = await page.run<{ top: number; bottom: number }>((id: string) => {
+        const boxes = [...document.querySelectorAll(`#${id} .sticky`)].map((e) => e.getBoundingClientRect());
+        const { top, bottom } = boxes.sort((a, b) => Math.abs(innerHeight - a.bottom) - Math.abs(innerHeight - b.bottom))[0];
+        return { top, bottom };
+      }, section);
+      const menu = await page.run<number>('document.querySelector("header nav").getBoundingClientRect().bottom');
+      assert.ok(words.top > menu && words.bottom <= device.height, `the words about ${section} at ${progress} are all on screen, from ${words.top} to ${words.bottom}`);
+    }
+    await page.run('document.getElementById("about").scrollIntoView()');
+    await fits('about');
     await page.run('document.getElementById("every-home").scrollIntoView()');
     await fits('every home');
     await page.press('button', 'Evening sun');
@@ -73,7 +98,7 @@ export function testPhone(device: Device, turned: Device): void {
     const { page } = at;
     await at.go('/?sections=all');
     // Behind a button on narrow screens, in a row where there is room.
-    const folded = await page.run<boolean>('[...document.querySelectorAll("header button")].some((b) => b.textContent === "Menu" && b.offsetParent)');
+    const folded = await isFolded();
     assert.equal(folded, device.width < 700);
     const list = folded ? 'header ul[id]' : 'header ul';
     const unfold = async () => {

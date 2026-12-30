@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import type { Section } from '@/data/sections';
 import { useTurn } from './useTurn';
 
-/** The place of a section that isn't built, in the outline of the page (`?sections=all`). Never shown to visitors. */
+/** The place of a section that visitors don't get yet, in the outline of the page (`?sections=all`). Never shown to visitors. */
 export function PlannedSection({ section }: { section: Section }) {
   return section.live ? <Live section={section} /> : <Words section={section} className="pointer-events-auto bg-overcast text-water" />;
 }
@@ -24,7 +24,7 @@ function Words({ section, className, plate = false }: { section: Section; classN
         <h2 id={`${section.id}-title`} tabIndex={-1} className="text-chapter font-light tracking-[-0.02em] outline-none">
           {section.name}
         </h2>
-        <p className="mt-3">Not built yet. Planned for milestone {section.milestone}.</p>
+        <p className="mt-3">{section.built ? 'Built, and hidden until the rooms of the show home are real.' : `Not built yet. Planned for milestone ${section.milestone}.`}</p>
       </div>
     </section>
   );

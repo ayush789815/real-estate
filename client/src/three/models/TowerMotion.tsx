@@ -18,7 +18,7 @@ interface Props {
   still: boolean;
 }
 
-function findStoreys(root: Object3D): Map<number, Object3D> {
+export function findStoreys(root: Object3D): Map<number, Object3D> {
   const storeys = new Map<number, Object3D>();
   root.traverse((object) => {
     const { floor, unit } = object.userData as { floor?: number; unit?: string };

@@ -5,6 +5,7 @@ import { BUILDING as B, floorY } from '@/data/building';
 import { FEATURED, HOLDS } from '@/data/featured';
 import type { Home } from '@/data/homes';
 import { scrolled } from '@/store/scrolled';
+import { useStage } from '@/store/stage';
 
 /** Thickness of the frame in metres. */
 const BAR = 0.13;
@@ -29,7 +30,7 @@ function HomeFrame({ home, hold: [from, to] }: { home: Home; hold: readonly [num
   useFrame(() => {
     const p = scrolled.light ?? 0;
     const away = Math.max(from - p, p - to, 0);
-    const shown = Math.max(0, 1 - away / FADE);
+    const shown = useStage.getState().turn === 'light' ? Math.max(0, 1 - away / FADE) : 0;
     material.opacity = shown;
     if (group.current) group.current.visible = shown > 0;
   });

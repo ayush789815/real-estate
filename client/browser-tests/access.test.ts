@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import sharp from 'sharp';
-import { TEST, changed, choose, focused, open, problems, region, rest, scrollHero, scrollLight, visit } from './app.ts';
+import { TEST, changed, choose, focused, open, problems, region, rest, scrollHero, scrollLight, scrollSection, visit } from './app.ts';
 import { DEVICES, wait, type Device, type Page } from './chrome.ts';
 
 /**
@@ -34,6 +34,11 @@ const SCREENS: [string, string, ((page: Page) => Promise<void>)?][] = [
     await page.press('button', 'Morning sun');
     await wait(400);
   }],
+  ['the building taken apart', '/', (page) => scrollSection(page, 'building', 0.2)],
+  ['its top floors', '/', (page) => scrollSection(page, 'building', 0.95)],
+  ['the shared places', '/', (page) => scrollSection(page, 'shared', 0.7)],
+  ['about', '/#about'],
+  ['the way into the show home', `/${TEST}#inside`],
   ['the page of a home', '/homes/0603/details'],
   ['its sun hours', '/homes/0603/details', async (page) => {
     await page.run('document.getElementById("sun-title").scrollIntoView({ block: "center" })');

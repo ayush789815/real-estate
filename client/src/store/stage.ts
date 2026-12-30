@@ -15,6 +15,8 @@ interface StageState {
   turn: SectionId;
   /** The view passed straight from one section to the next, in plain sight. */
   joined: boolean;
+  /** Someone has come near the section that takes the building apart, which needs a model of its own. */
+  approached: boolean;
   report: (id: SectionId, where: { near?: boolean; middle?: boolean; top?: boolean }) => void;
 }
 
@@ -33,6 +35,7 @@ export const useStage = create<StageState>((set) => ({
   top: null,
   turn: 'hero',
   joined: false,
+  approached: false,
   report: (id, where) =>
     set((s) => {
       const near = where.near === undefined ? s.near : where.near ? [...s.near.filter((n) => n !== id), id] : s.near.filter((n) => n !== id);

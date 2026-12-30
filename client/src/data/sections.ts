@@ -15,25 +15,27 @@ export interface Section {
   live: boolean;
   built: boolean;
   /** The milestone it belongs to, while it isn't built. */
-  milestone?: 'C' | 'D' | 'E';
+  milestone?: 'D' | 'E';
+  /** Kept from visitors, although it is built, until someone can go inside a home. */
+  needsRooms?: boolean;
 }
 
 export const ALL_SECTIONS: readonly Section[] = [
   { id: 'hero', name: 'Oriel', live: true, built: true },
   { id: 'light', name: 'Homes by their light', live: true, built: true },
   { id: 'every-home', name: 'Every home', live: false, built: true },
-  { id: 'building', name: 'The building', menu: 'Building', live: true, built: false, milestone: 'C' },
-  { id: 'inside', name: 'Inside', live: false, built: false, milestone: 'C' },
-  { id: 'shared', name: 'Shared places', live: true, built: false, milestone: 'C' },
+  { id: 'building', name: 'The building', menu: 'Building', live: true, built: true },
+  { id: 'inside', name: 'Inside', live: false, built: true, needsRooms: true },
+  { id: 'shared', name: 'Shared places', live: true, built: true },
   { id: 'neighbourhood', name: 'The neighbourhood', menu: 'Neighbourhood', live: true, built: false, milestone: 'D' },
-  { id: 'about', name: 'About', menu: 'About', live: false, built: false, milestone: 'C' },
+  { id: 'about', name: 'About', menu: 'About', live: false, built: true },
   { id: 'enquire', name: 'Enquire', menu: 'Enquire', live: false, built: false, milestone: 'E' },
 ];
 
-/** `?sections=all` shows the outline of the whole page, for us and not for visitors. */
-export function chooseSections(search: string): { sections: readonly Section[]; outline: boolean } {
+/** `?sections=all` shows the outline of the whole page, for us and not for visitors. `inside`: there are rooms to go into. */
+export function chooseSections(search: string, inside: boolean): { sections: readonly Section[]; outline: boolean } {
   const outline = new URLSearchParams(search).get('sections') === 'all';
-  return { sections: outline ? ALL_SECTIONS : ALL_SECTIONS.filter((s) => s.built), outline };
+  return { sections: outline ? ALL_SECTIONS : ALL_SECTIONS.filter((s) => s.built && (inside || !s.needsRooms)), outline };
 }
 
 export interface MenuEntry {

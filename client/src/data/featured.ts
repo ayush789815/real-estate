@@ -1,7 +1,8 @@
 import { BUILDING as B, floorY } from './building.ts';
+import { DAY } from './day.ts';
 import { LANDSCAPE, PORTRAIT, type Shot } from './heroShots.ts';
 import { findHome, type Home } from './homes.ts';
-import { DAY } from './day.ts';
+import { holdsOf, shotAt, type Angle } from './passages.ts';
 
 /** Homes on the homepage, each at the hour it is at its best. */
 export interface Featured {
@@ -39,34 +40,12 @@ export const FEATURED: readonly Featured[] = [
   },
 ];
 
-/** Where along the section the words about each home rest at the foot of the screen. Follows from the lengths in ByLight. */
-export const HOLDS: readonly (readonly [from: number, to: number])[] = [
-  [0.21, 0.4],
-  [0.51, 0.7],
-  [0.81, 1],
-];
+/** An opening, then as much scrolling for each home. */
+export const LIGHT_LENGTHS: readonly number[] = [1.6, ...FEATURED.map(() => 1.6)];
+/** Where along the section the words about each home rest at the foot of the screen. */
+export const HOLDS = holdsOf(LIGHT_LENGTHS).slice(1);
 
-interface Angle {
-  /** From straight in front, in radians; positive is from the east. */
-  azimuth: number;
-  /** Metres above the home. */
-  above: number;
-  distance: number;
-  /** Metres the home sits to the right of the middle of the picture, and above it. */
-  right: number;
-  up: number;
-  fov: number;
-}
-
-function shotOf({ x0, x1, floor }: Home, { azimuth, above, distance, right, up, fov }: Angle): Omit<Shot, 'at'> {
-  const [x, y, z] = [(x0 + x1) / 2, floorY(floor) + B.floorHeight / 2, B.front];
-  const [sin, cos] = [Math.sin(azimuth), Math.cos(azimuth)];
-  return {
-    position: [x + sin * distance - cos * right, y + above, z + cos * distance + sin * right],
-    target: [x - cos * right, y - up, z + sin * right],
-    fov,
-  };
-}
+const shotOf = ({ x0, x1, floor }: Home, angle: Angle) => shotAt([(x0 + x1) / 2, floorY(floor) + B.floorHeight / 2, B.front], angle);
 
 const WIDE: readonly Angle[] = [
   { azimuth: 0.72, above: 3, distance: 36, right: 6.5, up: 0.5, fov: 34 },

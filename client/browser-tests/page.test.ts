@@ -49,26 +49,29 @@ test('the footer leads to the homes, Back returns to the page, and the name lead
   await page.until('window.scrollY === 0');
 });
 
-test('one 3D view serves every section, without taking more memory', async () => {
+test('one 3D view serves every section, and going round again takes no more memory', async () => {
   const { page } = at;
   await at.go('/?sections=all');
   await wait(1500);
-  const before = await page.run<Memory>('meter.memory()');
-  const pictures = [];
-  for (const id of ['light', 'building', 'neighbourhood']) {
-    await page.run(`document.getElementById(${JSON.stringify(id)}).scrollIntoView()`);
-    await wait(900);
-    assert.ok((await drawn()) > 20, id);
-    pictures.push(await look(page));
-  }
-  assert.ok(pictures.every((p) => p.detail > 25));
-  await scrollHero(page, 0);
-  await wait(1200);
-  const after = await page.run<Memory>('meter.memory()');
-  assert.equal(await page.run('document.querySelectorAll("canvas").length'), 1);
-  assert.equal(after.contexts, 1);
   const total = (m: Memory) => m.texturesMB + m.targetsMB + m.buffersMB;
-  assert.ok(Math.abs(total(after) - total(before)) < 1, `${total(before)} MB before, ${total(after)} MB after`);
+  const hero = await page.run<Memory>('meter.memory()');
+  const rounds: Memory[] = [];
+  for (let round = 0; round < 3; round++) {
+    for (const id of ['light', 'building', 'shared', 'neighbourhood']) {
+      await page.run(`document.getElementById(${JSON.stringify(id)}).scrollIntoView()`);
+      await wait(900);
+      assert.ok((await drawn()) > 20, id);
+      assert.ok((await look(page)).detail > 25, id);
+    }
+    await scrollHero(page, 0);
+    await wait(1200);
+    rounds.push(await page.run<Memory>('meter.memory()'));
+  }
+  assert.equal(await page.run('document.querySelectorAll("canvas").length'), 1);
+  const sizes = rounds.map(total);
+  assert.ok(rounds.every((m) => m.contexts === 1));
+  assert.ok(sizes[0] < total(hero) * 1.1, `${total(hero)} MB for the hero, ${sizes[0]} MB with the model that comes apart`);
+  assert.ok(Math.abs(sizes[2] - sizes[0]) < 1, `each round ${sizes.join(', ')} MB`);
 });
 
 test('an address with a section opens there, even where the 3D view is covered', async () => {

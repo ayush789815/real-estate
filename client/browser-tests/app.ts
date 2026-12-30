@@ -46,14 +46,19 @@ export const scrollHero = (page: Page, progress: number): Promise<void> =>
     window.scrollTo(0, hero.offsetTop + (hero.offsetHeight - innerHeight) * p);
   }, progress);
 
-/** The same for the homes by their light, once the camera has settled. */
-export async function scrollLight(page: Page, progress: number): Promise<void> {
-  await page.run((p: number) => {
-    const light = document.getElementById('light')!;
-    window.scrollTo(0, light.offsetTop + (light.offsetHeight - innerHeight) * p);
-  }, progress);
+/** The same for another section over the 3D view, once the camera has settled. */
+export async function scrollSection(page: Page, section: string, progress: number): Promise<void> {
+  await page.run(
+    (id: string, p: number) => {
+      const element = document.getElementById(id)!;
+      window.scrollTo(0, element.offsetTop + (element.offsetHeight - innerHeight) * p);
+    },
+    section,
+    progress,
+  );
   await wait(1800);
 }
+export const scrollLight = (page: Page, progress: number): Promise<void> => scrollSection(page, 'light', progress);
 
 export const path = (page: Page): Promise<string> => page.run('location.pathname');
 export const heading = (page: Page): Promise<string> => page.run('document.querySelector("h1")?.textContent ?? ""');

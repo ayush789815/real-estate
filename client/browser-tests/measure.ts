@@ -4,7 +4,7 @@
  * The graphics card is this computer's own. What a phone's screen and memory
  * settings do to the load is real; how fast a phone would draw it is not measured.
  */
-import { open, scrollLight, TEST } from './app.ts';
+import { open, scrollLight, scrollSection, TEST } from './app.ts';
 import { Browser, DEVICES, wait, type Device, type Page } from './chrome.ts';
 import { installMeter, type Capacity, type Memory, type Reading } from './meter.ts';
 import { serve } from './serve.ts';
@@ -19,6 +19,8 @@ const devices = only([DEVICES.desktop, DEVICES.tabletWide, DEVICES.phone] as Dev
 const all: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['Hero, sunrise', '/'],
   ['A home by its light', '/', (page) => scrollLight(page, 0.6)],
+  ['The building apart', '/', (page) => scrollSection(page, 'building', 0.2)],
+  ['Its corner', '/', (page) => scrollSection(page, 'building', 0.68)],
   ['From the bay of a home', '/homes/0603/details'],
   ['Explorer', '/homes'],
   ['Living room', `/homes/0603/inside/living${TEST}`],

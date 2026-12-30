@@ -25,7 +25,7 @@ export function PlanDrawing({ home }: { home: Home }) {
   );
 }
 
-function Drawing({ plan }: { plan: NonNullable<ReturnType<typeof planOf>> }) {
+export function Drawing({ plan }: { plan: NonNullable<ReturnType<typeof planOf>> }) {
   const edges = [...plan.walls, ...plan.railings, ...plan.glass];
   const [x0, z0] = [0, 1].map((k) => Math.min(...edges.map((e) => e[k])) - MARGIN);
   const [x1, z1] = [2, 3].map((k) => Math.max(...edges.map((e) => e[k])) + MARGIN);

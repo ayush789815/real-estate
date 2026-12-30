@@ -1,16 +1,11 @@
 import { useRef } from 'react';
 import { Link } from 'react-router';
-import { FEATURED, type Featured } from '@/data/featured';
+import { FEATURED, LIGHT_LENGTHS, type Featured } from '@/data/featured';
 import { detailsPath } from '@/data/places';
-import { useScrollProgress } from '@/hooks/useScrollProgress';
-import { useTurn } from '@/sections/stage/useTurn';
-import { scrolled } from '@/store/scrolled';
+import { Passage } from '@/sections/stage/Passage';
+import { useLiveSection } from '@/sections/stage/useLiveSection';
 import { DayLine } from '@/ui/DayLine';
 import { formatHour } from '@/ui/DayTrack';
-
-const onScroll = (progress: number) => {
-  scrolled.light = progress;
-};
 
 /**
  * Three homes, each at its best hour. The words scroll past while the view
@@ -18,11 +13,10 @@ const onScroll = (progress: number) => {
  */
 export function ByLight() {
   const section = useRef<HTMLElement>(null);
-  useTurn('light', section);
-  useScrollProgress(section, onScroll);
+  useLiveSection('light', section);
   return (
     <section ref={section} id="light" aria-labelledby="light-title" className="relative">
-      <Passage>
+      <Passage length={LIGHT_LENGTHS[0]}>
         <h2 id="light-title" tabIndex={-1} className="text-chapter font-light tracking-[-0.02em] text-balance outline-none">
           Choose a home by its light
         </h2>
@@ -30,24 +24,12 @@ export function ByLight() {
           Every home faces south over the harbour. Those on the corners also have the sun from one side, in the morning or in the evening.
         </p>
       </Passage>
-      {FEATURED.map((featured) => (
-        <Passage key={featured.home.id}>
+      {FEATURED.map((featured, i) => (
+        <Passage key={featured.home.id} length={LIGHT_LENGTHS[i + 1]}>
           <Words featured={featured} />
         </Passage>
       ))}
     </section>
-  );
-}
-
-/**
- * A stretch of scrolling. Its words rest at the foot of the screen for most of it, clear of
- * the home above them. HOLDS in data/featured.ts follows from these lengths.
- */
-function Passage({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex h-[160svh] items-end px-edge pb-[6svh]">
-      <div className="pointer-events-auto sticky bottom-[6svh] w-full max-w-[27rem] bg-overcast p-6 text-water md:p-8 short:max-w-[21rem] short:p-5 [&_:focus-visible]:outline-water">{children}</div>
-    </div>
   );
 }
 

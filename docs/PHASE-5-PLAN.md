@@ -1,7 +1,32 @@
 # Phase 5 plan: the rest of the site
 
-**Status: plan approved on 25 December 2026. Milestone A is approved. B is built and
-waiting for approval. C to E haven't been started.**
+**Status: plan approved on 25 December 2026. Milestones A and B are approved and on
+`main`. C is built and waiting for approval. D and E haven't been started.**
+
+## Milestone C, as built
+
+- **The building** (`sections/building/TheBuilding.tsx`, `data/buildingTour.ts`). The
+  storeys come apart and close again with the scroll, then the camera goes to the bays,
+  the glass corner and the two floors that step back. What it says follows from the
+  building's dimensions, and is tested against them.
+- The storeys come from the explorer's model (`three/models/Storeys.tsx`), fetched a screen
+  and a half before it is needed. If it can't be loaded the building stays whole.
+- **Shared places**: the lobby, the quay, the steps and the deck at dusk. The camera rests.
+- **About** (`data/about.ts`): sample text, marked as such. Developer, architect, address
+  and completion read "Not announced yet" until there are facts.
+- **Inside** is built and hidden until every room is real. `/?rooms=test#inside` shows it.
+- The menu now has Homes, Building and About, and folds behind a button on phones.
+
+| Measured on 30 December 2026, M2 | Desktop | Simulated phone |
+|---|---|---|
+| Hero | 479.5 MB, 60 fps | 109.1 MB, 60 fps |
+| The building apart | 495.1 MB, 60 fps | 124.8 MB, 60 fps |
+| Extra download on getting near | 1.6 MB | 1.6 MB |
+
+**Missed on phones:** graphics memory grows by 14%, 5 MB more than the 10% set in
+section 4. It is well under the 180 MB the rooms were given. To be looked at in E.
+
+**Not done.** Real phones.
 
 ## Milestone B, as built
 
